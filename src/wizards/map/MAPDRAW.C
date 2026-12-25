@@ -623,7 +623,7 @@ void far Draw_Map_Roads(int screen_x, int screen_y, int width, int height, int m
     int y;
     char road;
     char enchanted;
-    char far *p;
+    char far *block;
     register int draw_y;
     int draw_x;
 
@@ -644,57 +644,57 @@ void far Draw_Map_Roads(int screen_x, int screen_y, int width, int height, int m
                    from column 59 a row north, on column 59 the three eastern ones from column 0 a
                    row south; on rows 0 and 39 the north or south neighbors are read from off the
                    plane. */
-                p = &square_flags[plane][y - 1][wrapped_x - 1];
-                road = p[61] & SQUARE_ROAD;
+                block = &square_flags[plane][y - 1][wrapped_x - 1];
+                road = block[61] & SQUARE_ROAD;
                 if (road != 0) {
-                    enchanted = p[61] & SQUARE_ENCHANTED_ROAD;
+                    enchanted = block[61] & SQUARE_ENCHANTED_ROAD;
                     if (enchanted == 0) {
-                        if (p[1] & SQUARE_ROAD)
+                        if (block[1] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_NORTH]);
-                        if (p[2] & SQUARE_ROAD)
+                        if (block[2] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_NORTH_EAST]);
-                        if (p[62] & SQUARE_ROAD)
+                        if (block[62] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_EAST]);
-                        if (p[122] & SQUARE_ROAD)
+                        if (block[122] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_SOUTH_EAST]);
-                        if (p[121] & SQUARE_ROAD)
+                        if (block[121] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_SOUTH]);
-                        if (p[120] & SQUARE_ROAD)
+                        if (block[120] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_SOUTH_WEST]);
-                        if (p[MAP_WIDTH] & SQUARE_ROAD)
+                        if (block[MAP_WIDTH] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_WEST]);
-                        if (p[0] & SQUARE_ROAD)
+                        if (block[0] & SQUARE_ROAD)
                             Draw_Picture(draw_x, draw_y, map_road_pictures[MAP_ROAD_NORTH_WEST]);
                     } else {
-                        if (p[1] & SQUARE_ROAD) {
+                        if (block[1] & SQUARE_ROAD) {
                             Set_Picture_Frame(map_enchanted_road_pictures[MAP_ROAD_NORTH], enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, map_enchanted_road_pictures[MAP_ROAD_NORTH]);
                         }
-                        if (p[2] & SQUARE_ROAD) {
+                        if (block[2] & SQUARE_ROAD) {
                             Set_Picture_Frame(map_enchanted_road_pictures[MAP_ROAD_NORTH_EAST], enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, map_enchanted_road_pictures[MAP_ROAD_NORTH_EAST]);
                         }
-                        if (p[62] & SQUARE_ROAD) {
+                        if (block[62] & SQUARE_ROAD) {
                             Set_Picture_Frame(map_enchanted_road_pictures[MAP_ROAD_EAST], enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, map_enchanted_road_pictures[MAP_ROAD_EAST]);
                         }
-                        if (p[122] & SQUARE_ROAD) {
+                        if (block[122] & SQUARE_ROAD) {
                             Set_Picture_Frame(map_enchanted_road_pictures[MAP_ROAD_SOUTH_EAST], enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, map_enchanted_road_pictures[MAP_ROAD_SOUTH_EAST]);
                         }
-                        if (p[121] & SQUARE_ROAD) {
+                        if (block[121] & SQUARE_ROAD) {
                             Set_Picture_Frame(map_enchanted_road_pictures[MAP_ROAD_SOUTH], enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, map_enchanted_road_pictures[MAP_ROAD_SOUTH]);
                         }
-                        if (p[120] & SQUARE_ROAD) {
+                        if (block[120] & SQUARE_ROAD) {
                             Set_Picture_Frame(map_enchanted_road_pictures[MAP_ROAD_SOUTH_WEST], enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, map_enchanted_road_pictures[MAP_ROAD_SOUTH_WEST]);
                         }
-                        if (p[MAP_WIDTH] & SQUARE_ROAD) {
+                        if (block[MAP_WIDTH] & SQUARE_ROAD) {
                             Set_Picture_Frame(map_enchanted_road_pictures[MAP_ROAD_WEST], enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, map_enchanted_road_pictures[MAP_ROAD_WEST]);
                         }
-                        if (p[0] & SQUARE_ROAD) {
+                        if (block[0] & SQUARE_ROAD) {
                             Set_Picture_Frame(map_enchanted_road_pictures[MAP_ROAD_NORTH_WEST], enchanted_road_frame);
                             Draw_Picture(draw_x, draw_y, map_enchanted_road_pictures[MAP_ROAD_NORTH_WEST]);
                         }

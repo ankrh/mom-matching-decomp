@@ -219,7 +219,7 @@ void far Draw_Historian_Screen(void)
 {
     char font_colors[6], banner_colors[6];
     int month, year, i, num_turns, x, y, first_turn;
-    char space[4], months[12][12];
+    char space[4], months[MONTHS_PER_YEAR][12];
     register int first_year, turn;
 
     strcpy(space, " ");
@@ -249,10 +249,10 @@ void far Draw_Historian_Screen(void)
     Set_Text_Background_Color(0xF6);
     Set_Text_Shadow_Color(0xFE);
     Draw_String_Centered(160, 10, "History Of Wizards Power");
-    year = game_turn / 12;
-    month = game_turn % 12;
+    year = game_turn / MONTHS_PER_YEAR;
+    month = game_turn % MONTHS_PER_YEAR;
     strcpy(text_buf, months[month]);
-    itoa(year + 1400, text_part_buf, 10);
+    itoa(year + FIRST_GAME_YEAR, text_part_buf, 10);
     strcat(text_buf, space);
     strcat(text_buf, text_part_buf);
     Set_Font_Style_Shadow_Down(2, COLOR_SET_CUSTOM, 0, 0);
@@ -273,19 +273,20 @@ void far Draw_Historian_Screen(void)
     }
     Set_Font_Style_Shadow_Down(1, 0, 0, 0);
     Set_Text_Shadow_Color(0xFE);
-    Draw_Number(10, 186, first_year + 1400);
+    Draw_Number(10, 186, first_year + FIRST_GAME_YEAR);
     turn = 1;
     if (game_turn < HISTORIAN_TURNS)
         num_turns = game_turn;
     else
         num_turns = HISTORIAN_TURNS - 1;
     for (i = 0; i < num_turns; turn++, i++) {
-        if (turn % 12 == 0) {
-            x = (turn / 12) * 12 + 16;
+        if (turn % MONTHS_PER_YEAR == 0) {
+            x = (turn / MONTHS_PER_YEAR) * 12 + 16;
             y = 182;
             VGA_Draw_Line(x, y, x, y + 2, 0xB4);
-            if ((first_year + turn / 12) % 5 == 0)
-                Draw_Number((turn / 12) * 12 + 10, 186, first_year + turn / 12 + 1400);
+            if ((first_year + turn / MONTHS_PER_YEAR) % 5 == 0)
+                Draw_Number((turn / MONTHS_PER_YEAR) * 12 + 10, 186,
+                    first_year + turn / MONTHS_PER_YEAR + FIRST_GAME_YEAR);
         }
     }
     /* the graph: a line for each wizard, the player's last, on top */

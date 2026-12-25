@@ -882,78 +882,78 @@ void far List_Item_Popup_Powers(int item, char (*names)[20], char (*descriptions
 {
     int i;
     char buf[30];
-    register int n;
+    register int num_powers;
 
     *count = 0;
-    n = 0;
+    num_powers = 0;
     for (i = 0; i < 5; i++)
         strcpy(descriptions[i], "");
     if (item_list[item].attack > 0) {
-        strcpy(names[n], "+");
+        strcpy(names[num_powers], "+");
         itoa(item_list[item].attack, buf, 10);
-        strcat(names[n], buf);
-        strcat(names[n], " Attack");
-        n++;
+        strcat(names[num_powers], buf);
+        strcat(names[num_powers], " Attack");
+        num_powers++;
     }
-    if (item_list[item].to_hit > 0 && n < 5) {
-        strcpy(names[n], "+");
+    if (item_list[item].to_hit > 0 && num_powers < 5) {
+        strcpy(names[num_powers], "+");
         itoa(item_list[item].to_hit, buf, 10);
-        strcat(names[n], buf);
-        strcat(names[n], " To Hit");
-        n++;
+        strcat(names[num_powers], buf);
+        strcat(names[num_powers], " To Hit");
+        num_powers++;
     }
-    if (item_list[item].defense > 0 && n < 5) {
-        strcpy(names[n], "+");
+    if (item_list[item].defense > 0 && num_powers < 5) {
+        strcpy(names[num_powers], "+");
         itoa(item_list[item].defense, buf, 10);
-        strcat(names[n], buf);
-        strcat(names[n], " Defense");
-        n++;
+        strcat(names[num_powers], buf);
+        strcat(names[num_powers], " Defense");
+        num_powers++;
     }
-    if (item_list[item].movement > 0 && n < 5) {
-        strcpy(names[n], "+");
+    if (item_list[item].movement > 0 && num_powers < 5) {
+        strcpy(names[num_powers], "+");
         itoa(item_list[item].movement / 2, buf, 10);
-        strcat(names[n], buf);
-        strcat(names[n], " Movement");
-        n++;
+        strcat(names[num_powers], buf);
+        strcat(names[num_powers], " Movement");
+        num_powers++;
     }
-    if (item_list[item].resistance > 0 && n < 5) {
-        strcpy(names[n], "+");
+    if (item_list[item].resistance > 0 && num_powers < 5) {
+        strcpy(names[num_powers], "+");
         itoa(item_list[item].resistance, buf, 10);
-        strcat(names[n], buf);
-        strcat(names[n], " Resistance");
-        n++;
+        strcat(names[num_powers], buf);
+        strcat(names[num_powers], " Resistance");
+        num_powers++;
     }
-    if (item_list[item].spell_skill > 0 && n < 5) {
-        strcpy(names[n], "+");
+    if (item_list[item].spell_skill > 0 && num_powers < 5) {
+        strcpy(names[num_powers], "+");
         itoa(item_list[item].spell_skill, buf, 10);
-        strcat(names[n], buf);
-        strcat(names[n], " Spell Skill");
-        n++;
+        strcat(names[num_powers], buf);
+        strcat(names[num_powers], " Spell Skill");
+        num_powers++;
     }
-    if (item_list[item].spell_save > 0 && n < 5) {
-        strcpy(names[n], "-");
+    if (item_list[item].spell_save > 0 && num_powers < 5) {
+        strcpy(names[num_powers], "-");
         itoa(item_list[item].spell_save, buf, 10);
-        strcat(names[n], buf);
-        strcat(names[n], " Spell Save");
-        n++;
+        strcat(names[num_powers], buf);
+        strcat(names[num_powers], " Spell Save");
+        num_powers++;
     }
-    if (item_list[item].spell > SPELL_NONE && n < 5) {
+    if (item_list[item].spell > SPELL_NONE && num_powers < 5) {
         Far_String_Copy(buf, 0, spell_data[item_list[item].spell].name);
-        strcpy(names[n], buf);
-        strcat(names[n], " x");
+        strcpy(names[num_powers], buf);
+        strcat(names[num_powers], " x");
         itoa(item_list[item].charges, buf, 10);
-        strcat(names[n], " ");
-        strcat(names[n], buf);
-        n++;
+        strcat(names[num_powers], " ");
+        strcat(names[num_powers], buf);
+        num_powers++;
     }
-    for (i = 0; i < 32 && n < 5; i++) {
+    for (i = 0; i < 32 && num_powers < 5; i++) {
         if (item_list[item].powers & item_powers[i].power_bit) {
-            strcpy(names[n], item_powers[i].name);
-            strcpy(descriptions[n], item_powers[i].description);
-            n++;
+            strcpy(names[num_powers], item_powers[i].name);
+            strcpy(descriptions[num_powers], item_powers[i].description);
+            num_powers++;
         }
     }
-    if (n > 5)
-        n = 5;
-    *count = n;
+    if (num_powers > 5)
+        num_powers = 5;
+    *count = num_powers;
 }

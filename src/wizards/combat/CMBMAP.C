@@ -175,7 +175,8 @@ void far Draw_Combat_Map(void)
                        animation on square (6, 11) is drawn 14 pixels too far right.
                        Combat_Square_To_Screen gives the square's x as 78, 14 more than this loop's
                        64, and adding back the 46 or 10 leaves x there. */
-                    if (combat_map->structure == STRUCTURE_SORCERY_NODE && square_x == 6 && square_y == 11) {
+                    if (combat_map->structure == STRUCTURE_SORCERY_NODE && square_x == STRUCTURE_X &&
+                        square_y == STRUCTURE_Y) {
                         Combat_Square_To_Screen(6, 11, 0, 0, &x, &y);
                         x -= 46;
                         y -= 15;
@@ -184,7 +185,8 @@ void far Draw_Combat_Map(void)
                         x += 46;
                         y += 15;
                     }
-                    if (combat_map->structure == STRUCTURE_CHAOS_NODE && square_x == 6 && square_y == 11) {
+                    if (combat_map->structure == STRUCTURE_CHAOS_NODE && square_x == STRUCTURE_X &&
+                        square_y == STRUCTURE_Y) {
                         Combat_Square_To_Screen(6, 11, 0, 0, &x, &y);
                         x -= 10;
                         y -= 2;
@@ -234,7 +236,8 @@ void far Draw_Combat_Map(void)
                             }
                         }
                     }
-                    if (combat_map->structure == STRUCTURE_OUTPOST && square_x == 6 && square_y == 11) {
+                    if (combat_map->structure == STRUCTURE_OUTPOST && square_x == STRUCTURE_X &&
+                        square_y == STRUCTURE_Y) {
                         Draw_Clipped_Picture(x, y, combat_outpost_ground_picture);
                     }
                     /* BUG: an outpost under Flying Fortress is drawn without its cloud, though the
@@ -243,8 +246,8 @@ void far Draw_Combat_Map(void)
                        acts on city_enchantments[CITY_SPELL_FLYING_FORTRESS], but this test leaves out
                        STRUCTURE_OUTPOST. Fixed in CP 1.60 (W541FIX). */
                     if ((combat_map->structure == STRUCTURE_CITY ||
-                        combat_map->structure == STRUCTURE_FORTRESS_CITY) && square_x == 8 &&
-                        square_y == 13) {
+                        combat_map->structure == STRUCTURE_FORTRESS_CITY) && square_x == CITY_MAX_X &&
+                        square_y == CITY_MAX_Y) {
                         /* Flying Fortress: the city stands on a cloud */
                         if (combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] != 0) {
                             Draw_Clipped_Picture(x - 48, y - 48, flying_fortress_pictures[0]);
@@ -589,11 +592,11 @@ void far Add_Combat_City_Walls(int near_side)
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 30, wall_spell_frame, DRAW_STILL,
                 0, 0, 0, 0, 0, 0);
         } else {
-            if (combat_map->wall_sections[3][section - 6] == WALL_SECTION_STANDING) {
+            if (combat_map->wall_sections[CITY_SQUARES - 1][section - 6] == WALL_SECTION_STANDING) {
                 Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 16, 30,
                     0, DRAW_STILL, 0, 0, 0, 0, 0, 0);
             }
-            if (combat_map->wall_sections[3][section - 6] == WALL_SECTION_BROKEN) {
+            if (combat_map->wall_sections[CITY_SQUARES - 1][section - 6] == WALL_SECTION_BROKEN) {
                 Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 16, 30,
                     1, DRAW_STILL, 0, 0, 0, 0, 0, 0);
             }
@@ -607,11 +610,11 @@ void far Add_Combat_City_Walls(int near_side)
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 30, wall_spell_frame, DRAW_STILL,
                 0, 0, 0, 0, 0, 0);
         } else {
-            if (combat_map->wall_sections[section - 9][3] == WALL_SECTION_STANDING) {
+            if (combat_map->wall_sections[section - 9][CITY_SQUARES - 1] == WALL_SECTION_STANDING) {
                 Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 16, 30,
                     0, DRAW_STILL, 0, 0, 0, 0, 0, 0);
             }
-            if (combat_map->wall_sections[section - 9][3] == WALL_SECTION_BROKEN) {
+            if (combat_map->wall_sections[section - 9][CITY_SQUARES - 1] == WALL_SECTION_BROKEN) {
                 Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section], 16, 30,
                     1, DRAW_STILL, 0, 0, 0, 0, 0, 0);
             }

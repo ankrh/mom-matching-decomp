@@ -378,6 +378,12 @@ struct Preset_Wizard {
 #define MAX_AI_TARGETS   25  /* the computer's, at a time */
 #define BARRING_WARDS    180 /* in path_x, by realm: 1 where that realm's Spell Ward bars a group */
 #define MAX_OPPONENTS    4   /* the wizards the player can meet */
+#define MAX_MAINTENANCE_ROWS 17  /* of the breakdown of a city's building maintenance, before "More" */
+#define FIRST_GAME_YEAR  1400
+#define MONTHS_PER_YEAR  12  /* a turn is a month */
+#define DIPLOMSG_VARIANTS 15  /* DIPLOMSG.LBX's records of each message */
+#define WALL_SPELL_FIRE     1  /* bits of Build_Combat_Map's wall_spells */
+#define WALL_SPELL_DARKNESS 2
 #define MAX_CACHED_STEPS 35  /* of a path in path_cache */
 #define MAX_CACHED_PATHS 140 /* in path_cache */
 #define MAX_VORTEXES     10
@@ -769,6 +775,12 @@ struct Preset_Wizard {
 #define CITY_MAX_X 8
 #define CITY_MIN_Y 10
 #define CITY_MAX_Y 13
+#define CITY_SQUARES 4  /* the block's width and height */
+/* The square the site's building stands on: a fortress, outpost, node or lair. */
+#define STRUCTURE_X 6
+#define STRUCTURE_Y 11
+#define COMBAT_RIGHT_HALF_X 11  /* the first column of the battlefield's right half */
+#define COMBAT_HOUSE_PICTURES 5 /* in each house set */
 #define CITY_GATE_X 8
 #define CITY_GATE_Y 12
 /* The wizards' portraits, and the preset_wizards of that look. */
@@ -3214,7 +3226,7 @@ struct Combat_Map {
     int house_y[16];                      /* square y */
     int house_pictures[16];
     int city_walls;                       /* 1 if City Walls or Wall of Stone stand */
-    int wall_sections[4][4];              /* [y - 10][x - 5] WALL_SECTION_ constants */
+    int wall_sections[CITY_SQUARES][CITY_SQUARES];  /* [y - CITY_MIN_Y][x - CITY_MIN_X] WALL_SECTION_ constants */
     int wall_of_fire;
     int wall_of_darkness;
     int plane;

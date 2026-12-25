@@ -1044,7 +1044,7 @@ void far Apply_Combat_Spell(int spell, int unit, int caster, int x, int y,
             Apply_Cracks_Call(x, y);
         }
         if (spell == SPELL_DISRUPT) {    /* Disrupt: breaks the wall section */
-            combat_map->wall_sections[y - 10][x - 5] = WALL_SECTION_BROKEN;
+            combat_map->wall_sections[y - CITY_MIN_Y][x - CITY_MIN_X] = WALL_SECTION_BROKEN;
         }
         if (spell == SPELL_RAISE_DEAD) {
             Apply_Raise_Dead(owner, caster, x, y);

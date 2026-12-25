@@ -455,7 +455,8 @@ void far Build_Diplomacy_Message(int message, int wizard)
             message_variant = Roll_Die(message_header.num_variants) - 1;
         if (message_variant < 0)
             message_variant = 0;
-        Load_LBX_Records_To_Buffer("DIPLOMSG", 1, message_cache, message_variant + entry * 15, 1, TEXT_RECORD_SIZE);
+        Load_LBX_Records_To_Buffer("DIPLOMSG", 1, message_cache,
+            message_variant + entry * DIPLOMSG_VARIANTS, 1, TEXT_RECORD_SIZE);
         for (i = 0; i < TEXT_RECORD_SIZE && message_cache[i] != 0; i++) {
             message_text[pos] = message_cache[i];
             switch (message_text[pos]) {
@@ -552,7 +553,7 @@ void far Build_Diplomacy_Message(int message, int wizard)
                 break;
             case DIPLOMSG_YEAR:
                 message_text[pos] = 0;
-                itoa(game_turn / 12 + 1400, buf, 10);
+                itoa(game_turn / MONTHS_PER_YEAR + FIRST_GAME_YEAR, buf, 10);
                 strcat(message_text, buf);
                 pos = strlen(message_text);
                 break;

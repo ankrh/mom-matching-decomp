@@ -73,9 +73,9 @@ void far Set_Spell_Target_Cursor(void)
        x and y are set only above the panel, so the tests below for SPELL_AIM_CITY_WALL,
        SPELL_AIM_RIGHT_HALF, SPELL_AIM_LEFT_HALF and SPELL_AIM_ANY_UNIT go by leftover
        stack values. Fixed in CP 1.60 (W729FIX). */
-    if (spell_target_mode == SPELL_AIM_RIGHT_HALF && x < 11)
+    if (spell_target_mode == SPELL_AIM_RIGHT_HALF && x < COMBAT_RIGHT_HALF_X)
         combat_mouse_region->cursor = CURSOR_NOT_ALLOWED;
-    if (spell_target_mode == SPELL_AIM_LEFT_HALF && x > 10)
+    if (spell_target_mode == SPELL_AIM_LEFT_HALF && x > COMBAT_RIGHT_HALF_X - 1)
         combat_mouse_region->cursor = CURSOR_NOT_ALLOWED;
     if (spell_target_mode == SPELL_AIM_CITY_WALL) {
         combat_mouse_region->cursor = CURSOR_NOT_ALLOWED;
@@ -439,7 +439,7 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                        corner of the City Walls. Only the square's half is tested, here and below.
                        Fixed in CP 1.60 (W558FIX). */
                     /* a summoning: on the caster's own half, and not on an invisible unit's square */
-                    if (spell_target_mode == SPELL_AIM_LEFT_HALF && *square_x < 11) {
+                    if (spell_target_mode == SPELL_AIM_LEFT_HALF && *square_x < COMBAT_RIGHT_HALF_X) {
                         done = 1;
                         unit = NOT_A_UNIT;
                         for (j = 0; j < num_battle_units && done == 1; j++) {
@@ -452,7 +452,7 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                             }
                         }
                     }
-                    if (spell_target_mode == SPELL_AIM_RIGHT_HALF && *square_x >= 11) {
+                    if (spell_target_mode == SPELL_AIM_RIGHT_HALF && *square_x >= COMBAT_RIGHT_HALF_X) {
                         done = 1;
                         unit = NOT_A_UNIT;
                         for (j = 0; j < num_battle_units && done == 1; j++) {

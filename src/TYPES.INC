@@ -284,6 +284,12 @@ MAX_AREA_SQUARES        EQU     0019h
 MAX_AI_TARGETS          EQU     0019h
 BARRING_WARDS           EQU     00B4h
 MAX_OPPONENTS           EQU     0004h
+MAX_MAINTENANCE_ROWS    EQU     0011h
+FIRST_GAME_YEAR         EQU     0578h
+MONTHS_PER_YEAR         EQU     000Ch
+DIPLOMSG_VARIANTS       EQU     000Fh
+WALL_SPELL_FIRE         EQU     0001h
+WALL_SPELL_DARKNESS     EQU     0002h
 MAX_CACHED_STEPS        EQU     0023h
 MAX_CACHED_PATHS        EQU     008Ch
 MAX_VORTEXES            EQU     000Ah
@@ -624,6 +630,11 @@ CITY_MIN_X              EQU     0005h
 CITY_MAX_X              EQU     0008h
 CITY_MIN_Y              EQU     000Ah
 CITY_MAX_Y              EQU     000Dh
+CITY_SQUARES            EQU     0004h
+STRUCTURE_X             EQU     0006h
+STRUCTURE_Y             EQU     000Bh
+COMBAT_RIGHT_HALF_X     EQU     000Bh
+COMBAT_HOUSE_PICTURES   EQU     0005h
 CITY_GATE_X             EQU     0008h
 CITY_GATE_Y             EQU     000Ch
 PORTRAIT_MERLIN         EQU     0000h

@@ -66,24 +66,24 @@ void far Get_Unit_Enchantment_Names(int unit, char **names, int *count)
 {
     long enchantments;
     signed char mutations;
-    int i, n;
+    int i, num_names;
 
     enchantments = unit_list[unit].enchantments;
-    n = 0;
+    num_names = 0;
     for (i = 0; i < NUM_UNIT_ENCHANTMENTS; i++) {
         if (enchantments & unit_enchantment_table[i].flag) {
-            strcpy(names[n], unit_enchantment_table[i].name);
-            n++;
+            strcpy(names[num_names], unit_enchantment_table[i].name);
+            num_names++;
         }
     }
     mutations = unit_list[unit].mutations;
     for (i = 0; i < NUM_CHAOS_CHANNEL_ABILITIES; i++) {
         if (mutations & chaos_channel_abilities[i].flag) {
-            strcpy(names[n], chaos_channel_abilities[i].name);
-            n++;
+            strcpy(names[num_names], chaos_channel_abilities[i].name);
+            num_names++;
         }
     }
-    *count = n;
+    *count = num_names;
 }
 
 /* Draws a unit's figures in their formation at x, y, in its owner's banner colors, shown
@@ -389,11 +389,11 @@ int far List_Wind_Walking_Passengers(int unit, int *passenger_count, int *passen
     int other_wind_walker;
     int self_wind_walker;
     int carries_group;
-    int n;
+    int num_passengers;
     int group[MAX_STACK_UNITS];
     int i;
 
-    n = 0;
+    num_passengers = 0;
     *passenger_count = 0;
     if (unit_list[unit].owner == PLAYER_NONE)
         return 0;
@@ -425,11 +425,11 @@ int far List_Wind_Walking_Passengers(int unit, int *passenger_count, int *passen
         for (i = 0; i < group_count; i++) {
             if (Unit_Is_Flying(group[i]) != 1 && Items_Give_Flight(group[i]) != 1
                 && Unit_Can_Cross_Water(group[i]) != 1 && Items_Give_Water_Walking(group[i]) != 1) {
-                passengers[n] = group[i];
-                n++;
+                passengers[num_passengers] = group[i];
+                num_passengers++;
             }
         }
     }
-    *passenger_count = n;
+    *passenger_count = num_passengers;
     /* returns a value only for a unit with no owner; the callers ignore it */
 }

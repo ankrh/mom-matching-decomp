@@ -854,7 +854,7 @@ int far Battle_Unit_Attack(int attacker, int target, int x, int y)
             }
         }
         if (wall_broken)
-            combat_map->wall_sections[y - 10][x - 5] = WALL_SECTION_BROKEN;
+            combat_map->wall_sections[y - CITY_MIN_Y][x - CITY_MIN_X] = WALL_SECTION_BROKEN;
     }
     Set_Draw_To_Back_Page();
     Draw_Combat_Screen();

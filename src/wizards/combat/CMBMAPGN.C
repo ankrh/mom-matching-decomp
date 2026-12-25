@@ -78,9 +78,9 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
                     flying_fortress = 0;
                 wall_spells = 0;
                 if (city_list[i].city_spells[CITY_SPELL_WALL_OF_FIRE] != 0)
-                    wall_spells = 1;
+                    wall_spells = WALL_SPELL_FIRE;
                 if (city_list[i].city_spells[CITY_SPELL_WALL_OF_DARKNESS] != 0)
-                    wall_spells += 2;
+                    wall_spells += WALL_SPELL_DARKNESS;
                 /* BUG: City Walls sold or destroyed this turn still stand, drawn and fought behind,
                    in a battle at the city later that turn. The test buildings[BUILDING_CITY_WALLS] >= 0 takes in 2,
                    sold or destroyed this turn, as well as 1, built. Fixed in CP 1.60 (W695FIX). */
@@ -161,7 +161,7 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
  * Wall of Darkness, then the terrain (on water, sea and any Floating Islands), roads, tiles,
  * move costs, decorations and terrain features. site_kind: a COMBAT_SITE_ constant; terrain_kind:
  * a BATTLEFIELD_ constant;
- * wall_spells: bit 0 Wall of Fire, bit 1 Wall of Darkness. flying_fortress goes unused.
+ * wall_spells: WALL_SPELL_ bits. flying_fortress goes unused.
  * Changed in CP 1.60 (W456FIX): at sea it no longer lays Floating Island squares; W457FEAT draws a
  * visible island instead.
  * Changed in CP 1.60 (W541FIX, W687FIX): an outpost gets its standing walls where it has City Walls
@@ -184,8 +184,8 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
     int y;
 
     combat_map->num_houses = 0;
-    for (y = 0; y <= 3; y++)
-        for (x = 0; x <= 3; x++)
+    for (y = 0; y <= CITY_SQUARES - 1; y++)
+        for (x = 0; x <= CITY_SQUARES - 1; x++)
             combat_map->wall_sections[y][x] = WALL_SECTION_NONE;
     saved_seed = Get_Random_Seed();
     /* BUG: away from a city, a defender within the middle block (5-8, 10-13) can get the city
@@ -205,13 +205,15 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
         /* the houses stand in the block of squares x 5-8, y 10-13, off its corners if walls stand */
         if (population >= 12) {
             k = 0;
-            for (y = 0; y <= 3; y++) {
-                for (x = 0; x <= 3; x++) {
+            for (y = 0; y <= CITY_SQUARES - 1; y++) {
+                for (x = 0; x <= CITY_SQUARES - 1; x++) {
                     if (!(((x == 0 && y == 0) || (x == 3 && y == 0) || (x == 0 && y == 3) ||
                            (x == 3 && y == 3)) && city_walls != 0)) {
-                        combat_map->house_x[k] = x + 5;
-                        combat_map->house_y[k] = y + 10;
-                        combat_map->house_pictures[k] = combat_house_pictures[house_set * 5 + Roll_Die(5) - 1];
+                        combat_map->house_x[k] = x + CITY_MIN_X;
+                        combat_map->house_y[k] = y + CITY_MIN_Y;
+                        combat_map->house_pictures[k] =
+                            combat_house_pictures[house_set * COMBAT_HOUSE_PICTURES +
+                            Roll_Die(COMBAT_HOUSE_PICTURES) - 1];
                         k++;
                     }
                 }
@@ -220,10 +222,10 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
         } else {
             combat_map->num_houses = 0;
             while (combat_map->num_houses < population) {
-                block_x = Roll_Die(4) - 1;
-                block_y = Roll_Die(4) - 1;
-                x = block_x + 5;
-                y = block_y + 10;
+                block_x = Roll_Die(CITY_SQUARES) - 1;
+                block_y = Roll_Die(CITY_SQUARES) - 1;
+                x = block_x + CITY_MIN_X;
+                y = block_y + CITY_MIN_Y;
                 taken = 0;
                 if (city_walls == 1) {
                     if (block_x == 0 && block_y == 0)
@@ -242,15 +244,15 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
                     combat_map->house_x[combat_map->num_houses] = x;
                     combat_map->house_y[combat_map->num_houses] = y;
                     combat_map->house_pictures[combat_map->num_houses] =
-                        combat_house_pictures[house_set * 5 + Roll_Die(5) - 1];
+                        combat_house_pictures[house_set * COMBAT_HOUSE_PICTURES + Roll_Die(COMBAT_HOUSE_PICTURES) - 1];
                     combat_map->num_houses++;
                 }
             }
         }
         combat_map->city_walls = city_walls;
         if (city_walls == 1) {
-            for (y = 0; y <= 3; y++)
-                for (x = 0; x <= 3; x++)
+            for (y = 0; y <= CITY_SQUARES - 1; y++)
+                for (x = 0; x <= CITY_SQUARES - 1; x++)
                     combat_map->wall_sections[y][x] = WALL_SECTION_STANDING;
             combat_map->wall_sections[1][1] = WALL_SECTION_NONE;
             combat_map->wall_sections[2][1] = WALL_SECTION_NONE;
@@ -263,13 +265,15 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
         /* as a city, but square (6, 11) holds the fortress */
         if (population >= 11) {
             k = 0;
-            for (y = 0; y <= 3; y++) {
-                for (x = 0; x <= 3; x++) {
+            for (y = 0; y <= CITY_SQUARES - 1; y++) {
+                for (x = 0; x <= CITY_SQUARES - 1; x++) {
                     if (!(((x == 0 && y == 0) || (x == 3 && y == 0) || (x == 0 && y == 3) ||
                            (x == 3 && y == 3)) && city_walls != 0) && !(x == 1 && y == 1)) {
-                        combat_map->house_x[k] = x + 5;
-                        combat_map->house_y[k] = y + 10;
-                        combat_map->house_pictures[k] = combat_house_pictures[house_set * 5 + Roll_Die(5) - 1];
+                        combat_map->house_x[k] = x + CITY_MIN_X;
+                        combat_map->house_y[k] = y + CITY_MIN_Y;
+                        combat_map->house_pictures[k] =
+                            combat_house_pictures[house_set * COMBAT_HOUSE_PICTURES +
+                            Roll_Die(COMBAT_HOUSE_PICTURES) - 1];
                         k++;
                     }
                 }
@@ -278,10 +282,10 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
         } else {
             combat_map->num_houses = 0;
             while (combat_map->num_houses < population) {
-                block_x = Roll_Die(4) - 1;
-                block_y = Roll_Die(4) - 1;
-                x = block_x + 5;
-                y = block_y + 10;
+                block_x = Roll_Die(CITY_SQUARES) - 1;
+                block_y = Roll_Die(CITY_SQUARES) - 1;
+                x = block_x + CITY_MIN_X;
+                y = block_y + CITY_MIN_Y;
                 taken = 0;
                 if (block_x == 1 && block_y == 1)
                     taken = 1;
@@ -302,15 +306,15 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
                     combat_map->house_x[combat_map->num_houses] = x;
                     combat_map->house_y[combat_map->num_houses] = y;
                     combat_map->house_pictures[combat_map->num_houses] =
-                        combat_house_pictures[house_set * 5 + Roll_Die(5) - 1];
+                        combat_house_pictures[house_set * COMBAT_HOUSE_PICTURES + Roll_Die(COMBAT_HOUSE_PICTURES) - 1];
                     combat_map->num_houses++;
                 }
             }
         }
         combat_map->city_walls = city_walls;
         if (city_walls == 1) {
-            for (y = 0; y <= 3; y++)
-                for (x = 0; x <= 3; x++)
+            for (y = 0; y <= CITY_SQUARES - 1; y++)
+                for (x = 0; x <= CITY_SQUARES - 1; x++)
                     combat_map->wall_sections[y][x] = WALL_SECTION_STANDING;
             combat_map->wall_sections[1][1] = WALL_SECTION_NONE;
             combat_map->wall_sections[2][1] = WALL_SECTION_NONE;
@@ -356,11 +360,11 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
     for (y = 0; y < COMBAT_MAP_HEIGHT; y++)
         for (x = 0; x < COMBAT_MAP_WIDTH; x++)
             combat_map->mud[y][x] = 0;
-    if (wall_spells & 1)
+    if (wall_spells & WALL_SPELL_FIRE)
         combat_map->wall_of_fire = 1;
     else
         combat_map->wall_of_fire = 0;
-    if (wall_spells & 2)
+    if (wall_spells & WALL_SPELL_DARKNESS)
         combat_map->wall_of_darkness = 1;
     else
         combat_map->wall_of_darkness = 0;
@@ -1015,8 +1019,8 @@ void far Trim_Combat_Rough_Ground(int site_kind)
         }
     }
     if (site_kind != COMBAT_SITE_OPEN) {
-        for (y = 10; y <= 13; y++)
-            for (x = 5; x <= 8; x++)
+        for (y = CITY_MIN_Y; y <= CITY_MAX_Y; y++)
+            for (x = CITY_MIN_X; x <= CITY_MAX_X; x++)
                 if (combat_map->terrain[y][x] == COMBAT_SQUARE_ROUGH)
                     combat_map->terrain[y][x] = COMBAT_SQUARE_OPEN;
     }

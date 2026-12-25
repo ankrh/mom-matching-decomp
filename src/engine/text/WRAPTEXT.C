@@ -219,7 +219,7 @@ int far Wrap_Text(int x, int y, int width, char *text)
     int room;
     int next_left;
     unsigned char far *char_widths;
-    register int p;
+    register int pos;
     register int i;
 
     line_start = 0;
@@ -267,12 +267,12 @@ int far Wrap_Text(int x, int y, int width, char *text)
             room = right - left + 1;
             last_space = -1;
             end_char = -1;
-            for (p = line_start; -char_spacing <= room; p++) {
-                c = text[p];
+            for (pos = line_start; -char_spacing <= room; pos++) {
+                c = text[pos];
                 if (c >= FONT_FIRST_CHAR) {
                     room -= char_widths[c - FONT_FIRST_CHAR] + char_spacing;
                     if (c == ' ') {
-                        last_space = p;
+                        last_space = pos;
                     }
                 } else if (c == TEXT_NEW_LINE_2 || c == TEXT_NEW_LINE || c == 0 || c == TEXT_TAB || c == TEXT_TAB_2) {
                     room = -char_spacing - 1;
@@ -280,7 +280,7 @@ int far Wrap_Text(int x, int y, int width, char *text)
                 }
             }
             if (end_char == 0) {
-                p--;
+                pos--;
             }
             if (end_char != -1) {
                 text_line_lefts[num_text_lines] = left;
@@ -290,22 +290,22 @@ int far Wrap_Text(int x, int y, int width, char *text)
                 num_text_lines++;
                 /* LATENT BUG: a TEXT_TAB or TEXT_TAB_2 code would move the line to 11 times its first
                    digit, not to its two-digit number ("12" gives 11, not 12). number adds
-                   text[p], the first digit, twice and never reads text[p + 1]; no text the
+                   text[pos], the first digit, twice and never reads text[pos + 1]; no text the
                    game wraps uses these codes. */
                 if (end_char == TEXT_TAB) {
-                    number = (text[p] - '0') * 10;
-                    number += text[p] - '0';
+                    number = (text[pos] - '0') * 10;
+                    number += text[pos] - '0';
                     line_y = number - line_height;
-                    p += 2;
+                    pos += 2;
                 }
                 if (end_char == TEXT_TAB_2) {
-                    number = (text[p] - '0') * 10;
-                    number += text[p] - '0';
+                    number = (text[pos] - '0') * 10;
+                    number += text[pos] - '0';
                     line_y -= line_height;
                     next_left = number;
-                    p += 2;
+                    pos += 2;
                 }
-                line_start = p;
+                line_start = pos;
             } else {
                 /* the line is full: break it at its last space */
                 text_line_lefts[num_text_lines] = left;

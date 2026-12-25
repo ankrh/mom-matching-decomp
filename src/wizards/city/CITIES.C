@@ -9,7 +9,7 @@ char *text_buf;
 char *breakdown_labels[NUM_BREAKDOWN_ROWS];
 int *breakdown_amounts; /* a row's amount per label; on page 3 building indices */
 int num_breakdown_rows;
-int breakdown_first_row; /* page 3 only: 0, or 17 after More */
+int breakdown_first_row; /* BREAKDOWN_MAINTENANCE only: 0, or MAX_MAINTENANCE_ROWS after More */
 int breakdown_bottom_picture;
 int breakdown_top_picture;
 int breakdown_page; /* a BREAKDOWN_ constant */
@@ -1113,25 +1113,25 @@ void far List_City_Spells(int city, int *spells, int *owners, int *count)
     int unused_city_owner;
     signed char far *casters;
     int i;
-    int n;
+    int num_spells;
 
     unused_city_owner = city_list[city].owner;
     casters = city_list[city].city_spells;
-    n = 0;
+    num_spells = 0;
     for (i = 0; i < NUM_CITY_SPELLS; i++) {
         if (casters[i] > 0) {
-            spells[n] = i;
+            spells[num_spells] = i;
             if (!stricmp(city_spell_names[i], "Nightshade")) {
-                owners[n] = CITY_SPELL_NATURAL;
+                owners[num_spells] = CITY_SPELL_NATURAL;
             } else {
-                owners[n] = casters[i] - 1;
+                owners[num_spells] = casters[i] - 1;
             }
-            n++;
+            num_spells++;
         }
     }
-    *count = n;
-    for (pass = 0; pass < n; pass++) {
-        for (i = 0; i < n - 1; i++) {
+    *count = num_spells;
+    for (pass = 0; pass < num_spells; pass++) {
+        for (i = 0; i < num_spells - 1; i++) {
             if (owners[i] < owners[i + 1]) {
                 Swap_Ints(&owners[i], &owners[i + 1]);
                 Swap_Ints(&spells[i], &spells[i + 1]);
@@ -1589,7 +1589,7 @@ void far Run_Resource_Breakdown(int page)
                 num_breakdown_rows++;
             }
         }
-        if (num_breakdown_rows > 17) {
+        if (num_breakdown_rows > MAX_MAINTENANCE_ROWS) {
             has_more = 1;
         }
     }
@@ -1608,7 +1608,7 @@ void far Run_Resource_Breakdown(int page)
         }
         if (input == more_control) {  /* "More" flips between the first 17 buildings and the rest */
             if (breakdown_first_row == 0) {
-                breakdown_first_row = 17;
+                breakdown_first_row = MAX_MAINTENANCE_ROWS;
             } else {
                 breakdown_first_row = 0;
             }
@@ -1647,8 +1647,8 @@ void far Draw_Resource_Breakdown(void)
     int row;
 
     n = num_breakdown_rows;
-    if (n > 17) {
-        n = 17;
+    if (n > MAX_MAINTENANCE_ROWS) {
+        n = MAX_MAINTENANCE_ROWS;
     }
     height = n * 8 + 15;
     x = 50;
@@ -1763,9 +1763,9 @@ void far Draw_Resource_Breakdown(void)
         row += 12;
         Set_Font_Colors(1, help_text_colors);
         n = num_breakdown_rows;
-        if (n > 17) {
+        if (n > MAX_MAINTENANCE_ROWS) {
             Draw_String(217, 167, "More");
-            n = 17;
+            n = MAX_MAINTENANCE_ROWS;
         }
         icons_right = 0;
         labels_x = 0;

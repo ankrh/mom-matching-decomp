@@ -427,18 +427,18 @@ void far Unused_Sort_Bytes_Descending(signed char *bytes, int count)
 void far List_Square_Units(int x, int y, int plane, int *count, int *units)
 {
     int i;
-    int n;
+    int num_units;
 
-    n = 0;
+    num_units = 0;
     *count = 0;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].owner != PLAYER_NONE &&
             unit_list[i].plane == plane) {
-            units[n] = i;
-            n = n + 1;
+            units[num_units] = i;
+            num_units = num_units + 1;
         }
     }
-    *count = n;
+    *count = num_units;
 }
 
 /* Sums, over a wizard's cities, each building's state (1 built, 2 sold this turn) times its
@@ -744,7 +744,7 @@ void far Move_Unit_Nearby_Or_Disband(int unit)
 void far Make_Room_In_Group(int unit)
 {
     int least_value;
-    int value;
+    int unit_value;
     int weakest;
     int count;
     int unused_x;
@@ -761,10 +761,10 @@ void far Make_Room_In_Group(int unit)
     List_Square_Units(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, &count, units);
     if (count > MAX_STACK_UNITS) {
         for (i = 0; i < count; i++) {
-            value = Unit_Gold_Upkeep(units[i]) + Unit_Mana_Upkeep(units[i]);
-            value += unit_list[units[i]].level;
-            if (value <= least_value) {
-                least_value = value;
+            unit_value = Unit_Gold_Upkeep(units[i]) + Unit_Mana_Upkeep(units[i]);
+            unit_value += unit_list[units[i]].level;
+            if (unit_value <= least_value) {
+                least_value = unit_value;
                 weakest = units[i];
             }
         }

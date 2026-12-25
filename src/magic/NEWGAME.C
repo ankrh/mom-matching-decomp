@@ -2209,7 +2209,7 @@ void far Draw_Spell_Pick_Lists(void)
     char spell_colors[2] = { 0x19, 0x32 };
     char picked_colors[2] = { 0x16, (char)0xB2 };
     char spell_shadow_colors[2] = { 0x10, 0x10 };
-    char num[4];
+    char digits[4];
     char realm_colors[5];
     char realm_color;
     int unmarked_picks[10]; /* a copy of the rarity's picks, -1 for none or once marked */
@@ -2270,8 +2270,8 @@ void far Draw_Spell_Pick_Lists(void)
             picks_left += common_spell_picks[pick_row];
             strcpy(text, rarity_names[0]);
             strcat(text, ": ");
-            itoa(common_spell_picks[pick_row], num, 10);
-            strcat(text, num);
+            itoa(common_spell_picks[pick_row], digits, 10);
+            strcat(text, digits);
             Set_Font_Colors(3, realm_colors);
             Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM);
             Draw_String(167, heading_tops[block], text);
@@ -2317,8 +2317,8 @@ void far Draw_Spell_Pick_Lists(void)
             top = block * 51 + 39;
             strcpy(text, rarity_names[1]);
             strcat(text, ": ");
-            itoa(uncommon_spell_picks[pick_row], num, 10);
-            strcat(text, num);
+            itoa(uncommon_spell_picks[pick_row], digits, 10);
+            strcat(text, digits);
             Set_Font_Colors(3, realm_colors);
             Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM);
             Draw_String(167, heading_tops[block], text);
@@ -2362,8 +2362,8 @@ void far Draw_Spell_Pick_Lists(void)
             top = block * 51 + 39;
             strcpy(text, rarity_names[2]);
             strcat(text, ": ");
-            itoa(rare_spell_picks[pick_row], num, 10);
-            strcat(text, num);
+            itoa(rare_spell_picks[pick_row], digits, 10);
+            strcat(text, digits);
             Set_Font_Colors(3, realm_colors);
             Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM);
             Draw_String(167, heading_tops[block], text);

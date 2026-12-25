@@ -206,7 +206,7 @@ int far Move_Battle_Unit(int unit, int x, int y)
     for (i = 0; i < num_vortexes; i++)
         combat_move_costs[vortexes[i].y * COMBAT_MAP_WIDTH + vortexes[i].x] = COST_IMPASSABLE;
     if (combat_map->structure != STRUCTURE_NONE)
-        combat_move_costs[11 * COMBAT_MAP_WIDTH + 6] = COST_IMPASSABLE;
+        combat_move_costs[STRUCTURE_Y * COMBAT_MAP_WIDTH + STRUCTURE_X] = COST_IMPASSABLE;
     if (combat_map->city_walls == 1 || combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] > 0)
         Block_Moves_Through_City_Walls(unit);
     teleports_or_merges = 0;
@@ -387,7 +387,7 @@ void far Fill_Combat_Grid(void)
     for (x = 0; x < num_vortexes; x++)
         combat_move_costs[vortexes[x].y * COMBAT_MAP_WIDTH + vortexes[x].x] = COST_IMPASSABLE;
     if (combat_map->structure != STRUCTURE_NONE)
-        combat_move_costs[11 * COMBAT_MAP_WIDTH + 6] = COST_IMPASSABLE;
+        combat_move_costs[STRUCTURE_Y * COMBAT_MAP_WIDTH + STRUCTURE_X] = COST_IMPASSABLE;
     if (combat_map->city_walls == 1 || combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] > 0)
         Block_Moves_Through_City_Walls(active_battle_unit);
     teleports_or_merges = 0;

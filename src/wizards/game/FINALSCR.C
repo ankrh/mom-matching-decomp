@@ -226,7 +226,7 @@ void far Draw_Final_Score_Screen(void)
 
     /* Year: 2000 less two points a turn, if the player's fortress stands and no rival cast the
      *   Spell of Mastery */
-    points = game_turn / 12 + 1400;
+    points = game_turn / MONTHS_PER_YEAR + FIRST_GAME_YEAR;
     strcpy(text_buf, "Year");
     strcat(text_buf, space);
     itoa(points, text_part_buf, 10);

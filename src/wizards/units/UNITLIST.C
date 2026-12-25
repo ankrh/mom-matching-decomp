@@ -45,91 +45,91 @@ int far Find_Summoning_Circle_City(int player)
 void far List_City_Garrison(int city, int *count, int *units)
 {
     register int i;
-    int n;
+    int num_units;
 
-    n = 0;
-    for (i = 0; i < unit_count && n < MAX_STACK_UNITS; i++) {
+    num_units = 0;
+    for (i = 0; i < unit_count && num_units < MAX_STACK_UNITS; i++) {
         if (city_list[city].plane == unit_list[i].plane &&
             city_list[city].x == unit_list[i].x &&
             city_list[city].y == unit_list[i].y && unit_list[i].owner == city_list[city].owner) {
-            units[n] = i;
-            n++;
+            units[num_units] = i;
+            num_units++;
         }
     }
-    *count = n;
+    *count = num_units;
 }
 
 /* Lists in units[] the unit_list indices of owner's units on square (x, y) of plane, or in a
    tower on that square, and stores their number in *count. */
 void far List_Owner_Units_At(int x, int y, int plane, int owner, int *count, int *units)
 {
-    int n;
+    int num_units;
     register int i;
 
-    n = 0;
+    num_units = 0;
     for (i = 0; i < unit_count; i++) {
         if ((unit_list[i].plane == plane || unit_list[i].in_tower == 1) &&
             unit_list[i].x == x && unit_list[i].y == y && unit_list[i].owner == owner) {
-            units[n] = i;
-            n++;
+            units[num_units] = i;
+            num_units++;
         }
     }
-    *count = n;
+    *count = num_units;
 }
 
 /* Lists in units[] the unit_list indices of the units of any owner but owner on square (x, y)
    of plane, or in a tower there, skipping removed units (owner -1); *count gets their number. */
 void far List_Enemy_Units_At(int x, int y, int plane, int owner, int *count, int *units)
 {
-    int n;
+    int num_units;
     register int i;
 
-    n = 0;
+    num_units = 0;
     for (i = 0; i < unit_count; i++) {
         if ((unit_list[i].plane == plane || unit_list[i].in_tower == 1) &&
             unit_list[i].x == x &&
             unit_list[i].y == y && unit_list[i].owner != owner && unit_list[i].owner != PLAYER_NONE) {
-            units[n] = i;
-            n++;
+            units[num_units] = i;
+            num_units++;
         }
     }
-    *count = n;
+    *count = num_units;
 }
 
 /* Lists in units[] the unit_list indices of the first 9 units on square (x, y) of plane, or in
    a tower there, skipping removed units (owner -1), and stores their number in *count. */
 void far List_First_9_Units_At(int x, int y, int plane, int *count, int *units)
 {
-    int n;
+    int num_units;
     register int i;
 
-    n = 0;
-    for (i = 0; i < unit_count && n < MAX_STACK_UNITS; i++) {
+    num_units = 0;
+    for (i = 0; i < unit_count && num_units < MAX_STACK_UNITS; i++) {
         if ((unit_list[i].plane == plane || unit_list[i].in_tower == 1) &&
             unit_list[i].x == x && unit_list[i].y == y && unit_list[i].owner != PLAYER_NONE) {
-            units[n] = i;
-            n++;
+            units[num_units] = i;
+            num_units++;
         }
     }
-    *count = n;
+    *count = num_units;
 }
 
 /* Lists in units[] the unit_list indices of the units on square (x, y) of plane itself, not
    those in a tower there, skipping removed units (owner -1); *count gets their number. */
 void far List_Units_On_Plane_At(int x, int y, int plane, int *count, int *units)
 {
-    int n;
+    int num_units;
     register int i;
 
-    n = 0;
+    num_units = 0;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].plane == plane &&
             unit_list[i].x == x && unit_list[i].y == y && unit_list[i].owner != PLAYER_NONE) {
-            units[n] = i;
-            n++;
+            units[num_units] = i;
+            num_units++;
         }
     }
-    *count = n;
+    *count = num_units;
 }
 
 /* Lists in units[] the unit_list indices of the units on square (x, y) of plane, or in a tower
@@ -137,18 +137,18 @@ void far List_Units_On_Plane_At(int x, int y, int plane, int *count, int *units)
    List_First_9_Units_At without the limit of 9. Nothing calls it. */
 void far Unused_List_Units_At(int x, int y, int plane, int *count, int *units)
 {
-    int n;
+    int num_units;
     register int i;
 
-    n = 0;
+    num_units = 0;
     for (i = 0; i < unit_count; i++) {
         if ((unit_list[i].plane == plane || unit_list[i].in_tower == 1) &&
             unit_list[i].x == x && unit_list[i].y == y && unit_list[i].owner != PLAYER_NONE) {
-            units[n] = i;
-            n++;
+            units[num_units] = i;
+            num_units++;
         }
     }
-    *count = n;
+    *count = num_units;
 }
 
 /* Offers Create Outpost when one of the count units has Create Outpost

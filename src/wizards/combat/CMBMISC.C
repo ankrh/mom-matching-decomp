@@ -39,16 +39,16 @@ void far Block_Moves_Through_City_Walls(int unit)
 
     if (combat_map->city_walls == 1) {
         if (combat_map->wall_sections[0][0] == WALL_SECTION_STANDING) {
-            combat_move_costs[10 * COMBAT_MAP_WIDTH + 5] = COST_IMPASSABLE;
+            combat_move_costs[CITY_MIN_Y * COMBAT_MAP_WIDTH + CITY_MIN_X] = COST_IMPASSABLE;
         }
-        if (combat_map->wall_sections[0][3] == WALL_SECTION_STANDING) {
-            combat_move_costs[10 * COMBAT_MAP_WIDTH + 8] = COST_IMPASSABLE;
+        if (combat_map->wall_sections[0][CITY_SQUARES - 1] == WALL_SECTION_STANDING) {
+            combat_move_costs[CITY_MIN_Y * COMBAT_MAP_WIDTH + CITY_MAX_X] = COST_IMPASSABLE;
         }
-        if (combat_map->wall_sections[3][0] == WALL_SECTION_STANDING) {
-            combat_move_costs[13 * COMBAT_MAP_WIDTH + 5] = COST_IMPASSABLE;
+        if (combat_map->wall_sections[CITY_SQUARES - 1][0] == WALL_SECTION_STANDING) {
+            combat_move_costs[CITY_MAX_Y * COMBAT_MAP_WIDTH + CITY_MIN_X] = COST_IMPASSABLE;
         }
-        if (combat_map->wall_sections[3][3] == WALL_SECTION_STANDING) {
-            combat_move_costs[13 * COMBAT_MAP_WIDTH + 8] = COST_IMPASSABLE;
+        if (combat_map->wall_sections[CITY_SQUARES - 1][CITY_SQUARES - 1] == WALL_SECTION_STANDING) {
+            combat_move_costs[CITY_MAX_Y * COMBAT_MAP_WIDTH + CITY_MAX_X] = COST_IMPASSABLE;
         }
     }
     /* BUG: on open land a unit the computer moves never steps onto the middle square (6, 11),
@@ -56,7 +56,7 @@ void far Block_Moves_Through_City_Walls(int unit)
        without fortress is spared, not STRUCTURE_NONE, which Set_Combat_Move_Costs and
        Move_Battle_Unit leave passable. Fixed in CP 1.60 (W348FIX). */
     if (combat_map->structure != STRUCTURE_CITY) {
-        combat_move_costs[11 * COMBAT_MAP_WIDTH + 6] = COST_IMPASSABLE;
+        combat_move_costs[STRUCTURE_Y * COMBAT_MAP_WIDTH + STRUCTURE_X] = COST_IMPASSABLE;
     }
     if ((battle_units[unit].movement_flags & ABILITY_FLYING) == 0
         && (battle_units[unit].movement_flags & ABILITY_TELEPORTING) == 0
@@ -65,49 +65,57 @@ void far Block_Moves_Through_City_Walls(int unit)
         && (combat_map->city_walls == 1 || combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] != 0)) {
         /* the walls stand on columns 5-8 of rows 10-13; (8, 12) is the gate */
         if (Battle_Unit_Within_City_Walls(unit)) {
-            for (col = 0; col < 4; col++) {
-                for (row = 0; row < 4; row++) {
-                    if (col == 3 && row == 2 && combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] == 0) {
+            for (col = 0; col < CITY_SQUARES; col++) {
+                for (row = 0; row < CITY_SQUARES; row++) {
+                    if (col == CITY_GATE_X - CITY_MIN_X && row == CITY_GATE_Y - CITY_MIN_Y
+                        && combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] == 0) {
                         continue;
                     }
                     if (combat_map->wall_sections[row][col] == WALL_SECTION_STANDING
                         || combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] > 0) {
                         if (col == 0) {
-                            combat_move_costs[(row + 10) * COMBAT_MAP_WIDTH + 4] = COST_IMPASSABLE;
+                            combat_move_costs[(row + CITY_MIN_Y) * COMBAT_MAP_WIDTH + (CITY_MIN_X - 1)] =
+                                COST_IMPASSABLE;
                             if (row == 0) {
-                                combat_move_costs[9 * COMBAT_MAP_WIDTH + 4] = COST_IMPASSABLE;
+                                combat_move_costs[(CITY_MIN_Y - 1) * COMBAT_MAP_WIDTH + (CITY_MIN_X - 1)] =
+                                    COST_IMPASSABLE;
                             }
-                            if (row == 3) {
-                                combat_move_costs[14 * COMBAT_MAP_WIDTH + 4] = COST_IMPASSABLE;
+                            if (row == CITY_SQUARES - 1) {
+                                combat_move_costs[(CITY_MAX_Y + 1) * COMBAT_MAP_WIDTH + (CITY_MIN_X - 1)] =
+                                    COST_IMPASSABLE;
                             }
                         }
                         if (row == 0) {
-                            combat_move_costs[9 * COMBAT_MAP_WIDTH + 5 + col] = COST_IMPASSABLE;
+                            combat_move_costs[(CITY_MIN_Y - 1) * COMBAT_MAP_WIDTH + CITY_MIN_X + col] = COST_IMPASSABLE;
                         }
-                        if (col == 3) {
-                            combat_move_costs[(row + 10) * COMBAT_MAP_WIDTH + 9] = COST_IMPASSABLE;
+                        if (col == CITY_SQUARES - 1) {
+                            combat_move_costs[(row + CITY_MIN_Y) * COMBAT_MAP_WIDTH + (CITY_MAX_X + 1)] =
+                                COST_IMPASSABLE;
                             if (row == 0) {
-                                combat_move_costs[9 * COMBAT_MAP_WIDTH + 9] = COST_IMPASSABLE;
+                                combat_move_costs[(CITY_MIN_Y - 1) * COMBAT_MAP_WIDTH + (CITY_MAX_X + 1)] =
+                                    COST_IMPASSABLE;
                             }
-                            if (row == 3) {
-                                combat_move_costs[14 * COMBAT_MAP_WIDTH + 9] = COST_IMPASSABLE;
+                            if (row == CITY_SQUARES - 1) {
+                                combat_move_costs[(CITY_MAX_Y + 1) * COMBAT_MAP_WIDTH + (CITY_MAX_X + 1)] =
+                                    COST_IMPASSABLE;
                             }
                         }
-                        if (row == 3) {
-                            combat_move_costs[14 * COMBAT_MAP_WIDTH + 5 + col] = COST_IMPASSABLE;
+                        if (row == CITY_SQUARES - 1) {
+                            combat_move_costs[(CITY_MAX_Y + 1) * COMBAT_MAP_WIDTH + CITY_MIN_X + col] = COST_IMPASSABLE;
                         }
                     }
                 }
             }
         } else {
-            for (col = 0; col < 4; col++) {
-                for (row = 0; row < 4; row++) {
-                    if (col == 3 && row == 2 && combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] == 0) {
+            for (col = 0; col < CITY_SQUARES; col++) {
+                for (row = 0; row < CITY_SQUARES; row++) {
+                    if (col == CITY_GATE_X - CITY_MIN_X && row == CITY_GATE_Y - CITY_MIN_Y
+                        && combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] == 0) {
                         continue;
                     }
                     if (combat_map->wall_sections[row][col] == WALL_SECTION_STANDING
                         || combat_map->city_enchantments[CITY_SPELL_FLYING_FORTRESS] > 0) {
-                        combat_move_costs[(row + 10) * COMBAT_MAP_WIDTH + col + 5] = COST_IMPASSABLE;
+                        combat_move_costs[(row + CITY_MIN_Y) * COMBAT_MAP_WIDTH + col + CITY_MIN_X] = COST_IMPASSABLE;
                     }
                 }
             }
@@ -121,9 +129,9 @@ void far Block_Moves_Through_City_Walls(int unit)
         && (battle_units[unit].movement_flags & ABILITY_FLYING) == 0
         && (battle_units[unit].movement_flags & ABILITY_TELEPORTING) == 0
         && !Battle_Unit_Within_City_Walls(unit)) {
-        for (col = 0; col < 4; col++) {
-            for (row = 0; row < 4; row++) {
-                combat_move_costs[(row + 10) * COMBAT_MAP_WIDTH + col + 5] = COST_IMPASSABLE;
+        for (col = 0; col < CITY_SQUARES; col++) {
+            for (row = 0; row < CITY_SQUARES; row++) {
+                combat_move_costs[(row + CITY_MIN_Y) * COMBAT_MAP_WIDTH + col + CITY_MIN_X] = COST_IMPASSABLE;
             }
         }
     }
@@ -136,31 +144,31 @@ void far Block_Ring_Around_City_Walls(void)
     int col;
     int row;
 
-    for (col = 0; col < 4; col++) {
-        for (row = 0; row < 4; row++) {
+    for (col = 0; col < CITY_SQUARES; col++) {
+        for (row = 0; row < CITY_SQUARES; row++) {
             if (col == 0) {
-                combat_move_costs[(row + 10) * COMBAT_MAP_WIDTH + 4] = COST_IMPASSABLE;
+                combat_move_costs[(row + CITY_MIN_Y) * COMBAT_MAP_WIDTH + (CITY_MIN_X - 1)] = COST_IMPASSABLE;
                 if (row == 0) {
-                    combat_move_costs[9 * COMBAT_MAP_WIDTH + 4] = COST_IMPASSABLE;
+                    combat_move_costs[(CITY_MIN_Y - 1) * COMBAT_MAP_WIDTH + (CITY_MIN_X - 1)] = COST_IMPASSABLE;
                 }
-                if (row == 3) {
-                    combat_move_costs[14 * COMBAT_MAP_WIDTH + 4] = COST_IMPASSABLE;
+                if (row == CITY_SQUARES - 1) {
+                    combat_move_costs[(CITY_MAX_Y + 1) * COMBAT_MAP_WIDTH + (CITY_MIN_X - 1)] = COST_IMPASSABLE;
                 }
             }
             if (row == 0) {
-                combat_move_costs[9 * COMBAT_MAP_WIDTH + 5 + col] = COST_IMPASSABLE;
+                combat_move_costs[(CITY_MIN_Y - 1) * COMBAT_MAP_WIDTH + CITY_MIN_X + col] = COST_IMPASSABLE;
             }
-            if (col == 3) {
-                combat_move_costs[(row + 10) * COMBAT_MAP_WIDTH + 9] = COST_IMPASSABLE;
+            if (col == CITY_SQUARES - 1) {
+                combat_move_costs[(row + CITY_MIN_Y) * COMBAT_MAP_WIDTH + (CITY_MAX_X + 1)] = COST_IMPASSABLE;
                 if (row == 0) {
-                    combat_move_costs[9 * COMBAT_MAP_WIDTH + 9] = COST_IMPASSABLE;
+                    combat_move_costs[(CITY_MIN_Y - 1) * COMBAT_MAP_WIDTH + (CITY_MAX_X + 1)] = COST_IMPASSABLE;
                 }
-                if (row == 3) {
-                    combat_move_costs[14 * COMBAT_MAP_WIDTH + 9] = COST_IMPASSABLE;
+                if (row == CITY_SQUARES - 1) {
+                    combat_move_costs[(CITY_MAX_Y + 1) * COMBAT_MAP_WIDTH + (CITY_MAX_X + 1)] = COST_IMPASSABLE;
                 }
             }
-            if (row == 3) {
-                combat_move_costs[14 * COMBAT_MAP_WIDTH + 5 + col] = COST_IMPASSABLE;
+            if (row == CITY_SQUARES - 1) {
+                combat_move_costs[(CITY_MAX_Y + 1) * COMBAT_MAP_WIDTH + CITY_MIN_X + col] = COST_IMPASSABLE;
             }
         }
     }

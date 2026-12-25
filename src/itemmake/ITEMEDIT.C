@@ -504,7 +504,7 @@ int far Calculate_Item_Cost(void)
    the five realms and Arcane, and counts them in num_embeddable_spells. */
 void far List_Embeddable_Spells(void)
 {
-    int n, unused;
+    int index, unused;
     unsigned char spell;
     register int realm;
 
@@ -515,9 +515,9 @@ void far List_Embeddable_Spells(void)
        exist) are read from the memory past the records, and each whose byte read as eligibility is
        below 1 is listed. */
     for (realm = 0; realm < NUM_REALMS; realm++) {
-        for (n = 0; n < SPELLS_PER_REALM; n++) {
+        for (index = 0; index < SPELLS_PER_REALM; index++) {
             unused = 0;
-            spell = realm * SPELLS_PER_REALM + n + 1;
+            spell = realm * SPELLS_PER_REALM + index + 1;
             if (spelldat_records[spell].eligibility < ELIGIBILITY_OVERLAND_ONLY) {
                 embeddable_spells[num_embeddable_spells] = spell;
                 num_embeddable_spells++;

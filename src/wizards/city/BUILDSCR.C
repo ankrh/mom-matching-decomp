@@ -433,10 +433,10 @@ void far List_Building_Allows(int building, int *count, int *list)
 void far List_Build_Choices(int city, int *num_choices, int *num_supported, int *num_units, int *list)
 {
     int k, terrain, forbidden, race, unused_num_built, first_building;
-    int i, n;
+    int i, num_listed;
 
     race = city_list[city].race;
-    n = 0;
+    num_listed = 0;
     city_list[city].num_buildings = 0;
     unused_num_built = 0;
     /* a building's state: NOT_BUILT, REPLACED, BUILT or SOLD */
@@ -446,22 +446,22 @@ void far List_Build_Choices(int city, int *num_choices, int *num_supported, int 
         if (city_list[city].buildings[i] == BUILT)
             unused_num_built++;
     }
-    for (i = UNIT_TRIREME; i < NUM_UNIT_TYPES && n < 12; i++) {
+    for (i = UNIT_TRIREME; i < NUM_UNIT_TYPES && num_listed < 12; i++) {
         if ((unit_types[i].race == race || unit_types[i].race == RACE_NONE)
             && unit_types[i].building_1_or_portrait != -1 && unit_types[i].building_2_or_slots != -1
             && city_list[city].buildings[unit_types[i].building_1_or_portrait] != NOT_BUILT
             && city_list[city].buildings[unit_types[i].building_1_or_portrait] != SOLD
             && city_list[city].buildings[unit_types[i].building_2_or_slots] != NOT_BUILT
             && city_list[city].buildings[unit_types[i].building_2_or_slots] != SOLD) {
-            list[n] = i + PRODUCING_UNIT;
-            n = n + 1;
+            list[num_listed] = i + PRODUCING_UNIT;
+            num_listed = num_listed + 1;
         }
     }
-    if (n > 11) {  /* 12 or more: list them again without Spearmen and Swordsmen */
-        for (i = 0; i < n; i++)
+    if (num_listed > 11) {  /* 12 or more: list them again without Spearmen and Swordsmen */
+        for (i = 0; i < num_listed; i++)
             list[i] = 0;
-        n = 0;
-        for (i = UNIT_TRIREME; i < NUM_UNIT_TYPES && n < 12; i++) {
+        num_listed = 0;
+        for (i = UNIT_TRIREME; i < NUM_UNIT_TYPES && num_listed < 12; i++) {
             if ((unit_types[i].race == race || unit_types[i].race == RACE_NONE)
                 && unit_types[i].building_1_or_portrait != -1 && unit_types[i].building_2_or_slots != -1
                 && city_list[city].buildings[unit_types[i].building_1_or_portrait] != NOT_BUILT
@@ -471,15 +471,15 @@ void far List_Build_Choices(int city, int *num_choices, int *num_supported, int 
                 if (stricmp(unit_types[i].name, "Spearmen") == 0
                     || stricmp(unit_types[i].name, "Swordsmen") == 0)
                     continue;
-                list[n] = i + PRODUCING_UNIT;
-                n = n + 1;
+                list[num_listed] = i + PRODUCING_UNIT;
+                num_listed = num_listed + 1;
             }
         }
     }
-    *num_supported = n;
-    *num_units = n;
-    first_building = n;
-    for (i = 1; i < NUM_BUILDINGS && n < 20; i++) {
+    *num_supported = num_listed;
+    *num_units = num_listed;
+    first_building = num_listed;
+    for (i = 1; i < NUM_BUILDINGS && num_listed < 20; i++) {
         forbidden = 0;
         if (city_list[city].buildings[i] == NOT_BUILT || city_list[city].buildings[i] == SOLD) {
             for (k = 0; k < race_types[race].num_forbidden_buildings; k++) {
@@ -494,29 +494,29 @@ void far List_Build_Choices(int city, int *num_choices, int *num_supported, int 
                     if (City_Has_Building_Terrain(city, terrain) == 1
                         && city_list[city].buildings[building_data[i].building_2] != NOT_BUILT
                         && city_list[city].buildings[building_data[i].building_2] != SOLD) {
-                        list[n] = i;
-                        n = n + 1;
+                        list[num_listed] = i;
+                        num_listed = num_listed + 1;
                     }
                 } else {
                     if (city_list[city].buildings[building_data[i].building_1_or_terrain] != NOT_BUILT
                         && city_list[city].buildings[building_data[i].building_1_or_terrain] != SOLD
                         && city_list[city].buildings[building_data[i].building_2] != NOT_BUILT
                         && city_list[city].buildings[building_data[i].building_2] != SOLD) {
-                        list[n] = i;
-                        n = n + 1;
+                        list[num_listed] = i;
+                        num_listed = num_listed + 1;
                     }
                 }
             }
         }
     }
     *num_supported = *num_supported + 2;  /* overwritten below: every choice is supported */
-    first_building = n - first_building;  /* now the number of buildings listed */
+    first_building = num_listed - first_building;  /* now the number of buildings listed */
     if (first_building > 12) {
         first_building = first_building - 12;
-        n = n - first_building;
+        num_listed = num_listed - first_building;
     }
-    *num_supported = n;
-    *num_choices = n;
+    *num_supported = num_listed;
+    *num_choices = num_listed;
 }
 
 /* Returns 1 if the city has the terrain a building needs: for BUILDING_TERRAIN_WATER,
