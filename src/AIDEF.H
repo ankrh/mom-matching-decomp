@@ -61,8 +61,8 @@ int ai_difficulty_percent[NUM_DIFFICULTIES][NUM_AI_PERCENTS] = {
     {200, 200, 200, 200, 200, 110, 200, 60},
     {400, 400, 400, 400, 400, 150, 400, 30}
 };
-/* [building category][objective]: added to a computer player's build weight */
-char ai_building_objective_bonus[NUM_BUILDING_CATEGORIES][NUM_OBJECTIVES] = {
+/* [BUILD_CATEGORY_ constant][objective]: added to a computer player's build weight */
+char ai_building_objective_bonus[NUM_BUILD_CATEGORIES][NUM_OBJECTIVES] = {
     {0, 0, 0, 5, 0},
     {0, 0, 0, 5, 0},
     {0, 0, 10, 0, 0},
@@ -74,5 +74,5 @@ char ai_building_objective_bonus[NUM_BUILDING_CATEGORIES][NUM_OBJECTIVES] = {
     {0, 5, 0, 0, 3},
     {0, 0, 0, 0, 10}
 };
-/* by building category: a computer player's build weight */
-int ai_building_category_weight[NUM_BUILDING_CATEGORIES] = {10, 15, 30, 10, 10, 15, 15, 10, 10, 10};
+/* by BUILD_CATEGORY_ constant: a computer player's build weight */
+int ai_building_category_weight[NUM_BUILD_CATEGORIES] = {10, 15, 30, 10, 10, 15, 15, 10, 10, 10};

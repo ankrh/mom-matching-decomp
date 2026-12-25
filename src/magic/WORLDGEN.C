@@ -277,8 +277,8 @@ restart:
     if (min_fortress_distance < 10)
         min_fortress_distance = 10;
     tries = 0;
-    num_on_plane[0] = 0;
-    num_on_plane[1] = 0;
+    num_on_plane[PLANE_ARCANUS] = 0;
+    num_on_plane[PLANE_MYRROR] = 0;
     food_tries = 0;
 again:
     /* all six fortresses, the last one the neutral player's; after 500 squares short of food,

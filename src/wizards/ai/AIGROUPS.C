@@ -1180,8 +1180,8 @@ int far AI_Update_Landmass_Plans(int player)
                 ai_landmass_plans[plane][player].status[landmass] = LANDMASS_AVOID;
         }
     }
-    ai_landmass_plans[0][player].status[0] = LANDMASS_AVOID;  /* landmass 0: none (water) */
-    ai_landmass_plans[1][player].status[0] = LANDMASS_AVOID;
+    ai_landmass_plans[PLANE_ARCANUS][player].status[0] = LANDMASS_AVOID;  /* landmass 0: none (water) */
+    ai_landmass_plans[PLANE_MYRROR][player].status[0] = LANDMASS_AVOID;
     /* the new landmass to settle, with no other units on it: its unthreatened square nearest
        (center_x, center_y), give or take a random margin */
     for (plane = 0; plane < NUM_PLANES; plane++) {

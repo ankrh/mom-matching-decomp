@@ -464,7 +464,6 @@ struct Preset_Wizard {
 #define NUM_RACES        14  /* of townsfolk */
 #define NUM_PERSONALITIES 6
 #define NUM_OBJECTIVES   5
-#define NUM_BUILDING_CATEGORIES 10
 #define NUM_PLAYERS      6   /* five wizards and the neutral player */
 #define NUM_PLANES       2
 #define NUM_NODES        30
@@ -2178,6 +2177,20 @@ struct Ai_Group {
 #define OBJECTIVE_THEURGIST     2
 #define OBJECTIVE_PERFECTIONIST 3
 #define OBJECTIVE_EXPANSIONIST  4
+
+/* What a city can produce, as a computer player's objective weighs it: Building_Type's category,
+   or for a unit one of the last two. */
+#define BUILD_CATEGORY_NONE       0  /* Trade Goods, Housing */
+#define BUILD_CATEGORY_COMMERCE   1  /* Marketplace, Bank, Merchants' Guild, Maritime Guild */
+#define BUILD_CATEGORY_RELIGION   2  /* Shrine to Cathedral */
+#define BUILD_CATEGORY_LEARNING   3  /* Library to Wizards' Guild, Alchemists' Guild */
+#define BUILD_CATEGORY_MILITARY   4  /* Barracks to War College, Smithy, Stables, City Walls and the like */
+#define BUILD_CATEGORY_PRODUCTION 5  /* Sawmill, Foresters' Guild, Builders' Hall, Miners' Guild */
+#define BUILD_CATEGORY_FOOD       6  /* Granary, Farmers' Market, Animists' Guild */
+#define BUILD_CATEGORY_SHIPS      7  /* Ship Wrights' Guild, Ship Yard */
+#define BUILD_CATEGORY_UNITS      8  /* fighting units */
+#define BUILD_CATEGORY_EXPANSION  9  /* settlers and engineers */
+#define NUM_BUILD_CATEGORIES      10
 /* Treaties, by how one wizard stands to another. */
 #define TREATY_NONE        0
 #define TREATY_WIZARD_PACT 1
@@ -3711,8 +3724,7 @@ struct Building_Type {
     int cost;                   /* production; sells for a third */
     char unused_2E[2];
     int shape;                  /* lot in the city view: 0 2x2, 1 3 wide by 2, 2 2 wide by 3, 3 3x3 */
-    int category;               /* 0-9: the computer players' build weight (ai_building_category_weight) and
-                                   objective bonus (ai_building_objective_bonus) */
+    int category;               /* a BUILD_CATEGORY_ constant */
 };
 /* A clickable area of a building in the city view, edges included. */
 struct City_View_Area {

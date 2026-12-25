@@ -922,8 +922,8 @@ void far Build_Landmass_Square_Lists(void)
         landmass_square_next[PLANE_ARCANUS][i] = -1;
         landmass_square_next[PLANE_MYRROR][i] = -1;
     }
-    num_squares[0] = 0;
-    num_squares[1] = 0;
+    num_squares[PLANE_ARCANUS] = 0;
+    num_squares[PLANE_MYRROR] = 0;
     for (plane = 0; plane < NUM_PLANES; plane++) {
         for (y = 0; y < MAP_HEIGHT; y++) {
             for (x = 0; x < MAP_WIDTH; x++) {
@@ -976,8 +976,8 @@ void far Build_Coastal_Square_Lists(void)
         coastal_square_heads[PLANE_ARCANUS][i] = -1;
         coastal_square_heads[PLANE_MYRROR][i] = -1;
     }
-    num_squares[0] = 0;
-    num_squares[1] = 0;
+    num_squares[PLANE_ARCANUS] = 0;
+    num_squares[PLANE_MYRROR] = 0;
     for (plane = 0; plane < NUM_PLANES; plane++) {
         for (y = 0; y < MAP_HEIGHT; y++) {
             for (x = 0; x < MAP_WIDTH; x++) {

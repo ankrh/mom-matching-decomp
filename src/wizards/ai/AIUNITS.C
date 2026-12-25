@@ -2547,8 +2547,8 @@ void far AI_Replan_Landmass(int player, int landmass, int plane)
             ai_landmass_plans[plane][player].status[landmass] == LANDMASS_TO_SETTLE)
             ai_landmass_plans[plane][player].status[landmass] = LANDMASS_AVOID;
     }
-    ai_landmass_plans[0][player].status[0] = LANDMASS_AVOID;   /* the sea */
-    ai_landmass_plans[1][player].status[0] = LANDMASS_AVOID;
+    ai_landmass_plans[PLANE_ARCANUS][player].status[0] = LANDMASS_AVOID;   /* the sea */
+    ai_landmass_plans[PLANE_MYRROR][player].status[0] = LANDMASS_AVOID;
     if (ai_landmass_plans[plane][player].status[landmass] == LANDMASS_CONTESTED ||
         ai_landmass_plans[plane][player].status[landmass] == LANDMASS_HELD ||
         ai_landmass_plans[plane][player].status[landmass] == LANDMASS_AVOID) {

@@ -677,25 +677,28 @@ restart:
             case 7:
             case 8:
                 amount = Roll_Die(NUM_RETORTS) - 1;  /* now the retort */
-                if (amount >= 2 && amount <= 6) {
+                if (amount >= RETORT_CHAOS_MASTERY && amount <= RETORT_DIVINE_POWER) {
                     /* a realm's retort (Chaos, Nature or Sorcery Mastery, Infernal or Divine
                        Power), its realm drawn by the wizard's books of it */
                     for (realm = 0; realm <= REALM_DEATH; realm++)
                         realm_weights[realm] = wizard_records[player].spell_books[realm];
-                    if (wizard_records[player].chaos_mastery > 0) realm_weights[2] = 0;
-                    if (wizard_records[player].nature_mastery > 0) realm_weights[0] = 0;
-                    if (wizard_records[player].sorcery_mastery > 0) realm_weights[1] = 0;
-                    if (wizard_records[player].divine_power > 0 || pick_limit - 2 < picks) realm_weights[3] = 0;
-                    if (wizard_records[player].infernal_power > 0 || pick_limit - 2 < picks) realm_weights[4] = 0;
+                    if (wizard_records[player].chaos_mastery > 0) realm_weights[REALM_CHAOS] = 0;
+                    if (wizard_records[player].nature_mastery > 0) realm_weights[REALM_NATURE] = 0;
+                    if (wizard_records[player].sorcery_mastery > 0) realm_weights[REALM_SORCERY] = 0;
+                    if (wizard_records[player].divine_power > 0 || pick_limit - 2 < picks)
+                        realm_weights[REALM_LIFE] = 0;
+                    if (wizard_records[player].infernal_power > 0 || pick_limit - 2 < picks)
+                        realm_weights[REALM_DEATH] = 0;
                     total_weight = 0;
                     for (realm = 0; realm <= REALM_DEATH; realm++) total_weight += realm_weights[realm];
                     if (total_weight > 0) {
-                        amount = Pick_By_Weight(realm_weights, NUM_BOOK_REALMS) + 2;
-                        if (amount == 2) amount = 3;
-                        else if (amount == 3) amount = 4;
-                        else if (amount == 4) amount = 2;
-                        else if (amount == 5) amount = 6;
-                        else if (amount == 6) amount = 5;
+                        amount = Pick_By_Weight(realm_weights, NUM_BOOK_REALMS) + RETORT_CHAOS_MASTERY;
+                        /* from the realm drawn to its retort */
+                        if (amount == RETORT_CHAOS_MASTERY + REALM_NATURE) amount = RETORT_NATURE_MASTERY;
+                        else if (amount == RETORT_CHAOS_MASTERY + REALM_SORCERY) amount = RETORT_SORCERY_MASTERY;
+                        else if (amount == RETORT_CHAOS_MASTERY + REALM_CHAOS) amount = RETORT_CHAOS_MASTERY;
+                        else if (amount == RETORT_CHAOS_MASTERY + REALM_LIFE) amount = RETORT_DIVINE_POWER;
+                        else if (amount == RETORT_CHAOS_MASTERY + REALM_DEATH) amount = RETORT_INFERNAL_POWER;
                         retorts[amount] = 1;
                     }
                 } else if (amount == RETORT_WARLORD || amount == RETORT_CHANNELER || amount == RETORT_FAMOUS) {

@@ -201,7 +201,7 @@ Constants: `TREATY_`, `MESSAGE_` (DIPLOMSG.LBX entries), `PROPOSAL_`, `DIPLOMACY
 
 ## Cities
 
-Constants: `CITY_` (sizes), `BUILDING_`, `FEATURE_` (what else stands in the city view); a building is `NOT_BUILT`, `REPLACED`, `BUILT` or `SOLD`; `PRODUCING_`, `RESOURCE_`, `BREAKDOWN_` (the parts of a resource's income), `FOOD_ROW_`, `PRODUCTION_ROW_`, `GOLD_ROW_`, `POWER_ROW_` and `RESEARCH_ROW_` (the rows of each), `HOUSES_`, `SHAPE_` (the city view's lots), `RAIDED_CITY_`.
+Constants: `CITY_` (sizes), `BUILDING_`, `BUILD_CATEGORY_` (what a building is for, to the computer players), `FEATURE_` (what else stands in the city view); a building is `NOT_BUILT`, `REPLACED`, `BUILT` or `SOLD`; `PRODUCING_`, `RESOURCE_`, `BREAKDOWN_` (the parts of a resource's income), `FOOD_ROW_`, `PRODUCTION_ROW_`, `GOLD_ROW_`, `POWER_ROW_` and `RESEARCH_ROW_` (the rows of each), `HOUSES_`, `SHAPE_` (the city view's lots), `RAIDED_CITY_`.
 
 | Term | Identifier | Note |
 |---|---|---|

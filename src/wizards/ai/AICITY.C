@@ -189,7 +189,8 @@ int far AI_Choose_City_Production(int player, int city)
                 if (need_settlers == 1 && city_list[city].population > 2) {
                     if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
-                    weights[i] = (ai_building_objective_bonus[9][wizard_records[player].objective] + 10)
+                    weights[i] = (ai_building_objective_bonus[BUILD_CATEGORY_EXPANSION]
+                        [wizard_records[player].objective] + 10)
                         * weights[i] / 10;
                 } else {
                     weights[i] = 0;
@@ -198,7 +199,8 @@ int far AI_Choose_City_Production(int player, int city)
                 if (need_engineers == 1) {
                     if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
-                    weights[i] = (ai_building_objective_bonus[9][wizard_records[player].objective] + 10)
+                    weights[i] = (ai_building_objective_bonus[BUILD_CATEGORY_EXPANSION]
+                        [wizard_records[player].objective] + 10)
                         * weights[i] / 10;
                 } else {
                     weights[i] = 0;
@@ -212,7 +214,8 @@ int far AI_Choose_City_Production(int player, int city)
             } else if (build_units == 0) {
                 weights[i] = 0;
             } else {
-                weights[i] = (ai_building_objective_bonus[8][wizard_records[player].objective] + 10) * weights[i] / 10;
+                weights[i] = (ai_building_objective_bonus[BUILD_CATEGORY_UNITS]
+                    [wizard_records[player].objective] + 10) * weights[i] / 10;
             }
         } else if (build_units == 1) {
             weights[i] = 0;
@@ -407,7 +410,8 @@ int far Grand_Vizier_Choose_Production(int city)
                 if (need_settlers == 1 && city_list[city].population > 2) {
                     if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
-                    weights[i] = (ai_building_objective_bonus[9][wizard_records[player].objective] + 10)
+                    weights[i] = (ai_building_objective_bonus[BUILD_CATEGORY_EXPANSION]
+                        [wizard_records[player].objective] + 10)
                         * weights[i] / 10;
                 } else {
                     weights[i] = 0;
@@ -416,7 +420,8 @@ int far Grand_Vizier_Choose_Production(int city)
                 if (need_engineers == 1) {
                     if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
-                    weights[i] = (ai_building_objective_bonus[9][wizard_records[player].objective] + 10)
+                    weights[i] = (ai_building_objective_bonus[BUILD_CATEGORY_EXPANSION]
+                        [wizard_records[player].objective] + 10)
                         * weights[i] / 10;
                 } else {
                     weights[i] = 0;
@@ -430,7 +435,8 @@ int far Grand_Vizier_Choose_Production(int city)
             } else if (build_units == 0) {
                 weights[i] = 0;
             } else {
-                weights[i] = (ai_building_objective_bonus[8][wizard_records[player].objective] + 10) * weights[i] / 10;
+                weights[i] = (ai_building_objective_bonus[BUILD_CATEGORY_UNITS]
+                    [wizard_records[player].objective] + 10) * weights[i] / 10;
             }
         } else if (build_units == 1) {
             weights[i] = 0;

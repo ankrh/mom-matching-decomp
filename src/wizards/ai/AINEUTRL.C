@@ -410,7 +410,7 @@ int far AI_Set_Hostility(int player)
     wizard_records[player].hostility_timer--;
     if (wizard_records[player].hostility_timer > 0) return 0;
     wizard_records[player].hostility_timer = Roll_Die(10) + 15;
-    wizard_records[player].hostility[5] = HOSTILITY_WAR;
+    wizard_records[player].hostility[PLAYER_NEUTRAL] = HOSTILITY_WAR;
     for (other = 0; other < num_players; other++) {
         wizard_records[player].hostility[other] = HOSTILITY_NONE;
         if (other == player) continue;
