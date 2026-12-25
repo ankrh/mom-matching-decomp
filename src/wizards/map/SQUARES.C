@@ -700,8 +700,10 @@ void far Count_Nightshade_In_Cities(void)
         if (population == 0)
             continue;
         /* the Shrine is tested twice, as written */
-        /* BUG: a city skipped here keeps the count it last had, so one that loses all these
-           buildings goes on dispelling curses with its Nightshade as before */
+        /* BUG: a city that loses all these buildings goes on dispelling curses with its Nightshade
+           as before if it has as many as its owner's number + 1 (one, for the human player); with
+           any other number it loses its Nightshade at the next turn's end. A city skipped here keeps
+           the count it last had, which Nightshade_Dispel_City_Spells clears unless it is owner + 1 */
         if (city_list[city].buildings[BUILDING_SHRINE] == NOT_BUILT
             && city_list[city].buildings[BUILDING_SHRINE] == NOT_BUILT &&
             city_list[city].buildings[BUILDING_TEMPLE] == NOT_BUILT

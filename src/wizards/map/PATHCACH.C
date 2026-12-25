@@ -307,10 +307,12 @@ void far Set_Path_Map_Move_Costs(int cavalry, int forester, int mountaineer, int
 /* Frees the path_cache record path_cache_idx (called once a moved group has no orders left). */
 void far Free_Cached_Path(void)
 {
-    /* BUG: after the computer wizard's group whose path is in path_cache record 0 arrives, a computer
-       wizard's group later setting out from the same square to the same destination follows that old
-       path without a new search, even where the way has since been blocked. path_cache_idx > 0 is
-       tested where >= 0 was meant, so record 0 is never freed. */
+    /* BUG: after a computer wizard's or the neutral player's group whose path is in path_cache
+       record 0 arrives, any such group, of the same player or another, that later begins a turn
+       on the square the first began its last turn on, bound for the same destination, follows
+       that old path without a new search; where the way has since been blocked, it stands there
+       turn after turn. path_cache_idx > 0 is tested where >= 0 was meant, so record 0 is never
+       freed. */
     if (path_cache_idx > 0 && path_cache_idx < MAX_CACHED_PATHS)
         path_cache[path_cache_idx].start_x = -1;
 }

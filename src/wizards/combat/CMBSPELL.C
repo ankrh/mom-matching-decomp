@@ -897,9 +897,12 @@ int far Pick_Cracks_Call_Target(int player, int *target_x, int *target_y)
             if (!Battle_Unit_Is_Visible(i))
                 continue;
             score = Battle_Unit_Rating(i);
-            /* BUG: the computer's Cracks Call gives a unit on a standing wall its +30 only when an
-               unrelated value happens to be 1, wall or no wall. wall_sections is indexed [y][x], not
-               [y - 10][x - 5] as the field is laid out, so this reads combat-map bytes past it */
+            /* BUG: the computer's Cracks Call gives the +30 for a unit on a standing wall always to a
+               unit at x 5, y 13, whether its wall section stands or is broken, and on any other square
+               never, unless a leftover value read there happens to be 1. wall_sections is indexed
+               [y][x], not [y - 10][x - 5] as the field is laid out: for y 11 this reads leftover bytes
+               at the end of the combat map's block, for y 12 and 13 the header of screen_space's next
+               block (the draw list's), whose count of blocks used, read at x 5, y 13, is always 1 */
             if (combat_defender != player && combat_map->city_walls == 1 &&
                 battle_units[i].x >= CITY_MIN_X && battle_units[i].x <= CITY_MAX_X - 1 &&
                 battle_units[i].y >= CITY_MIN_Y + 1 && battle_units[i].y <= CITY_MAX_Y &&

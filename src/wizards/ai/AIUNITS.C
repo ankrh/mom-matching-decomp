@@ -442,11 +442,13 @@ void far AI_Move_Transports_At_Sea(int player, int plane)
                 dest_x = 0;
                 dest_y = 0;
                 found = 0;
-                /* BUG: beside the map's west or east edge a transport may land its units by the
-                   land at the far end of the row above or below, or send them off the map. Here and
-                   below the squares beside are not wrapped round the world: at column 0 or 59,
-                   dx + x is -1 or 60, which reads the far end of the row before or after, and
-                   dest_x may be set to -1 or 60 */
+                /* LATENT BUG: beside the map's west or east edge a transport would land its units
+                   by the land at the far end of the row above or below, or send them off the map.
+                   Here and below the squares beside are not wrapped round the world: at column 0 or
+                   59, dx + x is -1 or 60, which reads the far end of the row before or after, and
+                   dest_x would be set to -1 or 60. Nothing sets it off: no landmass reaches columns
+                   0, 1, 58 and 59 (the polar Tundra there is numbered 0, as the sea is), so beside a
+                   transport on column 0 or 59 no landing square is found */
                 /* BUG: a transport may land its units above or below it among others' units or
                    on a city, lair or node, or pass over a free square there. The threat is read
                    at dy + y * 60 + dx + x, not (dy + y) * 60 + dx + x: for the rows above and below
@@ -834,11 +836,14 @@ void far AI_Group_Gather_And_Embark(int group, int landmass, int plane, int targ
     group_y = ai_group_y[group];
     pickup_x = group_x;
     pickup_y = group_y;
-    /* BUG: beside the map's west or east edge the computer may call its ships to a square off the
-       map, or judge the water beside a target by the far end of the row above or below. The
-       squares beside target_x are not wrapped round the world: at column 0 or 59, x + target_x is
-       -1 or 60, square_landmass reads the far end of the row before or after, and pickup_x may be
-       set to -1 or 60 */
+    /* LATENT BUG: beside the map's west or east edge the computer would call its ships to a square
+       off the map, or judge the water beside a target by the far end of the row above or below.
+       The squares beside target_x are not wrapped round the world: at column 0 or 59, x + target_x
+       would be -1 or 60, square_landmass would read the far end of the row before or after, and
+       pickup_x could be set to -1 or 60. Nothing sets it off: a landmass's target is one of its
+       squares, and none reaches columns 0, 1, 58 and 59 (the polar Tundra there belongs to none);
+       a landmass without a target square has 0,0, where the last square tested, 1,1, is on no
+       landmass and becomes the pickup point */
     for (y = -1; y < 2; y++) {
         for (x = -1; x < 2; x++) {
             if (square_landmass[plane][y + target_y][x + target_x] == 0) {
@@ -881,9 +886,9 @@ void far AI_Group_Gather_And_Embark(int group, int landmass, int plane, int targ
     /* BUG: a computer group beside the water may be sent to board at a square with no ship of its
        own, and the player's ships at these squares of the other plane are held there. The units'
        plane is not tested, so the player's units on the other plane count too and its transports
-       there get ORDER_GO_TO to stay; nor is the column wrapped, so beside the map's west or east edge
-       the units across it are missed. ship_x, ship_y are the last unit found's, which need be no
-       transport on this plane */
+       there get ORDER_GO_TO to stay. ship_x, ship_y are the last unit found's, which need be no
+       transport on this plane. The column is not wrapped either, which cannot matter: no
+       landmass reaches the two columns at the map's west and east edges */
     for (other = 0; other < unit_count; other++) {
         if (unit_list[other].owner == player) {
             x = unit_list[other].x;
@@ -1990,12 +1995,15 @@ int far AI_Send_Purifiers(int landmass, int plane)
         square_y = landmass_square_y[plane][square];
         if ((square_flags[plane][square_y][square_x] & SQUARE_CORRUPTION) &&
             !(ai_square_threats[plane][square_y * MAP_WIDTH + square_x] & AI_THREAT_STRENGTH)) {
-            /* BUG: near the map's edges the computer may send its purifiers to a corrupted square
-               with no unguarded site within 2 squares, or pass over one that has. The squares
-               round it, (dy + square_y) * 60 + dx + square_x, are not wrapped: beside the west or
-               east edge the row runs on into the next one, so a site a row out of place counts and
-               one just across the edge is missed, and beside the top or bottom edge memory off the
-               map is read */
+            /* LATENT BUG: near the map's edges the computer would send its purifiers to a corrupted
+               square with no unguarded site within 2 squares, or pass over one that has. The
+               squares round it, (dy + square_y) * 60 + dx + square_x, are not wrapped: beside the
+               west or east edge the row would run on into the next one, so a site a row out of
+               place would count and one just across the edge be missed, and beside the top or
+               bottom edge memory off the map is read. Nothing sets it off: landmasses lie
+               only in columns 2-57, so the squares within 2 stay in their own rows; a square
+               of row 1 or 38 (a one-square lake made Desert, on the landmass beside it) reads rows
+               -2, -1 or 40, 41, which hold the AI groups' sizes or zeros, never AI_THREAT_SITE */
             for (dy = -2; dy < 3; dy++) {
                 for (dx = -2; dx < 3; dx++) {
                     if (ai_square_threats[plane][(dy + square_y) * MAP_WIDTH + dx + square_x] == AI_THREAT_SITE) {
@@ -2359,10 +2367,12 @@ int far AI_Send_Settlers_To_New_Landmass(int unit, int x, int y, int plane, int 
                        the shore tiles, and not TERRAIN_OCEAN_2. Fixed in CP 1.60 (W614FIX). */
                     if (Square_Is_Ship_Pickup_Water(square_x, square_y, plane) != 0) {
                         found_water = 1;
-                        /* BUG: the computer's settlers waiting beside the map's west or east edge
-                           may call a ship to a square off the map, not to the water beside them.
-                           dest_x is set to col, the column before wrapping, so the pickup point
-                           is column -1 or 60 */
+                        /* LATENT BUG: the computer's settlers waiting beside the map's west or
+                           east edge would call a ship to a square off the map, not to the water
+                           beside them. dest_x is set to col, the column before wrapping, which
+                           would make the pickup point column -1 or 60. Nothing sets it off: the
+                           settlers stand on a landmass, and those lie only in columns 2-57, so
+                           col is always on the map */
                         dest_x = col;
                         dest_y = square_y;
                     }
@@ -2379,9 +2389,11 @@ int far AI_Send_Settlers_To_New_Landmass(int unit, int x, int y, int plane, int 
                 if (ai_own_groups[i].plane == plane && (ai_own_groups[i].flags & AI_GROUP_TRANSPORT)) {
                     square_x = ai_own_groups[i].x;
                     square_y = ai_own_groups[i].y;
-                    /* BUG: the computer's settlers do not board a ship that lies beside them across
-                       the map's west or east edge, but wait. x - square_x is not wrapped, so columns
-                       0 and 59 are 59 apart. */
+                    /* LATENT BUG: the computer's settlers would not board a ship that lies beside
+                       them across the map's west or east edge, but wait. x - square_x is not
+                       wrapped, so columns 0 and 59 are 59 apart. Nothing sets it off: the settlers
+                       stand on a landmass, and those lie only in columns 2-57, so no ship beside
+                       them lies across the edge. */
                     if (abs(x - square_x) < 2 && abs(y - square_y) < 2) {
                         found_transport = 1;
                         ship_x = square_x;
@@ -2542,7 +2554,8 @@ void far AI_Replan_Landmass(int player, int landmass, int plane)
     if (ai_landmass_plans[plane][player].status[landmass] > 0) {
         /* BUG: as in AI_Update_Landmass_Plans, rivals' and neutral units that cost 6554 or more in all
            can pass for almost none, and the landmass for one the computer holds: enemy_strength * 10
-           wraps round past 65535. */
+           wraps round past 65535. Here enemy_strength starts at the sum of its cities' rows (above),
+           so units costing that much less are enough. */
         if (own_strength > enemy_strength * 10)
             ai_landmass_plans[plane][player].status[landmass] = LANDMASS_HELD;
         else

@@ -163,9 +163,11 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
         }
     }
     /* BUG: on water, the winner's units left aboard ship can draw its hits, which are then lost, and
-       skew which of its other units are hit. Only the units in play (BATTLE_ACTIVE) get a weight; the
-       others keep stack garbage in weights, which Pick_By_Weight may pick, and
-       Apply_Battle_Unit_Damage ignores a unit not in play. */
+       then the later hits can all fall on the defender's first battle unit, lost as well once it is
+       out of play: a winning attacker can come out of the combat unhurt. Only the units in play
+       (BATTLE_ACTIVE) get a weight; the others keep stack garbage in weights, which Pick_By_Weight
+       may pick, and which is often so large that its halving leaves the weights in play at 0, so
+       that it picks battle unit 0; Apply_Battle_Unit_Damage ignores a unit not in play. */
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == BATTLE_ACTIVE) {
             /* BUG: the winner's hero with a defense above 30, as from Agility and good armor, is the

@@ -111,7 +111,7 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
         river_flags[i] = 0;
     /* BUG: a battle in the first or last column of the map has no road toward the squares across the
        map's edge, though a road runs there. map_x is not wrapped round the map but skipped when off
-       it. */
+       it. Only the polar Tundra has land in those columns. */
     for (map_y = y - 1; map_y < y + 2; map_y++)
         for (map_x = x - 1; map_x < x + 2; map_x++)
             if (map_y >= 0 && map_y < MAP_HEIGHT && map_x >= 0 && map_x < MAP_WIDTH &&
@@ -535,9 +535,12 @@ int far Scatter_Combat_Decorations(int terrain_kind, int site_kind)
             sub_x = Roll_Die(6);
             sub_y = Roll_Die(6);
             blocked = 0;
-            /* BUG: a decoration can be drawn at the screen's bottom right corner, on (21, 11), off
-               the grid's east edge. The bounds tests check cluster_x and cluster_y, always on the
-               grid, not x and y, up to 3 squares from them, and (21, 11) is read as (0, 12). */
+            /* LATENT BUG: a decoration would be drawn at the screen's bottom right corner, on
+               (21, 11), off the grid's east edge. The bounds tests check cluster_x and cluster_y,
+               always on the grid, not x and y, up to 3 squares from them, and (21, 11) is read as
+               (0, 12). One is placed there now and then, but nothing shows: at screen line 178 or
+               179 it lies under the bottom panel, below line 163 where Draw_Combat_Map's window
+               ends, and the walking cost it raises is (0, 12)'s, off the battlefield and impassable. */
             if (cluster_x < 0)
                 blocked = 1;
             if (cluster_y < 0)

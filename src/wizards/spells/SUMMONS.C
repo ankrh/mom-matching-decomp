@@ -303,11 +303,12 @@ int far Add_Hero(int player, int unit_type, int hero_slot, int resurrected)
 {
     int i;
 
-    /* BUG: a lair's prisoner, offered to the human when there are over 980 units, is the last unit
-       in unit_list, whoever's it is, made over as the hero; rejecting it removes that unit. Past
-       Add_Unit's limit no unit is made, but its result goes unchecked and the routine returns 1
-       all the same. Hire offers stop at 947 units and the summonings at 950 and 980, but
-       Roll_Lair_Treasure checks no unit limit for a prisoner. */
+    /* BUG: a lair's prisoner, offered to the human when there are over 980 units, is never made:
+       the last unit in unit_list, whoever's it is, takes the hero's slot, keeping its own type and
+       owner, and if accepted is moved to the lair while the hero is gone for good; rejecting it
+       removes that unit. Past Add_Unit's limit no unit is made, but its result goes unchecked and
+       the routine returns 1 all the same. Hire offers stop at 947 units and the summonings at 950
+       and 980, but Roll_Lair_Treasure checks no unit limit for a prisoner. */
     Add_Unit(unit_type, player, wizard_fortresses[player].x, wizard_fortresses[player].y,
         wizard_fortresses[player].plane, HOME_CITY_NONE);
     unit_list[unit_count - 1].finished = 0;
@@ -358,8 +359,8 @@ int far Cast_Resurrection(int player)
 
     count = 0;
     if (unit_count >= MAX_UNITS_FOR_ALL || (unit_count >= MAX_UNITS_FOR_COMPUTER && player != PLAYER_HUMAN)) {
-        /* BUG: a computer wizard's Resurrection past 950 units shows the human the message on the
-           unit limit. Unlike the routine's other messages, this one is shown without testing
+        /* BUG: a computer wizard's Resurrection at 950 units or more shows the human the message on
+           the unit limit. Unlike the routine's other messages, this one is shown without testing
            player == PLAYER_HUMAN. */
         Redraw_And_Show_Main_Screen();
         Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_TOO_MANY_UNITS, 1, MESSAGE_RECORD_SIZE);

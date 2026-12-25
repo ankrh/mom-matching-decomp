@@ -136,10 +136,12 @@ int far Fit_Terrain_To_Neighbors(int x, int y, int plane)
 {
     int mask;    /* one bit per neighbor, clockwise from the northwest */
 
-    /* BUG: when a square at x 0 or 59 changes, the square at x 59 of the row above, or x 0 of the
-       row below, can turn into Desert, Tundra, Mountain or Hills. Only Terrain_Class wraps x: for
-       x -1 or 60 from Fit_Terrain_Around_Square, the tile fitted to the square across the map's
-       east or west edge is stored one row off */
+    /* BUG: when a square at x 0 or 59 changes, the squares across the map's west or east edge are
+       not refitted; instead a square at x 59 up to two rows above the changed one, or at x 0 up to
+       two rows below it (below Arcanus's bottom row, Myrror's top row), can turn into Desert,
+       Tundra, Mountain or Hills, even an Ocean square. Only Terrain_Class wraps x: for x -1 or 60
+       from Fit_Terrain_Around_Square, the tile fitted to the square across the edge is stored one
+       row up (x 59) or down (x 0) */
     if (y < 0) {
         return 0;
     }
@@ -510,9 +512,11 @@ void far Update_Road_Connections(void)
         city_y = city_list[city].y;
         landmass = square_landmass[plane][city_y][city_x];
         road_nearby = 0;
-        /* BUG: a city at x 0 or 59 whose only road nearby lies across the map's east or west edge
-           can lose its road connections and their gold bonus. x + city_x is not wrapped, so a
-           square of the row above or below is read instead, road_nearby stays 0 and the city's
+        /* BUG: a city at x 0 whose only road nearby lies to its southwest, across the map's west
+           edge, or at x 59 with its only road to its northeast, across the east edge, loses its
+           road connections to the cities after it in the list, and their gold bonus; a road due
+           west or east across the edge is seen. x + city_x is not wrapped, so the squares across
+           the edge are read one row up (x 0) or down (x 59), road_nearby stays 0 and the city's
            search for the cities after it is skipped */
         for (y = -1; y < 2; y++) {
             for (x = -1; x < 2; x++) {
@@ -605,8 +609,9 @@ void far Update_Landmass_Road_Connections(int x, int y, int plane)
             continue;
         }
         road_nearby = 0;
-        /* BUG: as in Update_Road_Connections, a city at x 0 or 59 whose only road nearby lies
-           across the map's east or west edge can lose its road connections and their gold bonus.
+        /* BUG: as in Update_Road_Connections, a city at x 0 whose only road nearby lies to its
+           southwest across the map's west edge, or at x 59 to its northeast across the east edge,
+           loses its road connections to the cities after it in the list, and their gold bonus.
            col + city_x is not wrapped */
         for (row = -1; row < 2; row++) {
             for (col = -1; col < 2; col++) {

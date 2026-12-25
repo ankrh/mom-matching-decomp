@@ -225,9 +225,9 @@ int far Ask_Turn_Off_Unit_Enchantment(int unit, long enchantment, char *message)
     units_die = 0;
     group_dies = 0;
     /* BUG: turning off Wraith Form on a unit that only it carries over the sea gives no warning and
-       leaves the unit standing on the water, and turning off Flight or Water Walking on a unit with
-       Wraith Form at sea disbands it, though Wraith Form would carry it. Wraith Form is not among the
-       enchantments tested here, and Unit_Can_Cross_Water does not count it. */
+       leaves the unit standing on the water, and turning off Flight, Water Walking or Wind Walking on
+       a unit with Wraith Form at sea disbands it, though Wraith Form would carry it. Wraith Form is
+       not among the enchantments tested here, and Unit_Can_Cross_Water does not count it. */
     if ((enchantment & ENCHANTMENT_FLIGHT) || (enchantment & ENCHANTMENT_WATER_WALKING)
         || (enchantment & ENCHANTMENT_WIND_WALKING)) {
         /* at sea, and neither a ship itself nor in a group with one */

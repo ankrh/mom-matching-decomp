@@ -887,9 +887,10 @@ void far Apply_Raise_Dead(int side, int caster, int x, int y)
     Draw_Combat_Screen();
     Show_Back_Page();
     if (choice != -1) {
-        /* BUG: when Auto casts Raise Dead for the player, the unit comes back at (0, 0), in the
-           battlefield's corner, whether or not that square is free. Side 0 is taken to have picked
-           (x, y), but Pick_Combat_Spell_Target gives Raise Dead the square (0, 0). */
+        /* BUG: when on Auto a hero or other unit of the player's casts Raise Dead, the unit comes
+           back at (0, 0), the combat grid's top corner, off the top of the screen, even onto a unit
+           already there. Side 0 is taken to have picked (x, y), but Pick_Combat_Spell_Target gives
+           Raise Dead the square (0, 0). */
         if (side != PLAYER_HUMAN) {
             /* a free square in columns 11-13 for the attacker, 8-10 for the defender, rows 9-11 */
             do {
@@ -910,8 +911,9 @@ void far Apply_Raise_Dead(int side, int caster, int x, int y)
             battle_units[unit].front_figure_damage = battle_units[unit].hit_points / 2;
         }
         /* BUG: a unit that died caught in a Web comes back still held by it, though the Web is no
-           longer drawn, and cannot move until it has torn through what was left of it.
-           combat_spells is cleared but web_hit_points is not. Apply_Animate_Dead does the same. */
+           longer drawn: it may move in the turn it comes back, but from the next combat turn on it
+           stands until it has torn through what was left of the Web. combat_spells is cleared but
+           web_hit_points is not. Apply_Animate_Dead does the same. */
         battle_units[unit].combat_spells = 0;
         battle_units[unit].combat_enchantments = 0;
         unit_list[battle_units[unit].unit_idx].enchantments = 0;

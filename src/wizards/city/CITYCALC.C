@@ -1035,8 +1035,9 @@ void far Update_Outpost_Growth(void)
             if (city_list[city].city_spells[CITY_SPELL_CHAOS_RIFT] != 0) {
                 shrink_chance += 10;
             }
-            /* BUG: on Hard and above, the human player's and the neutral outposts grow faster too,
-               not only the computer players'. The computer players' growth chance percent,
+            /* BUG: on Normal and above, the human player's and the neutral outposts grow faster too
+               (their chance half again on Normal, doubled on Hard, four times on Impossible), not only
+               the computer players'. The computer players' growth chance percent,
                ai_difficulty_percent[game_difficulty][AI_PERCENT_OUTPOST_GROWTH], is applied to every outpost, whatever
                its owner. */
             grow_chance = (long)grow_chance * ai_difficulty_percent[game_difficulty][AI_PERCENT_OUTPOST_GROWTH] / 100;
@@ -1539,8 +1540,10 @@ void far Update_City_Areas(void)
                     x = city_x + dx;
                     /* BUG: two cities sharing squares across the map's east-west edge each get
                        them in full, not halved. x is cut off at 0 and 59, not wrapped as
-                       List_Uncorrupted_City_Squares wraps the cities' squares, so those squares
-                       are never set in city_area_squares or shared_city_area_squares. */
+                       List_Uncorrupted_City_Squares wraps the cities' squares, so a city never
+                       marks the squares it reaches only round the edge: they are set in
+                       city_area_squares only by a city that reaches them directly, if any, and
+                       never in shared_city_area_squares. */
                     /* on the map and not one of the four corners */
                     if (x >= 0 && x < MAP_WIDTH
                         && (dy != -2 || (dx != -2 && dx != 2))

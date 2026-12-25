@@ -67,9 +67,12 @@ void far Run_Load_Save_Screen(void)
     ok_control = Add_Click_Area(231, y, 270, y + 13, "", -1);
     settings_control = Add_Click_Area(172, y, 229, y + 13, "", -1);
     Set_Font(3, 1, 3);
-    /* BUG: the save slots' names may be drawn shadowed instead of plain, as chance has it.
-       Add_Text_Field is passed no font_style, its last parameter, so the fields take whatever
-       word lies above the arguments on the stack: 1 or -1 shadows them, anything else is plain. */
+    /* BUG: the save slots' names are drawn with a black shadow instead of plain, with every sound
+       setup but a later Sound Blaster Pro or 16 as the digital card on a DMA channel other than 1.
+       Add_Text_Field is passed no font_style, its last parameter, so the fields take the word above
+       the arguments: the DI this routine saves, main's music_dma, which Run_Game_Screens leaves as
+       it is. That is -1 but with a CARD_SB_PRO_LATER digital card, where it is the card's DMA
+       channel: 1 or -1 shadows them, anything else is plain. */
     for (i = 0; i < NUM_SAVE_SLOTS; i++)
         slot_fields[i] = Add_Text_Field(x, i * 15 + 47, 260, settings.save_game_names[i], 19, 0,
             save_slot_highlight, -1);
@@ -191,9 +194,10 @@ void far Set_Load_Save_Screen_Help(void)
 {
     Load_LBX_Records_To_Buffer("hlpentry.lbx", HELP_SAVE_SCREEN, help_regions, 0, 6, sizeof(struct Help_Region));
     /* BUG: right-clicking the load/save screen outside its own help regions can show the help of
-       an earlier screen, such as the main screen. Set_Help_Regions is passed the entry number, 27,
-       as the count instead of 6, so the 21 help_regions records after the screen's own, left over
-       from that screen, count too. */
+       an earlier screen: the main screen's, or the settings screen's once back from it.
+       Set_Help_Regions is passed the entry number, 27, as the count instead of 6, so the 21
+       help_regions records after the screen's own, left over from earlier screens, count too:
+       6 to 24 of the main screen's 25, or 6 to 20 of the settings screen's 21. */
     Set_Help_Regions(help_regions, 27);
 }
 

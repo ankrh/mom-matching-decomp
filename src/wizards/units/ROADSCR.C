@@ -242,10 +242,13 @@ void far Draw_Road_Path(void)
     center_x = 10; /* half a 20 x 18 map square */
     center_y = 9;
     start_col = road_start_x - map_view_x;
-    /* BUG: with the map view's left edge just east of column 0 (as when the group stands in columns 6 to
-       11), a planned road with squares west of column 0 is drawn with a stray line across the whole map
-       view. A view column (road_start_x or path_x minus map_view_x) is wrapped only when below -30, not
-       when above 30, so those squares are placed 60 columns too far east. */
+    /* BUG: a planned road is drawn with a stray line across the whole map view, even with none of the
+       road in view, when it crosses between columns 59 and 0, either way, with the view's left edge in
+       columns 0 to 29 (as when it centers on a group in columns 6 to 9, or the player scrolls it there),
+       and when it goes east into the column 30 east of the view's left edge, with that edge in columns
+       30 to 59. A view column (road_start_x or path_x minus map_view_x) is wrapped only when below -30,
+       so with the left edge at 0 to 29 the road's squares west of column 0 are placed 60 columns too far
+       east; and of the steps between view columns 29 and -30 only the westward one is left undrawn. */
     if (start_col < -30) /* wrap around the world */
         start_col = start_col + MAP_WIDTH;
     start_row = road_start_y - map_view_y;
@@ -317,10 +320,11 @@ int far Plot_Road_Path(int x, int y)
             turns /= road_construction_total;
             if (turns < 1) turns = 1;
         }
-        /* BUG: a road plotted past 120 turns is shown, and its turns counted, only as far as those
-           turns reach, but the units ordered to build it go on to the end of the uncut path, up to
-           10 squares. The cut shortens road_path_length alone; road_dest_x and road_dest_y, set
-           above, go to Order_Road_Building. */
+        /* LATENT BUG: a road plotted past 120 turns would be shown, and its turns counted, only as
+           far as those turns reach, but the units ordered to build it would go on to the end of the
+           uncut path, up to 10 squares. The cut shortens road_path_length alone; road_dest_x and
+           road_dest_y, set above, go to Order_Road_Building. Nothing sets it off: a square's road
+           takes at most 8 turns, so the start square and 10 more come to at most 88. */
         if (road_turns + turns > 120) {
             road_path_length = i;
             break;

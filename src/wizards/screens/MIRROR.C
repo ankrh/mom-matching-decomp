@@ -233,11 +233,14 @@ void far Draw_Mirror_Page(void)
             }
             Draw_String(x, y, text_buf);
             /* BUG: on a computer wizard's Mirror page, the Relations, Treaties, Personality and
-             * Objective lines lose their help to a 7th to 10th retort, and an 11th or later has
-             * no help. Help areas 8-13 hold six retorts, as many as the player can pick or find
-             * in lairs, but Create_Computer_Wizards gives a computer wizard retorts up to its 11
-             * to 15 picks; help_regions[i + 8] of the 7th to 10th is areas 14-17, and of the 11th
-             * on lies past the 18 that Set_Mirror_Help sets. */
+             * Objective lines lose their help to a 7th to 10th retort, an 11th or later never
+             * shows its own help, and a retort on the list's 4th line or below, as a 7th or later
+             * often is, shows the Heroes help instead, save on the 4th line's top pixel row. Help
+             * areas 8-13 hold six retorts, as many as the player can pick or find in lairs, but
+             * Create_Computer_Wizards gives a computer wizard retorts up to its 11 to 15 picks;
+             * help_regions[i + 8] of the 7th to 10th is areas 14-17, of the 11th on lies past the
+             * 18 that Set_Mirror_Help sets, and the Heroes area 6, searched first, covers the
+             * retort lines from the 4th's second pixel row down. */
             help_regions[i + 8].x1 = x;
             help_regions[i + 8].y1 = y;
             help_regions[i + 8].x2 = x + width;

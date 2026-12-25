@@ -429,9 +429,10 @@ int far Pick_Warp_Wood_Target(int player)
         if (battle_units[i].owner == player) continue;
         if (battle_units[i].status == BATTLE_ACTIVE) {
             if (!Battle_Unit_Is_Visible(i)) continue;
-            /* BUG: the computer may cast Warp Wood on an enemy unit that has used up its ammo, taking
-               nothing from it. best starts at -1, so a unit with arrows or bullets but no ammo left,
-               scoring 0, is still picked when none has ammo. */
+            /* BUG: the computer may cast Warp Wood on an enemy unit with arrows or bullets that cannot
+               shoot, its ranged strength brought to 0 by Black Prayer, Weakness or Mind Storm, when no
+               other enemy has range and ammo left. best starts at -1, so such a unit, scoring 0, is still picked. A
+               unit that has used up its ammo is not, its ranged_attack_type being RANGED_NONE by then. */
             if (battle_units[i].ranged_attack_type / 10 == RANGED_KIND_MISSILES) {     /* arrows or bullets */
                 score = battle_units[i].range * battle_units[i].ammo * battle_units[i].figures;
             } else {

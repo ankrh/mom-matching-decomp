@@ -782,11 +782,14 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
     corner[1] = 2;
     corner[2] = 3;
     corner[3] = 4;
-    /* BUG: the defeat scene's spinning portrait vanishes in the frames that take a corner of it
-       above the top of the screen. max_y and min_y start the wrong way round, at 10000 and 0, and
-       corner_y is unsigned, so a row above the top compares as past 10000 and leaves max_y
-       negative: the test below skips any shape with a corner above the top, and, min_y staying 0,
-       never finds one wholly below the window. */
+    /* LATENT BUG: a turned bitmap with a corner above the top of the screen would vanish, or, were
+       that corner the one left unread below, be drawn garbled into a few thin upright streaks; and
+       one wholly above or below the window would still be drawn. max_y and min_y start the wrong
+       way round, at 10000 and 0, and corner_y is unsigned, so a row above the top compares as past
+       10000 and leaves max_y negative for the test below to skip the shape, while min_y stays 0
+       and max_y otherwise 10000. The corners are read while being sorted, so one can go unread
+       (the top one, turned 120 degrees). The defeat scene, the only caller in play, takes no
+       corner of any wizard's portrait above row 0. */
     max_y = 10000;
     min_y = 0;
     /* Sort the corners from left to right. */

@@ -121,8 +121,9 @@ void far Settle_Combat_Results(int winner, int *num_items, int *items, int outco
         if (battle_units[i].status == BATTLE_RECALLED) {  /* recalled to its wizard's summoning circle */
             owner = battle_units[i].owner;
             /* BUG: a unit recalled from a combat it fought from a Tower of Wizardry shows at the summoning
-               circle's square on both planes until the next turn, and selecting it on the other plane moves
-               it there for good. in_tower is left at 1, as in Cast_Word_Of_Recall. */
+               circle's square on both planes until the next turn. in_tower is left at 1, as in
+               Cast_Word_Of_Recall, but the combat leaves the unit no moves, so it is not selected
+               on the other plane and keeps its own. */
             unit_list[battle_units[i].unit_idx].x = wizard_records[owner].summoning_circle_x;
             unit_list[battle_units[i].unit_idx].y = wizard_records[owner].summoning_circle_y;
             unit_list[battle_units[i].unit_idx].plane = wizard_records[owner].summoning_circle_plane;
@@ -308,21 +309,23 @@ void far Settle_Combat_Results(int winner, int *num_items, int *items, int outco
             }
             /* BUG: after monsters have reduced a city to ruins, later attacks on cities settled as
                strategic combats kill no one and destroy no building, until a combat is fought on the
-               combat map. Nothing else sets active_battle_unit anew, so it still holds
-               RAIDED_CITY_RUINED. */
+               combat map, monsters take a city and leave it standing, or raiders take a defended
+               one. Only those set active_battle_unit anew, so it still holds RAIDED_CITY_RUINED. */
             if (active_battle_unit != RAIDED_CITY_RUINED) {
                 Damage_City(combat_target_idx, j, building_chance, destroyed_buildings);
             }
             /* BUG: when monsters reduce the city to ruins, the combat report's inhabitants killed are
-               rolled from the next city's population, and that city, if the human's, loses its
-               production reports. Turn_City_Into_Ruins has removed the city from city_list, so
-               combat_target_idx now indexes the city after it. */
+               rolled from the next city's population (unless this was the last), and that city, if
+               the human's, loses its production reports, the report then giving a count of them as
+               the inhabitants killed (as below). Turn_City_Into_Ruins has removed the city from
+               city_list, so combat_target_idx now indexes the city after it. */
             if (winner != combat_defender) {
                 for (i = 0; i < num_production_reports; i++) {
                     if (production_reports[i].city == combat_target_idx) {
                         /* BUG: when the human loses a city that had a production report, the combat
-                           report gives the number of reports as the thousand inhabitants killed, a
-                           second report of the city stays, and each later city is reported with the
+                           report gives as the thousand inhabitants killed the number of reports there
+                           were before the city's last one was removed, a report of the city right
+                           after another of it stays, and each later city is reported with the
                            building of the report before its own. The loop reuses j, the population
                            killed; the report moved into the removed one's place is not tested again;
                            and only the city moves down, not what it produced. */
@@ -746,7 +749,10 @@ int far Draw_Combat_Report_Text(void)
     /* BUG: after monsters or raiders have taken a city, the report of each later combat not fought
        on the combat map, or of an undefended city taken, says again that monsters rampaged through
        the city, or that it fell to raiders or was reduced to ruins, naming the city now fought
-       over. Only the combat map sets active_battle_unit anew. */
+       over; in a lair combat it names the city whose place in city_list is the lair's, in one over
+       units whatever name lies before city_list. Only the combat map, monsters taking a city, or
+       raiders taking a defended one set active_battle_unit anew, and combat_target_idx indexes
+       city_list only in a city combat: else it is a lair's index, or -1. */
     if (active_battle_unit == RAIDED_CITY_LEFT) {
         Set_Font_Colors(1, text_colors);
         Load_LBX_Records_To_Buffer("message", 0, text, TEXT_MONSTERS_RAMPAGE, 1, MESSAGE_RECORD_SIZE);

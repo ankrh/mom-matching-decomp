@@ -379,10 +379,10 @@ void far Remove_Unit(int unit, int mode)
     } else {
         unit_list[unit].finished = 1;
         if (unit_list[unit].hero_idx > -1) {
-            /* BUG: the items of a hero who drowns with the disbanded unit that carried them are lost,
-               but go on counting against the MAX_ITEMS items a game can hold. The slots are emptied
-               without Destroy_Item, which only a caller that has taken the items out first can do
-               without. */
+            /* BUG: the items of a computer wizard's hero that it disbands, when its income falls
+               short or the hero is held in Stasis, are lost, but go on counting against the
+               MAX_ITEMS items a game can hold. The slots are emptied without Destroy_Item, which
+               only a caller that has taken the items out first can do without. */
             for (i = 0; i < NUM_HERO_ITEMS; i++)
                 wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[i] = -1;
             wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].unit_idx = -1;

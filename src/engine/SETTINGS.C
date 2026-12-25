@@ -96,8 +96,10 @@ void far Run_Settings_Screen(void)
         input = Get_Input();
         Mark_Time();
         /* BUG: leaving the settings with Esc neither cancels nor keeps the changes: they stay in
-           effect, but the next visit to this screen, which loads MAGIC.SET again, undoes them. The
-           toggles change the settings in use at once, and only OK writes the file. */
+           effect, but the next visit to this screen, which loads MAGIC.SET again, undoes them,
+           unless meanwhile a game was saved to a slot or a final score entered the Hall of Fame,
+           either of which writes them to MAGIC.SET for good. The toggles change the settings in use
+           at once, and only OK, Save_Game to slots 0-7 and Run_Final_Score_Screen write the file. */
         if (input == escape_hotkey)
             done = 1;
         if (input == ok_control) {

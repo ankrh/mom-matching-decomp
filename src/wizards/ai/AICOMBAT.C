@@ -139,9 +139,10 @@ void far AI_Carry_Out_Battle_Unit_Order(int unit, int front_x, int front_y)
         if (battle_units[unit].melee != 0) {
             if ((ai_wall_flags & AI_WALLS_CITY_WALLS) && battle_units[unit].target_idx == -1) {
                 go_for_target = 0;
-                /* BUG: an attacking computer unit with no target before City Walls never takes the enemy
-                   standing in the gate (8, 12) for its target, but only heads for the gate. The test
-                   target_idx != -1 is never true here, where target_idx is -1. */
+                /* BUG: an attacking computer unit with no target before City Walls (as one that can neither
+                   fly nor shoot, facing a flier) never takes the enemy standing in the gate (8, 12) for its
+                   target, but stands where it is with its moves unspent: it makes for the gate square, which
+                   that enemy blocks. The test target_idx != -1 is never true here, where target_idx is -1. */
                 if (battle_units[unit].owner == combat_attacker && battle_units[unit].target_idx != -1) {
                     for (last_moves = 0; last_moves < num_battle_units; last_moves++) {
                         if (battle_units[last_moves].x == CITY_GATE_X && battle_units[last_moves].y == CITY_GATE_Y
@@ -937,9 +938,12 @@ int far AI_Move_Battle_Unit_Along_Path(int unit, int x, int y, int target, int m
         } else
             start = combat_path_length - 1;
     }
-    /* BUG: a computer unit that starts next to its target may stop attacking it though it has moves left.
-       Having attacked at step 0, it tests here again with combat_path_x[-1] and combat_path_y[-1],
-       outside the path, so the path cost of a stray square is taken from its moves, not 0 for its own. */
+    /* BUG: a computer unit with Teleporting or Merging that starts next to its target may attack it once
+       less than its moves allow. Having attacked at step 0, it tests here again with combat_path_x[-1] and
+       combat_path_y[-1], outside the path, mostly (0, 0), so the path cost of that stray square (255 when
+       not reached) is taken from its moves, not 0 for its own: it stops after one attack, and each call
+       then costs such a unit 2 moves (below). A walking unit attacks on, as AI_Carry_Out_Battle_Unit_Order
+       calls this again while its moves fall. */
     for (step = start; step < combat_path_length
          && (first == 1 || battle_units[unit].moves - combat_path_costs[combat_path_y[step - 1] * COMBAT_MAP_WIDTH
          + combat_path_x[step - 1]] > 0); step++) {

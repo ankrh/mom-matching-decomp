@@ -1740,9 +1740,11 @@ int far AI_Find_Move_Fortress_City(int player, int *city)
             && city_list[i].plane == wizard_fortresses[player].plane)
             fortress_city = i;
     best_city = -1;
-    /* BUG: when a computer wizard's fortress city was razed, whether its Spell of Return brings it
-       back depends on an unrelated strength, and it may fail though its cities are guarded. No city
-       stands at the old fortress then, so fortress_city is never set. */
+    /* LATENT BUG: when a computer wizard's fortress city was razed, whether its Spell of Return
+       brings it back would depend on an unrelated strength, and it could fail though its cities are
+       guarded. No city stands at the old fortress then, so fortress_city is never set; but the word
+       it then indexes is no city's entry and holds less than any guard's strength (under 7), so
+       the wizard still returns to its strongest guarded city. */
     best_strength = ai_city_own_strength[fortress_city];
     for (i = 0; i < city_count; i++)
         if (i != fortress_city && city_list[i].owner == player && ai_city_own_strength[i] > best_strength) {
@@ -2772,9 +2774,11 @@ int far AI_Pick_Enemy_Enchantment(int *wizard, int *enchantment, int spell, int 
                 else
                     weights[other][GLOBAL_TRANQUILITY] = 0;
             }
-            /* BUG: a computer wizard with Death spells never ends another's Life Force by Disjunction,
-               though it makes those spells fizzle. The test is of REALM_CHAOS, as for Tranquility above,
-               not REALM_DEATH. */
+            /* LATENT BUG: a computer wizard with Death spells would never end another's Life Force by
+               Disjunction, though it makes those spells fizzle. The test is of REALM_CHAOS, as for
+               Tranquility above, not REALM_DEATH; nothing shows it, as the 200 that either realm would
+               give wraps below 0 in the signed char weights (see the BUG above), so no wizard's
+               Disjunction ever picks Life Force. */
             if (wizard_records[other].enchantments[GLOBAL_LIFE_FORCE] != 0) {
                 if (wizard_records[player].primary_realm == REALM_CHAOS
                     || wizard_records[player].secondary_realm == REALM_CHAOS)
@@ -2957,7 +2961,8 @@ int far AI_Pick_Floating_Island_Square(int owner, int *out_x, int *out_y, int *o
     found = 0;
     /* BUG: from a city near the map's edge the computer may place its Floating Island off the
        map (x below 0 or above 59, y outside 0-39). x +- r is not wrapped round the map and y +- r
-       is not kept within it, so the test reads squares of another row or plane. */
+       is not kept within it, so the test reads squares of the row before or after, of the other
+       plane, or words beyond either end of square_terrain. */
     while (found == 0 && r < 10) {
         if (negative == 0) {
             if (on_y == 0) {

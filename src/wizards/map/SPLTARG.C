@@ -339,9 +339,9 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
                 Clamp_Map_View_Target();
             }
         }
-        /* BUG: the spell target screen may appear a frame late. redraw is not set before the
-           loop, so a nonzero value left on the stack skips Draw_Spell_Target_Screen on the
-           first pass. */
+        /* redraw is not set before the loop, so a nonzero value left on the stack skips
+           Draw_Spell_Target_Screen on the first pass; the next pass draws within microseconds, as
+           Get_Input returns at once while input_delay counts down, so no frame is lost. */
         if (done == 0 && redraw == 0) {
             Draw_Spell_Target_Screen();
             Show_Back_Page();

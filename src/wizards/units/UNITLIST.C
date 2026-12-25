@@ -441,10 +441,14 @@ int far Check_Planar_Travel(int lead_unit, int plane)
         } else {
             site = Find_City_On_Square(x, y, plane);
             if (site != -1) {
-                /* BUG: whether a Spell Ward of the units' own city bars them from Planar Travel
-                   into it is left to chance, not to the units. count and units are not yet
-                   filled when Spell_Ward_Bars_Group is given them, so the wards are tested
-                   against whatever an earlier call left on the stack. */
+                /* BUG: a Spell Ward of their own city does not bar units changing planes into it
+                   (Shadow Demons Plane Shift into a Death Warded one), but through the human
+                   player's Astral Gate it bars them, spearmen too, or not by whatever unit holds a
+                   slot of unit_list that has nothing to do with them. count and units are not yet
+                   filled when Spell_Ward_Bars_Group is given them, so the wards are tested against
+                   what Selected_Units_Can_Change_Planes, called just before, left on the stack: a
+                   count of 0, or at an Astral Gate 1, with units[0] a code segment word, which
+                   unit_list reads as slot (word mod 2048), differing with the build. */
                 warded = Spell_Ward_Bars_Group(site, &count, units);
                 if (warded == 1) {
                     result = PLANAR_TRAVEL_BARRED;

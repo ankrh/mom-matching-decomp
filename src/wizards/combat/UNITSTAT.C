@@ -417,9 +417,11 @@ void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)
     Apply_Unit_Enchantments(unit, enchantments, mutations);
     unit->moves = Calculate_Unit_Movement(unit_idx);
     /* Flight: at least 3 moves (6 half moves).
-       BUG: in combat a flying ship that other wizards' Wind Mastery halves has 1.5 moves, not
-       Flight's 3. moves is in half moves, so moves < 3 holds only under 1.5 moves, which
-       Calculate_Unit_Movement's own Flight floor of 6, even halved, never gives. */
+       LATENT BUG: this floor never acts. moves is in half moves, so moves < 3 holds only under
+       1.5 moves, which Calculate_Unit_Movement's own Flight floor of 6, even halved by other
+       wizards' Wind Mastery, never gives. A flying ship so halved keeps 1.5 moves here, the moves
+       it has on the map; in combat each turn's moves come from Calculate_Battle_Unit_Movement,
+       which gives it Flight's 3. */
     enchantments = unit_list[unit_idx].enchantments | unit->item_enchantments;
     if (unit->moves < 3 && (enchantments & ENCHANTMENT_FLIGHT)) unit->moves = 6;
     unit->hit_points = Unit_Hit_Points(unit_idx);

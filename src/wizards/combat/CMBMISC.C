@@ -590,9 +590,12 @@ void far Conquer_Undefended_City(int count, int *units)
             }
         } else if (attacker < num_players) {
             /* BUG: a computer wizard that takes a city without a combat razes it with 10% more
-               chance, or not, by what an earlier combat left behind, not by its own units. No combat
-               was fought, so Computer_Should_Raze_City counts fewer than 3 battle units of BATTLE_ACTIVE
-               in what battle_units and num_battle_units still hold from before. */
+               chance, or not, by what the last combat left behind, not by its own units: after a
+               tactical combat, by whether fewer than 3 of that combat's units are left in play;
+               after a strategic one, by stray bytes. No combat was fought, so
+               Computer_Should_Raze_City counts the battle units of BATTLE_ACTIVE among the
+               num_battle_units the last combat left, in its battle_units records, which
+               Redraw_Main_Screen above overwrites where a strategic combat put them. */
             city_razed = Computer_Should_Raze_City(attacker, combat_target_idx);
         }
     }

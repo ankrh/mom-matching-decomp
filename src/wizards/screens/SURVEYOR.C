@@ -270,8 +270,11 @@ void far Draw_Surveyor_Square(int terrain, int special)
 {
     /* BUG: the Surveyor misstates what some squares give a city. A River Mouth gives 2 food, not 1/2; a
        Sorcery node, shown as Grasslands, 2 and not 1 1/2; a Nature node, shown as Forest, 2 1/2 and not
-       1/2; and a Chaos node, shown as a Volcano, 5% production, of which it says nothing. The texts go
-       by the terrain's name, not by Square_Food_In_Quarters and Square_Production_Bonus. */
+       1/2; a Chaos node, shown as a Volcano, 5% production, of which it says nothing; a shore square
+       that a river runs into (tiles 0xC5-0xE8), shown as Shore, 2 food and not 1/2; and a River with
+       ocean or shore only diagonally beside it gives a city there +30% gold, not +20%. The texts go by
+       the terrain's name, not by Square_Food_In_Quarters, Square_Production_Bonus and Square_Gold_Bonus,
+       which counts the diagonal squares that Square_Next_To_Ocean_Or_Shore leaves out. */
     Set_Surveyor_Title_Font();
     strcpy(text_buf, "");
     strcpy(text_part_buf, "");

@@ -925,10 +925,15 @@ int far Find_Empty_Adjacent_Land_Square(int x, int y, int plane, int *out_x, int
 
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {
-            /* BUG: the computer may send the settlers and engineers of a city in the map's first or
-               last column off the map. x + j - 1 is not wrapped round the world: there it may be -1
-               or 60, which reads the far end of the row before or after, and is returned in *out_x.
-               The world is made with no lair and no neutral city that near the edge */
+            /* BUG: raiders out of a neutral city, and rampaging monsters out of a lair, in the map's
+               first or last column may be put off the map, and are gone at the next computer turn.
+               x + j - 1 is not wrapped round the world: there it may be -1 or 60, which reads the
+               far end of the row before or after, and is returned in *out_x. Only the polar Tundra
+               has land in those columns, and the world is made with no lair and no neutral city
+               there, so the city was a wizard's and the lair the ruins of a city monsters razed.
+               Raiders come only with a wizard's city on the polar Tundra too (landmass 0), monsters
+               with one on that plane's. A computer wizard's settlers and engineers there never
+               come here: on landmass 0 their group counts as at sea. */
             if (Square_Is_Land(x + j - 1, y + i - 1, plane) == 0) {
                 empty[i][j] = 0;
             } else {
@@ -1098,9 +1103,12 @@ int far AI_Update_Landmass_Plans(int player)
     /* the player's units but Engineers forget their orders unless they are headed for a threatened square */
     for (i = 0; i < unit_count; i++) {
         /* BUG: which of a computer wizard's units keep their orders when it rebuilds its landmass
-           plans depends on unrelated bytes, not on the threat at their destination. plane is 2
-           here, left over from the loop above, so ai_square_threats[plane] is the next global,
-           city_area_squares, and its table is read instead. */
+           plans depends on unrelated bytes, not on the threat at their destination: most lose
+           them, those bound for threatened squares too, while those bound for some squares, most
+           of them in rows 21-22 and 34-35, keep them. plane is 2 here, left over from the loop above, so
+           ai_square_threats[plane] is the next global, city_area_squares; with the AI's tables
+           mapped in its address holds the end of Myrror's coastal_square_next, mostly 0, then
+           both planes' coastal_square_heads, nearly all nonzero, and they are read instead. */
         if (unit_list[i].owner == player && unit_types[unit_list[i].unit_type].construction == 0 &&
             ai_square_threats[plane][unit_list[i].dest_y * MAP_WIDTH + unit_list[i].dest_x] == 0)
             unit_list[i].order = ORDER_NONE;
@@ -1373,9 +1381,13 @@ void far AI_Build_Square_Threats(int player)
         for (i = 0; i < num_squares; i++)
             ai_square_threats[plane][i] = 0;
     for (i = 0; i < unit_count; i++) {
-        /* BUG: a unit killed earlier in the computer players' turn, by an overland spell say, still
-           counts as a threat on its square. Its owner is -1 until Delete_Dead_Units deletes it,
-           which is not tested here, and at_peace[-1] below lies outside the table. */
+        /* BUG: the units disbanded as too cheap at the end of a turn, from turn 100, still count as
+           threats in the computer players' turn, on the Arcanus square at their place, whichever
+           plane they were on. A dead unit's owner is -1 until Delete_Dead_Units deletes it, which
+           is not tested here, AI_Take_Overland_Turn has put these on plane 0, and at_peace[-1]
+           below lies outside the table. A unit killed during the computer players' turn, by an
+           overland spell say, keeps plane -1, so its threat goes not on its square but where
+           ai_square_threats[-1], path_cache, points. */
         owner = unit_list[i].owner;
         if (owner == player)
             continue;

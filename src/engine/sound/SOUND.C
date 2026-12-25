@@ -233,13 +233,15 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
             music_driver_description->irq, music_driver_description->dma_channel,
             music_driver_description->drq) == 0) {
             if (music_settings_given) {
-                /* BUG: when the music card is not found at the settings INSTALL gave it, the
-                   retry meant to use the driver's own settings uses stray ones, and can quit the
-                   game where the driver's own would find the card. music_dma_default,
-                   music_io_default and music_irq_default are all restored, though only those of
-                   the given settings were saved; the game gives a music driver no DMA channel,
-                   and only the Roland ones an IRQ, unless the digi card is CARD_SB_PRO_LATER, so the
-                   rest are unset locals */
+                /* BUG: when a Sound Blaster music card is not found at the I/O port INSTALL gave
+                   it, the retry meant to use the driver's own settings passes the driver a stray
+                   IRQ and DMA channel, and can quit the game where the driver's own would find the
+                   card. music_dma_default, music_io_default and music_irq_default are all
+                   restored, though only those of the given settings were saved; the game gives a
+                   music driver no DMA channel, and only the Roland ones an IRQ, unless the digi
+                   card is CARD_SB_PRO_LATER, so the rest are unset locals. The Roland drivers get
+                   a stray DMA channel too, but find the card all the same: their detection reads
+                   only the I/O port */
                 music_driver_description->dma_channel = music_dma_default;
                 music_driver_description->io_port = music_io_default;
                 music_driver_description->irq = music_irq_default;

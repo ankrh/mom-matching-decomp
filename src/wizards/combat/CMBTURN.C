@@ -449,9 +449,10 @@ int far Move_Unit_If_Room(int x, int y, int plane, int unit_idx, int num_units)
     room = MAX_STACK_UNITS - num_units;
     if (room < 1)
         return 0;
-    /* BUG: a unit that flees from a Tower of Wizardry shows on both planes until the next turn, and
-       selecting it on the other plane moves it there for good. Its in_tower is left at 1, and
-       Enter_Or_Leave_Tower then gives it the plane shown. */
+    /* BUG: a unit that flees from a Tower of Wizardry stands on both planes at the square it flees
+       to until the next turn: a computer wizard's units that flee the human player's attack show on
+       the other plane's map too. Its in_tower is left at 1 until Update_Units_In_Towers. It leaves
+       the combat with no moves, so selecting it on the other plane does not move it there. */
     unit_list[unit_idx].x = x;
     unit_list[unit_idx].y = y;
     unit_list[unit_idx].plane = plane;
@@ -643,11 +644,14 @@ void far Add_Summoned_Battle_Unit(int owner, int unit_idx, int x, int y)
         Load_Summoned_Battle_Unit(num_battle_units, owner, unit_idx, x, y);
         num_battle_units++;
     } else {
-        /* BUG: in a combat that already holds 36 battle units, a unit summoned in combat appears without
-           its summoning animation, which plays for the last battle unit instead and puts it back in
-           play: one that has died or is out of the combat fights again where it stood. With no combat
-           summon out of play to replace, the summoned unit never joins the combat at all. The callers
-           play Animate_Unit_Appearing, which sets BATTLE_ACTIVE, for battle unit num_battle_units - 1, not
+        /* BUG: in a combat that already holds 36 battle units, a unit summoned in combat is in play at
+           once, and the summoning plays for the last battle unit instead, unless that is the one it
+           replaces: the sparkle on that unit's square, and that unit's figures rising on the summoned
+           unit's, or, if it is out of play, a picture an earlier animation left. The last battle unit
+           is put back in play where it stood: a dead one, with no figures and unseen, keeps its side
+           in the combat when the rest of that side has fallen. With no combat summon out of play to
+           replace, the summoned unit never joins the combat at all. The callers play
+           Animate_Unit_Appearing, which sets BATTLE_ACTIVE, for battle unit num_battle_units - 1, not
            for slot i. */
         for (i = 0; i < num_battle_units; i++) {
             /* a combat summon */

@@ -276,10 +276,10 @@ int far AI_Set_Power_Distribution(int player)
                 break;
             }
         }
-        /* BUG: a computer wizard researching Fire Elemental puts 70% of its power into research,
-           10% into casting skill and 20% into mana whatever its rolls, and one researching Spell of
-           Mastery gets no such push. The test is for researching_spell SPELL_FIRE_ELEMENTAL (90)
-           where SPELL_SPELL_OF_MASTERY was meant, the same mix-up as in
+        /* BUG: from turn 30 a computer wizard researching Fire Elemental puts 70% of its power into
+           research, 10% into casting skill and 20% into mana whatever its rolls, and one
+           researching Spell of Mastery gets no such push. The test is for researching_spell
+           SPELL_FIRE_ELEMENTAL (90) where SPELL_SPELL_OF_MASTERY was meant, the same mix-up as in
            AI_Choose_Target_Landmass. */
         if (wizard_records[player].researching_spell == SPELL_FIRE_ELEMENTAL) {
             wizard_records[player].research_percent = 70;
@@ -382,9 +382,15 @@ void far AI_Survey_Cities_And_Groups(int player)
                 wizard_fortresses[owner].plane == city_list[city].plane && owner != PLAYER_NEUTRAL)
                 ai_city_enemy_value[city] += 200;
             /* BUG: the computer favors the human player's cities as targets no more than other
-               enemies' cities. `unit`, not yet set here, indexes city_list where `city` was likely
-               meant; it holds the caller's `player`, left in SI, so every enemy city's value is
-               doubled, or none is, by whether city number `player` is the human's. */
+               enemies' cities: each wizard values every enemy city double, or none, by whether one
+               city record that has nothing to do with them reads as the human's: number
+               unit_count for the first computer wizard to plan each turn, number num_players for
+               the others. With more units than cities but fewer than 100, the first is an unused
+               record past the last city, which in a new game reads as the human's; from 100 units
+               on it lies past the 100-city table, in whatever data follows. `unit`, not yet set
+               here, indexes city_list where `city` was likely meant; it holds what
+               AI_Take_Overland_Turn's `i` left in its register: unit_count after its first loop,
+               num_players after its peace_turns loop. */
             if (city_list[unit].owner == PLAYER_HUMAN)
                 ai_city_enemy_value[city] *= 2;
         }
@@ -798,10 +804,12 @@ void far AI_Set_Neutral_City_Farmers(void)
         if (city_list[city].owner == PLAYER_NEUTRAL) {
             min_farmers = City_Minimum_Farmers(city);
             num_units = Count_Units_At(city_list[city].x, city_list[city].y, city_list[city].plane);
-            /* BUG: a neutral city is given only about half the farmers its people need, a third if
-               Halfling or with an Animists Guild. City_Minimum_Farmers already counts farmers, not
-               food, yet it is added to the units there and divided by the 3 or 2 food a farmer
-               grows. */
+            /* BUG: a neutral city with few or no units in it is given too few farmers and shrinks
+               for lack of food: it gets half the farmers its people need plus half a farmer for
+               each unit there, rounded up (a third of each if Halfling or with an Animists Guild),
+               so a city of 3 with no units has 1 of the 2 it needs. City_Minimum_Farmers already
+               counts farmers, not food, yet it is added to the units there and divided by the 3 or
+               2 food a farmer grows. */
             if (city_list[city].race == RACE_HALFLING || city_list[city].buildings[BUILDING_ANIMISTS_GUILD] == BUILT) {
                 city_list[city].farmers = (min_farmers + num_units) / 3;
                 if ((min_farmers + num_units) % 3)
@@ -971,10 +979,12 @@ void far Build_Coastal_Square_Lists(void)
     int plane;
 
     Map_AI_Tables();
-    /* BUG: the computer may take another island's coast for a landmass's own: a landmass numbered
-       past 59 may have its coastal squares chained on to another landmass's list. Only the heads
-       of landmasses 0-59 are cleared, though world building numbers landmasses past 59, so such a
-       landmass's head keeps whatever was left in it. */
+    /* LATENT BUG: the computer would take another island's coast for a landmass's own: a landmass
+       numbered past 59 would have its coastal squares chained on to the list holding coastal
+       square 0. Only the heads of landmasses 0-59 are cleared, and the rest hold 0 after a load.
+       None is known to arise: world building numbers the landmasses of both planes, and the
+       islands of their nodes and towers, from one count, which nothing caps but which in 1,344
+       worlds went no higher than 56, and past 52 in fewer than 1 in 100 Small worlds. */
     for (i = 0; i < NUM_LANDMASSES; i++) {
         coastal_square_heads[PLANE_ARCANUS][i] = -1;
         coastal_square_heads[PLANE_MYRROR][i] = -1;

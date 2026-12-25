@@ -187,9 +187,10 @@ void far Start_Ranged_Attack_Missiles(int num_figures, int num_target_figures, i
 
     for (i = 0; i < num_figures; i++) {
         Get_Combat_Figure_Position(num_figures, i, &figure_x, &figure_y);
-        /* BUG: where the shooter and its target have different numbers of figures (as at a lone hero or
-           a city wall), the missiles land a few pixels away from the target's figures. The target figure
-           is placed by Get_Combat_Figure_Position with the shooter's num_figures, not num_target_figures. */
+        /* BUG: where the shooter and its target have different numbers of figures (as at a lone hero),
+           the missiles land a few pixels away from the target's figures. The target figure is placed by
+           Get_Combat_Figure_Position with the shooter's num_figures, not num_target_figures. A shot at
+           a city wall comes only from a one-figure Wall Crusher, so it lands right. */
         Get_Combat_Figure_Position(num_figures, i % num_target_figures, &target_figure_x, &target_figure_y);
         Combat_Square_To_Screen(from_x, from_y, 0, 0, &start_x, &start_y);
         Combat_Square_To_Screen(to_x, to_y, 0, 0, &target_x, &target_y);

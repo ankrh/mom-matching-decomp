@@ -39,9 +39,12 @@ int far Pick_Hero_To_Resurrect(int count, int *heroes)
     char (*label_text)[40];
     int i;
 
-    /* BUG: with more than 30 dead heroes, the Resurrection list overwrites the stack and near
-       memory. labels[] and label_text's 0x4D8 bytes hold 31 lines, 30 heroes and the closing
-       blank line, and Cast_Resurrection offers up to 34 */
+    /* BUG: with 32 or 33 dead heroes the Resurrection list shows only the first 31, and with all
+       34 the game hangs after the pick. labels[] and label_text's 0x4D8 bytes hold 31 lines, 30
+       heroes and the closing blank line, and Cast_Resurrection offers up to 34: the pointers past
+       labels[30] lie over the other locals, set after them, which end the list at 31, and with 34
+       the closing line's over the saved BP; label_text runs on only into the near buffer's unused
+       rest */
     label_text = Near_Allocate_First(0x4D8);
     for (i = 0; i < count; i++) {
         Far_String_Copy(label_text[i], 0, player_heroes[heroes[i]].name);

@@ -105,9 +105,11 @@ void far Run_Overland_Spell_Book(void)
         }
         for (i = 0; i < SPELLS_PER_PAGE; i++) {
             if (spell_book_pages[cur_spell_book_page + 1].num_spells > i) {
-                /* BUG: a right-page spell in the row of a left-page Spell of Return shows Spell of Return's
-                   help, and Spell of Return on the right page shows HELP.LBX record 214's. The test reads
-                   spell_book_pages[cur_spell_book_page].spells[i], the left page's, not cur_spell_book_page + 1's. */
+                /* LATENT BUG: a right-page spell in the row of a left-page Spell of Return would show Spell of
+                   Return's help, and Spell of Return on the right page HELP.LBX record 214's. The test reads
+                   spell_book_pages[cur_spell_book_page].spells[i], the left page's, not cur_spell_book_page + 1's;
+                   but Spell of Return is never in this book, as List_Wizard_Spells leaves out its
+                   ELIGIBILITY_NOT_IN_BOOKS. */
                 if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == SPELL_SPELL_OF_RETURN)
                     help_regions[i + 9].help_entry = HELP_ON_SPELL_OF_RETURN;
                 else

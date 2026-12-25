@@ -1150,9 +1150,12 @@ void far Lay_Out_City_View_Grid(int city, int reserved_building)
                 && city_view_grid[y + 1][x] == CITY_VIEW_EMPTY && city_view_grid[y + 1][x + 1] == CITY_VIEW_EMPTY) {
                 tries = 0;
                 /* BUG: in a city with all 12 small buildings that can stand at once and Earth Gate,
-                   Stream of Life and Astral Gate, the city view draws one building out of its
-                   place. The arrays hold 14 lots, and the 15th's row is written over the first
-                   lot's column, lot_2x2_x[0]. */
+                   Stream of Life and Astral Gate, the city view draws Earth Gate out of its lot,
+                   and the Miners Guild in a place set by the city's population, at times beside
+                   the view or not at all, each over whatever stood there. The arrays hold 14
+                   lots: the 15th's row is written over the first lot's column, lot_2x2_x[0], and
+                   its column over num_houses, which is set to 8 times the population before the
+                   lot is used. */
                 lot_2x2_x[k] = x;
                 lot_2x2_y[k] = y;
                 k++;

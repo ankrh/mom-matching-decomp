@@ -637,9 +637,11 @@ int far Check_Meld_Action(int count, int *group_units)
                     special_action = SPECIAL_ACTION_MELD;
                 return 1;
             } else {
-                /* BUG: a Guardian Spirit on its own wizard's Warped node is offered Meld, but the
-                   button does nothing. Only another owner's node is tested for NODE_WARPED above,
-                   and Meld_Spirit_Of_Group melds no unit with a Warped node. */
+                /* LATENT BUG: a Guardian Spirit on its own wizard's Warped node would be offered
+                   Meld, but the button would do nothing. Only another owner's node is tested for
+                   NODE_WARPED above, and Meld_Spirit_Of_Group melds no unit with a Warped node. But
+                   the human's own node is never Warped: their Warp Node refuses their own nodes, the
+                   computer's takes only nodes already Warped, and a Warped node melds to no one. */
                 if (magic_nodes[node].flags & NODE_GUARDIAN_SPIRIT)
                     return 0;
                 else if (has_guardian_spirit == 1) {

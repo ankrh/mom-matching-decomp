@@ -322,9 +322,10 @@ void far Break_Conflicting_Alliances(void)
     int other_ally;
 
     for (wizard = 1; wizard < num_players; wizard++) {
-        /* BUG: a computer wizard allied with two wizards at war with each other keeps both
-           alliances when either ally is numbered below it. Both the ally and the other_ally loop
-           start at wizard + 1. */
+        /* BUG: a computer wizard allied with two computer wizards at war with each other does not
+           break both alliances when either ally is numbered below it: it keeps both here, and by
+           the turn's end it joins one ally's war on the other. Both the ally and the other_ally
+           loop start at wizard + 1. */
         for (ally = wizard + 1; ally < num_players; ally++) {
             for (other_ally = wizard + 1; other_ally < num_players; other_ally++) {
                 if (wizard_records[ally].treaty[other_ally] == TREATY_WAR
@@ -366,8 +367,10 @@ void far Make_Peace_Treaty(int wizard, int other_wizard)
 {
     Set_Treaty(wizard, other_wizard, TREATY_NONE);
     /* BUG: a wizard whose mood the player's tributes have raised to 88 or more during a war hates
-       the player once peace is made. A mood is a signed char, so the sum wraps to -128 or a little
-       over before the test for more than 100 sees it. */
+       the player once peace is made, and if the player proposes the peace at a mood of 88 to 96 the
+       game hangs on the diplomacy screen. A mood is a signed char, so the sum wraps to -128 or a
+       little over before the test for more than 100 sees it; from -120 down, Draw_Relations_Images
+       draws Relations image -1. */
     wizard_records[wizard].relations[other_wizard] += 40;
     if (wizard_records[wizard].relations[other_wizard] > MAX_RELATIONS)
         wizard_records[wizard].relations[other_wizard] = MAX_RELATIONS;

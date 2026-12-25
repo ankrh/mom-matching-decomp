@@ -796,11 +796,15 @@ int far Cast_Overland_Spell(int player)
                         switch (spell_data[spell].effect.w) {
                         /* Spell Blast: costs the mana the target has put into its spell, and ends it */
                         case WIZARD_EFFECT_SPELL_BLAST:
-                            /* BUG: a computer wizard's Spell Blast against a spell that can also be cast in combat
-                               costs it less than it should, and may even give it mana. The cost is worked out from
-                               the spell's cost in spell_data, a fifth of the overland cost for such spells, not from
-                               the target's casting_cost, as the human player's is. Against a wizard whose books or
-                               retorts make the spell cheaper it pays too much instead. */
+                            /* BUG: a computer wizard's Spell Blast costs it less than the target has put into its
+                               spell, and may even give it mana, when the spell costs more overland than its cost in
+                               spell_data: one that can also be cast in combat at a fifth of the cost, a Nature or
+                               Life spell while Evil Omens is in play, or one cast with additional power (as a
+                               computer wizard's Disenchant Area and True and Disjunction and True always are, at
+                               triple cost). The cost is worked out from the spell's cost in spell_data, not from the
+                               target's casting_cost, as the human player's is. Against a wizard whose books or
+                               retorts make the spell cheaper it pays too much instead, as the human player does:
+                               casting_cost_left starts at the reduced cost. */
                             blast_cost = spell_data[wizard_records[target].casting_spell].cost -
                                 wizard_records[target].casting_cost_left;
                             if (wizard_records[player].mana >= blast_cost) {

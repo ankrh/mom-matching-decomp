@@ -332,7 +332,7 @@ def sweep_snapshot(runs_dir, kind, files):
                     rows.append(((place, s['name'], agent, s.get('lines', ''), r['outcome'].replace('_', ' '),
                                   f"{float(r.get('wall_s') or 0) / 60:.1f} min", f'${cost:.2f}', *tests(d),
                                   (r.get('detail') or '')[:200]),
-                                 'matched' if ok else 'waiting' if r['outcome'] == 'pass' else 'failed'))
+                                 'matched' if ok else 'judged' if r['outcome'] == 'pass' else 'failed'))
                     got[outcome] = rows[-1]
                 else:
                     secs = (dt.datetime.now() - when(RUN.match(os.path.basename(d)).group(3))).total_seconds()
@@ -428,7 +428,7 @@ def main():
             t.heading(key, text=title)
             t.column(key, width=width, anchor='w')
         for tag, colour in (('matched', '#d7f5d7'), ('failed', '#f8d7d7'), ('running', '#fff3c4'),
-                            ('waiting', '#ffffff')):
+                            ('judged', '#d7e8fa'), ('waiting', '#ffffff')):
             t.tag_configure(tag, background=colour)
         body.pack(fill='both', expand=True, padx=8 if tabs is None else 0)
         bar = ttk.Scrollbar(body, orient='vertical', command=t.yview)

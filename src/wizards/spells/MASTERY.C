@@ -265,8 +265,9 @@ void far Draw_Spell_Of_Mastery_Frame(void)
             Set_Picture_Frame(casting_wizard_picture, 4);
         Draw_Picture(69, 75, casting_wizard_picture);
         /* BUG: when the human player casts the Spell of Mastery with any opponent banished, the
-         * last 6 frames, over the closing picture, still show a stray portrait, that of the wizard
-         * record after the players', with its flash. This test counts banished wizards, which
+         * last 6 frames (5 when every one is) still show the opening of a stray wizard's portrait
+         * animation, that of the wizard record after the players': the small orb that starts an
+         * opponent's turn, under its flash, no face yet. This test counts banished wizards, which
          * End_Game_By_Spell_Of_Mastery leaves out of its frames, so it still draws the animation
          * that routine opens at frames - 6. */
         if (animation_frame < (num_players - 1) * 60 + 6) {

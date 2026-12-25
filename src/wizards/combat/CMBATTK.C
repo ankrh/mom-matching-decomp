@@ -225,9 +225,11 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                     }
                 }
                 /* BUG: Dispel Magic aimed at a vortex with no unit on its square also has the
-                   stats of a battle unit before the start of battle_units recalculated, overwriting
-                   the memory there. unit is the square's combat_grid value, a GRID_ constant, not NOT_A_UNIT, and
-                   Apply_Combat_Spell recalculates battle_units[unit] after the dispel */
+                   stats of a battle unit that is not there recalculated, overwriting other memory.
+                   unit is the square's combat_grid value, GRID_OUT_OF_REACH (a vortex's square is
+                   never reachable), not NOT_A_UNIT, and Apply_Combat_Spell recalculates
+                   battle_units[unit] after the dispel: battle_units[-2], whose offset wraps within
+                   the table's segment to 220 bytes short of 64K past its start, not before it */
                 /* BUG: while the attacking human's active unit has Wall Crusher, a spell for an enemy
                    unit may be cast on a square of standing City Walls with no unit on it: its mana is
                    spent on nothing, and stray memory is changed. Fill_Combat_Grid puts NOT_A_UNIT in
@@ -1203,9 +1205,12 @@ int far Get_Free_Figure_Pictures_Idx(void)
         if (in_use[i] == 0)
             return i;
     }
-    /* BUG: a 19th unit in play, as the human player's Demon Lord can bring past the limit of 9
-       units a side (Use_Summon_Demons), has its figures drawn from whatever set a leftover value
-       names. With all 18 sets in use the routine falls off the end and returns no set at all */
+    /* BUG: a 19th unit in play, as the human player can bring past the limit of 9 units a side
+       with a Demon Lord (Use_Summon_Demons), or with a summoning spell once Possession has made
+       the side ten, ends the game with "Insufficient memory. You need at least 583K free.".
+       With all 18 sets in use the routine falls off the end and returns no set
+       at all but a leftover stack address, a negative number, and Load_Figure_Picture_Set fails
+       to load the unit's figures into that set */
 }
 
 /* Returns the side that has won the combat, the other having no units left in play (a unit

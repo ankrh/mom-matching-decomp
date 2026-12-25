@@ -727,13 +727,14 @@ int far Patrol_Transported_Units(int num_units, int *units)
     y = unit_list[units[0]].y;
     plane = unit_list[units[0]].plane;
     player = PLAYER_NONE;
-    /* BUG: when every unit of a group dies attacking a Tower, and the stale entry after the
-       group's list is a unit of the Tower's holder, the holder's units in the Tower are put on
-       Patrol, their turn over, if a transport with moves left stands among them. With every
-       listed unit's owner -1, the test i > num_units, not >=, reads units[num_units] and takes its
-       owner as player; List_Owner_Units_At, though the dead units' plane is -1, still finds the
-       units in_tower on their square. The break, not a second loop condition, gives the
-       original's bytes */
+    /* BUG: when every unit of a group dies attacking out of a Tower, and the stale entry after the
+       group's list is a unit of the same wizard, that wizard's units left in the Tower are put on
+       Patrol, their turn over, if a transport with moves left stands among them: a ship that flew
+       in by Flight or Wind Walking. With every listed unit's owner -1, the test i > num_units, not
+       >=, reads units[num_units] and takes its owner as player; List_Owner_Units_At, though the
+       dead units' plane is -1, still finds the units in_tower on the square they attacked from (a
+       group dying against a Tower lies beside it, not in it). The break, not a second loop
+       condition, gives the original's bytes */
     for (i = 0; player == PLAYER_NONE; i++) {
         if (i > num_units)
             break;

@@ -528,10 +528,14 @@ int far Cast_Raise_Volcano(int player)
     if (ok == 1) {
         num_nearby = 0;
         for (i = 0; i < city_count && human_city_near == 0; i++) {
-            /* BUG: where three or four cities stand within 2 squares of the square, Raise Volcano
-               stores the city numbers beyond the second past nearby_cities, over its other locals.
-               Nothing stops num_nearby passing 2, and cities may stand 4 squares apart, as at
-               the corners of the 5x5 area */
+            /* LATENT BUG: where three or four cities stand within 2 squares of the square, Raise
+               Volcano stores the third city's number past nearby_cities, over human_city_near, yet
+               nothing in the game comes out otherwise. That number (2 or more) ends the loop at
+               once, so no fourth is stored; human_city_near is read only as == 1, which it is just
+               when the third city is the human player's, as it should be; and a fourth city of
+               theirs would have explored the square, so the animation shows anyway. Nothing stops
+               num_nearby passing 2, and cities may stand 4 squares apart, as at the corners of the
+               5x5 area */
             if ((abs(city_list[i].x - x) <= 2 || abs(city_list[i].x - x) >= MAP_WIDTH - 2) &&
                 abs(city_list[i].y - y) <= 2 && city_list[i].plane == plane) {
                 nearby_cities[num_nearby] = i;
@@ -746,10 +750,14 @@ int far Cast_Corruption(int player)
     } else {
         ok = AI_Pick_Square_Spell_Target(TARGET_SQUARE, &x, &y, &plane, SPELL_CORRUPTION, player);
     }
-    /* BUG: a computer wizard's Corruption that found no square can still corrupt a city's
-       square, should the x, y and plane the stack held be one. The cities are searched even when
-       no square was picked; AI_Pick_Square_Spell_Target leaves x, y and plane unset, and that
-       city's Spell_Passes_City_Defenses can turn ok to 1 */
+    /* LATENT BUG: a computer wizard's Corruption that found no square would corrupt a city's
+       square, should the x, y and plane the stack held be one; they never are. The cities are
+       searched even when no square was picked; AI_Pick_Square_Spell_Target leaves x, y and plane
+       unset, and that city's Spell_Passes_City_Defenses could turn ok to 1. But they hold what
+       Cast_Overland_Spell's last call left: Far_String_Copy's return address and saved BP (x a
+       code segment, plane a stack address), or after a Suppress Magic or Tranquility roll the
+       spell survived, Roll_Die's (x the roll, which beat a chance of 201 or more in 250), never
+       a map square */
     num_nearby = 0;
     for (i = 0; i < city_count; i++) {
         /* BUG: where three or four cities stand within 2 squares of the square, Corruption
@@ -934,9 +942,13 @@ int far Cast_Enchant_Road(int player)
             }
             for (square_y = y - 2; square_y <= y + 2; square_y++) {
                 /* BUG: Enchant Road on a square in rows 38-39 of Arcanus marks a road on Myrror's
-                   north edge enchanted and zeroes the movement costs of the square below it on
-                   Arcanus's north edge; on Myrror it reads and writes memory past the map. The
-                   test should be square_y >= 40; row 40 lies past the plane */
+                   north edge enchanted and zeroes all movement costs but Cavalry's of the square
+                   in its column on Arcanus's north edge. On one in rows 38-39 of Myrror it zeroes
+                   the same costs on Myrror's north edge in columns 36 and 38-40, and in columns
+                   48-59 where Arcanus's north edge is explored in columns 0-11. Past Myrror's map
+                   lie square_explored's block header (columns 36-47) and its first row (48-59,
+                   15 once explored), and where those bytes have the road bit 0x10 is added to
+                   them. The test should be square_y >= 40; row 40 lies past the plane */
                 if (square_y < 0 || square_y > MAP_HEIGHT) continue;
                 Enchant_Road_Square(wrapped_x, square_y, plane);
             }
@@ -992,10 +1004,13 @@ int far Cast_Spell_Ward(int player)
                         MESSAGE_RECORD_SIZE);
                     Show_Warning(message_buffer);
                 } else {
-                    /* BUG: for a city with no ward at all, the list of wards can be drawn wider
-                       than its names need. items has no room for the empty string that ends the
-                       list, so Show_List_Box (Center_List_Box) counts on past it into this
-                       routine's other locals and sizes the box to whatever they point at */
+                    /* LATENT BUG: for a city with no ward at all, the list of wards would be drawn
+                       wider than its names need, should what follows items point at a string
+                       wider than the title; it never does. items has no room for the empty
+                       string that ends the list, so Show_List_Box (Center_List_Box) counts on
+                       past it, over ward_names, ward and done, whose 0 ends the count. The ward
+                       names are narrower than the title, which sets the width, and ward holds 72
+                       (a short string) the first time and -1 after a cancel */
                     for (i = 0; i < NUM_BOOK_REALMS; i++) {
                         items[i] = "";
                         item_realms[i] = REALM_NONE;

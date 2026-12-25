@@ -382,9 +382,11 @@ int far Choose_Diplomacy_Target_Wizard(int break_alliance)
     strcpy(message_text, break_alliance == 0 ? "Who should I declare war on?" : "Who should I break my treaty with?");
     Set_Font(1, 4, 3);
     Set_Text_Background_Color(0xBB);
-    /* BUG: the list of wizards may open with a later wizard, or Forget It, highlighted instead of
-       the first. choice is never set before Run_List_Menu reads it as its highlighted entry, which
-       keeps a leftover stack value that falls within the list. */
+    /* LATENT BUG: the list of wizards would open with a later wizard, or Forget It, highlighted
+       instead of the first if the leftover stack value in choice fell within the list: choice is
+       never set before Run_List_Menu reads it as the highlighted entry. But it always holds the 11
+       (highlight_arg1) that Propose_Treaty's own Run_List_Menu call just before leaves there, past
+       the list's four entries at most, so Run_List_Menu highlights the first. */
     choice = Run_List_Menu(38, 142, 245, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
     if (choice == -1) return 0;
     if (choice == num_wizards) return 0;

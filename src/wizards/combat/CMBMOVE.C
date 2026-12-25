@@ -344,9 +344,10 @@ void far Battle_Unit_Move_Or_Attack(int unit, int x, int y)
                         Battle_Unit_Attack(unit, target, target_x, target_y);
                     } else {
                         /* BUG: a unit with a ranged attack still melees an enemy on the City Walls
-                           next to it, unless its Range beats half its melee and the target is not
-                           immune to the shot. This branch means to let it only shoot over the walls,
-                           but Battle_Unit_Attack picks melee or a shot by itself for a target next to it. */
+                           next to it, unless its Range beats half its melee and the target is neither
+                           immune to the shot nor hidden by Invisibility or Wall of Darkness. This
+                           branch means to let it only shoot over the walls, but Battle_Unit_Attack
+                           picks melee or a shot by itself for a target next to it. */
                         ranged_kind = battle_units[unit].ranged_attack_type / 10;
                         if (ranged_kind == RANGED_KIND_ROCKS || ranged_kind == RANGED_KIND_MISSILES
                             || ranged_kind == RANGED_KIND_MAGIC)

@@ -861,12 +861,15 @@ void far Allocate_City_Screen_Buffers(void)
     producing_name = Near_Allocate_Next(40);
     unused_buildings_sellable = Near_Allocate_Next(NUM_BUILDINGS * sizeof(int));
     max_view_areas = 72;
-    /* BUG: in a city showing more than 24 buildings and features (24 if it also has City Walls),
-       clicking one past the 24th can first offer to turn off one of the human player's shown city
-       spells, and clicking that spell in the list does nothing. Draw_City_View_Grid gives each
-       building and feature three areas and City Walls one, but city_view_area_controls has room
-       for max_view_areas, 72, so Add_City_View_Area_Controls writes the rest over
-       city_spell_controls (and on), which Add_City_Spell_List_Controls has just filled. */
+    /* BUG: in a city showing 24 buildings and features and City Walls, clicking the walls first
+       offers to turn off the first city spell shown in the list when it is the human player's,
+       and clicking that spell in the list does nothing. Draw_City_View_Grid gives each building
+       and feature three areas and City Walls one, last, but city_view_area_controls has room for
+       max_view_areas, 72, so Add_City_View_Area_Controls writes the walls' control over
+       city_spell_controls[0], which Add_City_Spell_List_Controls has just filled. No city shows
+       more than 24 buildings and features (the last of each of the 18 building lines, Fortress,
+       Summoning Circle, Earth Gate, Stream of Life, Astral Gate and Altar of Battle), so nothing
+       else spills over. */
     city_view_area_controls = Near_Allocate_Next(max_view_areas * 2);
     city_spell_controls = Near_Allocate_Next(NUM_CITY_SPELLS * sizeof(int));
     city_spell_list = Near_Allocate_Next(NUM_CITY_SPELLS * sizeof(int));
@@ -946,10 +949,13 @@ void far Draw_Building_To_Bitmap(int city, int building, int *left, int *top, in
             break;
         }
         Get_Bitmap_Solid_Bounds(bitmap, &frame_left, &frame_top, &frame_width, &frame_height);
-        /* BUG: an animated building taller than wide can be centered a little off in the city
-           screen's production box and the build screen's panel. The test compares frame_height
-           with best_width, not best_height, so a later frame no larger than the largest takes its
-           box whenever it is taller than the largest frame is wide. */
+        /* LATENT BUG: a later frame no larger than the largest would take its box whenever it is
+           taller than the largest frame is wide, and a taller frame of the same width does not.
+           The test compares frame_height with best_width, not best_height. The only frames that
+           differ in size are the Fantastic Stable's, 40 wide, tallest first, and the Armorers
+           Guild's, 36 wide and 29 to 33 tall, none taller than wide: it keeps its first frame's box,
+           32 tall, not a 33-tall one's, but is centered at the same place either way. The animated
+           buildings taller than wide (Maritime, Alchemists and Wizards Guild) have frames all alike. */
         if (frame_width > best_width || frame_height > best_width) {
             best_left = frame_left;
             best_top = frame_top;

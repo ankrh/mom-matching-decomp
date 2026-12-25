@@ -389,11 +389,13 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 square_x = Screen_To_Combat_Square_X(mouse_x + 4, mouse_y + 4);
                 square_y = Screen_To_Combat_Square_Y(mouse_x + 4, mouse_y + 4);
                 clicked_unit = combat_grid[square_y][square_x];
-                /* BUG: while the attacker's active unit has Wall Crusher, right-clicking a square of
-                   standing City Walls with no unit on it may open the unit view on a stray unit or
-                   make that "unit" the active one. Fill_Combat_Grid puts NOT_A_UNIT in combat_grid on those
-                   squares, which passes clicked_unit >= 0, so battle unit NOT_A_UNIT is read, far past the
-                   36 there are. */
+                /* LATENT BUG: while the attacker's active unit has Wall Crusher, right-clicking a square of
+                   standing City Walls with no unit on it would open the unit view on a stray unit or
+                   make that "unit" the active one, were battle unit NOT_A_UNIT's status BATTLE_ACTIVE.
+                   Fill_Combat_Grid puts NOT_A_UNIT in combat_grid on those squares, which passes
+                   clicked_unit >= 0, so battle unit NOT_A_UNIT is read, far past the 36 there are; but its
+                   status is a byte of the Wrack icon's picture that Allocate_Combat_Tables_And_Icons
+                   loads there, 11, which nothing in a battle makes BATTLE_ACTIVE, so the click does nothing. */
                 if (clicked_unit >= 0 && battle_units[clicked_unit].status == BATTLE_ACTIVE) {
                     if (battle_units[clicked_unit].owner == human_player) {
                         if (active_battle_unit == clicked_unit) {
@@ -575,9 +577,10 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                     input = 0;
                 }
             }
-            /* BUG: when the player's orders begin, the combat screen and the move cursor may go
-               undrawn for one pass. redraw is not set before the loop, so on the first pass, if
-               nothing above set it, a stale nonzero value skips Draw_Combat_Screen and
+            /* BUG: when the player's orders begin, the move cursor may come a pass late: for the first
+               pass, under a tick, the combat screen drawn just before the loop shows without it.
+               redraw is not set before the loop, so on the first pass, if nothing
+               above set it, a stale nonzero value skips Draw_Combat_Screen and
                Set_Combat_Move_Cursor. */
             if (done == 0 && redraw == 0) {
                 Draw_Combat_Screen();

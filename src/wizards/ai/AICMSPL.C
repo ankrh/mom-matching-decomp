@@ -1018,9 +1018,11 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         }
         break;
     case SPELL_RECALL_HERO:     /* Recall Hero: as Word of Recall, for a hero */
-        /* BUG: a banished computer wizard with a hero to recall may still cast Recall Hero, which scores
-           0 plus its roll and casting cost reduction, not -100. No "else" follows the Spell of Return
-           test, as it does in Word of Recall, so the hero count's +100 undoes its -100. */
+        /* BUG: a banished computer wizard's hero that is a spellcaster may still cast Recall Hero with its
+           own mana, when there is a hero to recall, which scores 0 plus its roll and casting cost
+           reduction, not -100; the wizard itself, with no combat skill while banished, casts nothing.
+           No "else" follows the Spell of Return test, as it does in Word of Recall, so the hero
+           count's +100 undoes its -100. */
         if (wizard_records[player].casting_spell == SPELL_SPELL_OF_RETURN) {
             score = -100;
         }

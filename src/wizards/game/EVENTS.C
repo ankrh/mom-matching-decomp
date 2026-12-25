@@ -427,7 +427,8 @@ void far Apply_Random_Events(void)
         if (player == human_player) event_message_variant = EVENT_MESSAGE_HUMAN_PLAYER;
         else event_message_variant = EVENT_MESSAGE_OTHER_WIZARD;
         /* BUG: a city that Plague shrinks below its size (a village of 5 to 4) keeps the larger size
-           and name until it next grows or starves. The size is not set anew. */
+           and name until it next grows or starves, or is damaged, as by an Earthquake. The size is
+           not set anew. */
         if (Roll_Die(10) < city_list[random_events->plague_city].population &&
             city_list[random_events->plague_city].population > 2)
             city_list[random_events->plague_city].population -= 1;
@@ -439,9 +440,13 @@ void far Apply_Random_Events(void)
             if (Roll_Die(20) == 1 && random_events->plague_duration > 3)
                 random_events->plague_status = EVENT_STATUS_NONE;
             random_events->plague_duration++;
-            /* BUG: Plague on an outpost or a hamlet of 1,000 leaves it the next turn a city of 2,000.
-               Pick_Event_City does not pass over them, and this, there to keep a city from dying out,
-               raises any smaller population to 2. */
+            /* BUG: Plague on a hamlet of 1,000 leaves it the next turn a hamlet of 2,000, and on an
+               outpost makes it, still named an outpost, 2,000 people that the same turn's end
+               starves to a hamlet of 1,900 or more; an outpost whose maximum population is 2,000 (as
+               under Famine) stays an outpost of 2,000. Pick_Event_City does not pass over them, and
+               this, there to keep a city from dying out, raises any smaller population to 2; an
+               outpost's food, reckoned while it had no people, is 0, and City_Population_Growth
+               leaves a city at its maximum population as it is. */
             if (city_list[random_events->plague_city].population < 2) {
                 random_events->plague_status = EVENT_STATUS_NONE;
                 city_list[random_events->plague_city].population = 2;

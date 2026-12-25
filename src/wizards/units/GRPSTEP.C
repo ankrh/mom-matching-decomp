@@ -295,8 +295,10 @@ int far Find_Barring_Spell_Wards(int city, int *num_units, int *units, int *unus
                        Ward, below) is left behind with its Moves unspent while the rest of its
                        group moves on up to the city. This writes -1 over it in Move_Group_Toward's
                        list of the group, so Move_Group_Along_Path moves, and Move_Group_Toward
-                       charges, a unit -1 in its place, writing over the memory just before
-                       unit_list. */
+                       charges, a unit -1 in its place. The far index wraps within unit_list's
+                       segment, so that record lies 0xFFE0 bytes past unit_list's start, far
+                       beyond its end, and its position, Moves and finished flag are written
+                       there. */
                     units[i] = -1;
                     path_x[BARRING_WARDS + REALM_CHAOS] = 1;
                     barred = 1;
