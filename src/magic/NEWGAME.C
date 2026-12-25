@@ -387,7 +387,7 @@ void far Draw_Load_Screen(void)
 }
 
 /* The new-game options screen: the player sets difficulty, opponents, land size and magic, which
-   MAGIC.SET keeps. Returns 1 on OK, to go on to Select Wizard, or -1 on Cancel. */
+   MAGIC.SET keeps. Returns NEW_GAME_WIZARD on OK or NEW_GAME_CANCELLED on Cancel. */
 int far Choose_New_Game_Options(void)
 {
     char found_file[30];
@@ -596,8 +596,8 @@ void far Randomize_Spell_Book_Pictures(void)
 }
 
 /* The Select Wizard screen: the player picks one of the 14 preset wizards, or Custom (not on Intro).
-   Returns 3, on to Wizard's Name with that wizard set up, 2 for Custom, on to Select Picture, or 0 on
-   Esc, back to the options screen.
+   Returns the screen to go to: NEW_GAME_NAME with that wizard set up, NEW_GAME_PICTURE for Custom, or
+   NEW_GAME_OPTIONS on Esc.
    Changed in CP 1.60 (IM182): Custom is offered at every difficulty, the lowest too.
    Changed in CP 1.60 (M797FIX): it loads the book pictures in the game's realm order (Nature,
    Sorcery, Chaos, Life, Death). */
@@ -616,7 +616,7 @@ int far Select_Wizard(void)
     else
         right_column_buttons = 8;
     screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0, screen_space);
-    for (i = 0; i < 15; i++)
+    for (i = 0; i < NUM_PORTRAITS + 1; i++)
         new_game_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 9, screen_space);
     /* BUG: right_column_buttons is 7 or 8 here, never 0, so NEWGAME.LBX 8 is never loaded and Select
        Wizard always shows NEWGAME.LBX 39, the Select Picture screen's panel. Fixed in CP 1.60. */
@@ -632,7 +632,7 @@ int far Select_Wizard(void)
     faded = 0;
     shown_wizard = 0;
     wizard_screen_mode = WIZARD_SCREEN_SELECT;
-    new_game_controls[14] = NO_CONTROL;
+    new_game_controls[NUM_PORTRAITS] = NO_CONTROL; /* Custom */
     for (i = 0; i < PORTRAIT_ROWS; i++)
         new_game_controls[i] = Add_Click_Area(168, i * 22 + 26, 237, i * 22 + 42, "", -1);
     for (i = 0; i < right_column_buttons; i++)
@@ -654,7 +654,7 @@ int far Select_Wizard(void)
                 return NEW_GAME_NAME;
             }
         }
-        if (input == new_game_controls[14]) {
+        if (input == new_game_controls[NUM_PORTRAITS]) { /* Custom */
             Disable_Redraw_Routine();
             Clear_Help_Regions();
             return NEW_GAME_PICTURE;
@@ -732,7 +732,7 @@ void far Draw_Select_Wizard_Screen(void)
             Draw_String_Centered(203, i * 22 + 31, preset_wizards[i].name);
         }
     }
-    right_column_buttons = wizard_screen_mode;
+    right_column_buttons = wizard_screen_mode; /* the mode is also the number of buttons */
     if (settings.setup_difficulty < DIFFICULTY_EASY)
         right_column_buttons = PORTRAIT_ROWS;
     for (i = 0; i < right_column_buttons; i++) {
@@ -773,8 +773,8 @@ void far Draw_Select_Wizard_Screen(void)
 }
 
 /* The Select Picture screen for a Custom wizard: the player picks one of the 14 portraits, which
-   also gives the human player that wizard's name. Returns 3, on to Wizard's Name, or 1 on Esc, back to
-   Select Wizard. */
+   also gives the human player that wizard's name. Returns the screen to go to: NEW_GAME_NAME, or
+   NEW_GAME_WIZARD on Esc. */
 int far Select_Custom_Portrait(void)
 {
     int input;
@@ -784,7 +784,7 @@ int far Select_Custom_Portrait(void)
     register int faded;
 
     screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0, screen_space);
-    for (i = 0; i < 15; i++)
+    for (i = 0; i < NUM_PORTRAITS + 1; i++)
         new_game_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 9, screen_space);
     new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 39, screen_space);
     Set_Mouse_Regions(1, new_game_mouse_region);
@@ -885,8 +885,8 @@ void far Draw_Wizards_Name_Screen(void)
     }
 }
 
-/* The Select Banner screen: the player picks the human player's banner. Returns 99, the new-game screens
-   done, or 6 on Esc, back to Select Race.
+/* The Select Banner screen: the player picks the human player's banner. Returns the screen to go to:
+   NEW_GAME_DONE, or NEW_GAME_RACE on Esc.
    Changed in CP 1.60 (M797FIX): it loads the book pictures in the game's realm order (Nature,
    Sorcery, Chaos, Life, Death). */
 int far Select_Banner(void)
@@ -1008,8 +1008,8 @@ void far Draw_Select_Banner_Screen(void)
 }
 
 /* The Select Race screen: the player picks starting_race, an Arcanian race or, with the Myrran
-   retort, a Myrran one, whose name then blinks. Returns 7, on to Select Banner, or -1 on Esc, back to
-   the spells screen for a custom wizard or to Wizard's Name for a preset one.
+   retort, a Myrran one, whose name then blinks. Returns NEW_GAME_BANNER, or NEW_GAME_CANCELLED on Esc,
+   which goes back to the spells screen for a custom wizard or to Wizard's Name for a preset one.
    Changed in CP 1.60 (M797FIX): it loads the book pictures in the game's realm order (Nature,
    Sorcery, Chaos, Life, Death). */
 int far Select_Race(void)
@@ -1205,7 +1205,7 @@ void far Draw_Select_Race_Screen(void)
         Set_Font_Colors(2, race_shadow_colors);
         Draw_String(221, j * 10 + 148, race_types[myrran_races[j]].name);
         if (retorts[RETORT_MYRRAN] == 1) { /* Myrran */
-            if (new_game_controls[j + 9] == hovered_control)
+            if (new_game_controls[j + NUM_ARCANIAN_RACES] == hovered_control)
                 Set_Font_Colors(2, hovered_colors);
             else
                 Set_Font_Colors(2, race_colors);
@@ -1313,7 +1313,8 @@ void far Draw_Preset_Spell_Books(int preset)
 }
 
 /* The custom wizard's picks screen: the player spends 11 picks on spell books (with the sliders) and
-   retorts, warned of picks not allowed. Returns 5, on to the spells screen, or 3 on Esc, back to Wizard's Name.
+   retorts, warned of picks not allowed. Returns the screen to go to: NEW_GAME_SPELLS, or
+   NEW_GAME_NAME on Esc.
    Changed in CP 1.60 (M797FIX): its rows of books follow the game's realm order (Nature, Sorcery,
    Chaos, Life, Death). */
 int far Choose_Custom_Picks(void)
@@ -1825,8 +1826,8 @@ void far Draw_Custom_Picks_Screen(void)
 }
 
 /* Runs the custom wizard's Select <realm> Spells screens, in turn Life, Death, Chaos, Nature, Sorcery, for each
-   realm of 2 or more books: picks start as the default spells and are toggled by clicking; returns 4 if
-   cancelled (back to the picks screen), else 6 (on to Select Race).
+   realm of 2 or more books: picks start as the default spells and are toggled by clicking; returns the
+   screen to go to: NEW_GAME_RACE, or NEW_GAME_PICKS if cancelled.
    Changed in CP 1.60 (M797FIX): it loads the book pictures in the game's realm order (Nature,
    Sorcery, Chaos, Life, Death). */
 int far Select_Starting_Spells(void)
@@ -2554,9 +2555,10 @@ void far Set_Select_Picture_Help(void)
    the Custom button's, set to HELP_ON_CUSTOM_WIZARD when custom_shown (Custom is offered above Intro). */
 void far Set_Select_Wizard_Help(int custom_shown)
 {
-    Load_LBX_Records_To_Buffer("hlpentry.lbx", HELP_WIZARD, help_regions, 0, 15, sizeof(struct Help_Region));
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", HELP_WIZARD, help_regions, 0, NUM_PORTRAITS + 1,
+        sizeof(struct Help_Region));
     if (custom_shown)
-        help_regions[14].help_entry = HELP_ON_CUSTOM_WIZARD;
+        help_regions[NUM_PORTRAITS].help_entry = HELP_ON_CUSTOM_WIZARD;
     Set_Help_Regions(help_regions, 15);
 }
 

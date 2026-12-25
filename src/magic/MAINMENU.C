@@ -288,13 +288,13 @@ int far Run_Main_Menu(void)
     help_regions[3].help_entry = HELP_NONE;
     help_regions[4].help_entry = HELP_NONE;
     num_saved_games = 0;
-    for (i = 1; i < 10; i++) {
+    for (i = 1; i < AUTOSAVE_SLOT + 2; i++) {
         strcpy(file_name, "SAVE");
         itoa(i, slot_text, 10);
         strcat(file_name, slot_text);
         strcat(file_name, ".GAM");
         if (Find_File(file_name, found)) {
-            if (i < 9) {
+            if (i < AUTOSAVE_SLOT + 1) {
                 unused_save_slots[num_saved_games] = i - 1;
                 num_saved_games++;
             } else {

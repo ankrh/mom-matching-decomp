@@ -32,8 +32,8 @@ struct Message_Header message_header;    /* the message being shown's */
  * At a turn's end, runs the diplomacy screen that computer wizard diplomacy_wizard opens to give the
  * human its pending message: for a proposal, asks the reply and carries it out (the treaty, peace, the
  * war, the spells and the incentive), then lowers the wizard's interest in proposing it again. Then
- * reloads the overland pictures and music. Returns 0 at once, without opening the screen, for a pending message
- * 54 or 1; else nothing.
+ * reloads the overland pictures and music. Returns 0 at once, without opening the screen, for a pending
+ * MESSAGE_THANKS_FOR_SPELL or MESSAGE_THANKS_FOR_TRIBUTE; else nothing.
  * Changed in CP 1.60 (W405DIPL): a peace proposal no longer lowers the wizard's peace interest by a
  * further 50 to 99.
  */
@@ -64,8 +64,8 @@ int far Run_Wizard_Initiated_Diplomacy(void)
     }
     Load_Diplomacy_Screen();
     message_variant = -1;
-    /* a proposal: the screen opens on the wizard's greeting (42) and the proposal follows a click;
-       the test of 47, already in the range, is the game's own */
+    /* a proposal: the screen opens on the wizard's greeting and the proposal follows a click;
+       the test of MESSAGE_ASKS_TO_TURN_ON_WIZARD, already in the range, is the game's own */
     if ((cur_message >= MESSAGE_PROPOSES_WIZARD_PACT && cur_message <= MESSAGE_BEGS_FOR_PEACE)
         || cur_message == MESSAGE_OFFERS_GOLD_FOR_WAR || cur_message == MESSAGE_ASKS_TO_TURN_ON_WIZARD) {
         proposal_message = cur_message;
@@ -289,7 +289,7 @@ int far Computer_Wizard_Diplomacy(void)
  * Shows diplomacy_wizard's proposal cur_message to the human player (a treaty, peace, a war on
  * another wizard or a spell exchange) and asks for the reply, offering the wizard's incentive
  * once if the player refuses. Returns 0 for Accept or Agree, 1 for a refusal, and for a spell
- * exchange the index of the spell taken or -1 for Forget It. Message 2 just stays up until a
+ * exchange the index of the spell taken or -1 for Forget It. MESSAGE_OFFERS_GOLD_FOR_WAR just stays up until a
  * click and returns 1.
  */
 int far Get_Proposal_Reply(void)
@@ -449,6 +449,7 @@ void far Build_Diplomacy_Message(int message, int wizard)
     if (message_variant == -1) {
         Load_LBX_Records_To_Buffer("DIPLOMSG", 0, &message_header, message, 1,
             sizeof(struct Message_Header));
+        /* against a single opponent the first variant is twice as likely and the last never picked */
         if (num_players == 2)
             message_variant = Roll_Die(message_header.num_variants) - 2;
         else
