@@ -364,8 +364,8 @@ int far Square_Unit_Cost_Reduction(int x, int y, int plane, int miners_guild, in
     return percent;
 }
 
-/* The weapon quality (unit_list mutations) a normal unit built in a city gets: 0 without an Alchemists
-   Guild, else 1 Magic Weapon, 2 Mithril with Mithril Ore, 3 Adamantium with Adamantium Ore. */
+/* The weapon quality (unit_list mutations) a normal unit built in a city gets, a WEAPON_ constant: normal
+   without an Alchemists Guild, else magic, mithril with Mithril Ore or adamantium with Adamantium Ore. */
 int far City_Weapon_Quality(int city_arg)
 {
     int special, num_squares, plane, quality;
@@ -373,16 +373,16 @@ int far City_Weapon_Quality(int city_arg)
     register int city, i;
 
     city = city_arg;
-    quality = 0;
+    quality = WEAPON_NORMAL;
     if (city_list[city].buildings[BUILDING_ALCHEMISTS_GUILD] == BUILT
         || city_list[city].buildings[BUILDING_ALCHEMISTS_GUILD] == REPLACED) {
-        quality = 1;
+        quality = WEAPON_MAGIC;
         plane = city_list[city].plane;
         num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, plane, square_x, square_y);
         for (i = 0; i < num_squares; i++) {
             special = square_terrain_specials[plane][square_y[i]][square_x[i]] & SPECIAL_MINERAL_MASK;
-            if (special == SPECIAL_ADAMANTIUM_ORE) quality = 3;
-            if (special == SPECIAL_MITHRIL_ORE && quality != 3) quality = 2;
+            if (special == SPECIAL_ADAMANTIUM_ORE) quality = WEAPON_ADAMANTIUM;
+            if (special == SPECIAL_MITHRIL_ORE && quality != WEAPON_ADAMANTIUM) quality = WEAPON_MITHRIL;
         }
     }
     return quality;

@@ -3123,7 +3123,7 @@ extern unsigned char path_cell_costs[];
 extern int reverse_path_cells[];
 /* CMBMAP.C */
 extern unsigned char combat_draw_order[];
-extern int wall_rise_kind, unused_damage_picture, missile_pictures[][8], mouse_tile_cursor_picture;
+extern int wall_rise_kind, unused_damage_picture, missile_pictures[][NUM_FACINGS], mouse_tile_cursor_picture;
 extern int active_tile_cursor_picture, figure_hit_frames[], num_combat_draw_entries;
 extern struct Combat_Draw_Entry far *combat_draw_entries;
 extern int num_combat_missiles;

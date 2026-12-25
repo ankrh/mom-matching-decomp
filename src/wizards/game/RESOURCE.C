@@ -321,9 +321,9 @@ void far Load_Combat_Map_Pictures(void)
     register int i;
     int j;
 
-    for (i = 0; i < 15; i++)
-        for (j = 0; j < 8; j++)
-            missile_pictures[i][j] = Append_LBX_Entry_To_Space("CMBMAGIC", i * 8 + j, picture_space);
+    for (i = 0; i < NUM_MISSILE_PICTURES; i++)
+        for (j = 0; j < NUM_FACINGS; j++)
+            missile_pictures[i][j] = Append_LBX_Entry_To_Space("CMBMAGIC", i * NUM_FACINGS + j, picture_space);
     vortex_picture = Append_LBX_Entry_To_Space("CMBMAGIC", 120, picture_space);
     for (i = 0; i < 5; i++)
         hit_pictures[i + 1] = Append_LBX_Entry_To_Space("CMBTCITY", i + 24, picture_space);

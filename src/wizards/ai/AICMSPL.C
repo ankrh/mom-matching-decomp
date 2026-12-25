@@ -17,7 +17,7 @@ int far AI_Choose_Combat_Spell(int caster)
     int i;
     int player;
     int odds;
-    int spells[92];
+    int spells[MAX_CASTABLE_SPELLS];
 
     player = caster > CASTER_WIZARD - 1 ? caster - CASTER_WIZARD : battle_units[caster].owner;
     best_score = 0;
@@ -1079,7 +1079,7 @@ int far Battle_Unit_Rating(int unit)
 void far Calculate_Realm_Threats(void)
 {
     int cost_multiplier;
-    int spells[92];
+    int spells[MAX_CASTABLE_SPELLS];
     int i;
     int type;
 

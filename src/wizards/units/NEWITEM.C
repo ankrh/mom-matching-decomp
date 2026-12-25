@@ -369,7 +369,7 @@ int far Calc_Item_Cost(int item_idx)
 }
 
 /* Lists into known_embeddable_spells, counting them in scratch_count, the spells the human wizard knows
-   that may be embedded in an item as charges: those whose eligibility is neither 1 nor 5. */
+   that may be embedded in an item as charges: those that can be cast in combat. */
 void far List_Known_Embeddable_Spells(void)
 {
     int realm_spell;
@@ -384,7 +384,7 @@ void far List_Known_Embeddable_Spells(void)
     for (i = 0; i < NUM_REALMS; i++) {   /* i: realm */
         for (realm_spell = 0; realm_spell < SPELLS_PER_REALM; realm_spell++) {
             unused = 0;
-            spell = i * 40 + realm_spell + 1;
+            spell = i * SPELLS_PER_REALM + realm_spell + 1;
             if (wizard_records[PLAYER_HUMAN].spell_status[i][realm_spell] == SPELL_STATUS_KNOWN
                 && spell_data[spell].eligibility != ELIGIBILITY_OVERLAND_ONLY
                 && spell_data[spell].eligibility != ELIGIBILITY_NOT_IN_BOOKS) {

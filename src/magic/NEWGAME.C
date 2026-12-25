@@ -6,12 +6,13 @@
 struct Starting_Spells starting_spells[6];
 int unmet_retort; /* retort whose requirements were not met, for PICK_ERROR_REQUIREMENTS */
 int pick_error; /* the message to show: a PICK_ERROR_ constant */
-int portrait_book_variants[11]; /* for each book under the portrait, which of its realm's 3 pictures (0-2) */
-int death_book_variants[11]; /* the same for the Death books row of the picks screen */
-int life_book_variants[11]; /* the same for the Life books row */
-int nature_book_variants[11]; /* the same for the Nature books row */
-int sorcery_book_variants[11]; /* the same for the Sorcery books row */
-int chaos_book_variants[11]; /* the same for the Chaos books row */
+int portrait_book_variants[NUM_BOOK_VARIANTS]; /* for each book under the portrait, which of its realm's 3
+                                                  pictures (0-2) */
+int death_book_variants[NUM_BOOK_VARIANTS]; /* the same for the Death books row of the picks screen */
+int life_book_variants[NUM_BOOK_VARIANTS]; /* the same for the Life books row */
+int nature_book_variants[NUM_BOOK_VARIANTS]; /* the same for the Nature books row */
+int sorcery_book_variants[NUM_BOOK_VARIANTS]; /* the same for the Sorcery books row */
+int chaos_book_variants[NUM_BOOK_VARIANTS]; /* the same for the Chaos books row */
 int building_worlds_picture; /* NEWGAME.LBX 53, behind "Building The Worlds..." */
 int sorcery_book_slider; /* slider position in pixels; / 8 is the books asked for */
 int nature_book_slider; /* slider position in pixels; / 8 is the books asked for */
@@ -20,7 +21,8 @@ int death_book_slider; /* slider position in pixels; / 8 is the books asked for 
 int life_book_slider; /* slider position in pixels; / 8 is the books asked for */
 int wizard_screen_mode; /* WIZARD_SCREEN_ constants */
 char unused_M8DE4[2];
-int new_game_book_pictures[15]; /* NEWGAME.LBX 24-38: 3 pictures each of Life, Sorcery, Nature, Death, Chaos books */
+int new_game_book_pictures[NUM_BOOK_REALMS * BOOK_PICTURES]; /* NEWGAME.LBX 24-38: 3 pictures each of Life,
+                                                                Sorcery, Nature, Death, Chaos books */
 int land_size_setting_control;
 int magic_setting_control;
 int opponents_setting_control;
@@ -583,7 +585,7 @@ void far Randomize_Spell_Book_Pictures(void)
 
     unused_seed = (int)((settings.setup_magic * settings.setup_opponents)
         * (unsigned)(settings.setup_difficulty * settings.setup_land_size) * 123 + 1234);
-    for (i = 0; i < 11; i++) {
+    for (i = 0; i < NUM_BOOK_VARIANTS; i++) {
         chaos_book_variants[i] = Roll_Die(3) - 1;
         sorcery_book_variants[i] = Roll_Die(3) - 1;
         nature_book_variants[i] = Roll_Die(3) - 1;
@@ -622,7 +624,7 @@ int far Select_Wizard(void)
         new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 8, screen_space);
     else
         new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 39, screen_space);
-    for (i = 0; i < 15; i++)
+    for (i = 0; i < NUM_BOOK_REALMS * BOOK_PICTURES; i++)
         new_game_book_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 24, screen_space);
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
@@ -898,7 +900,7 @@ int far Select_Banner(void)
 
     screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0, screen_space);
     new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 46, screen_space);
-    for (i = 0; i < 15; i++)
+    for (i = 0; i < NUM_BOOK_REALMS * BOOK_PICTURES; i++)
         new_game_book_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 24, screen_space);
     building_worlds_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 53, screen_space);
     Set_Mouse_Regions(1, new_game_mouse_region);
@@ -1031,7 +1033,7 @@ int far Select_Race(void)
     new_game_pictures[0] = Append_LBX_Entry_To_Space("NEWGAME.LBX", 55, screen_space);
     warning_box_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 44, screen_space);
     warning_bottom_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 45, screen_space);
-    for (i = 0; i < 15; i++)
+    for (i = 0; i < NUM_BOOK_REALMS * BOOK_PICTURES; i++)
         new_game_book_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 24, screen_space);
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
@@ -1336,7 +1338,7 @@ int far Choose_Custom_Picks(void)
     screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 41, screen_space);
     new_game_ok_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 42, screen_space);
     ok_button_disabled = Append_LBX_Entry_To_Space("NEWGAME.LBX", 43, screen_space);
-    for (i = 0; i < 15; i++)
+    for (i = 0; i < NUM_BOOK_REALMS * BOOK_PICTURES; i++)
         new_game_book_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 24, screen_space);
     warning_box_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 44, screen_space);
     warning_bottom_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 45, screen_space);
@@ -1852,7 +1854,7 @@ int far Select_Starting_Spells(void)
     new_game_pictures[3] = Append_LBX_Entry_To_Space("NEWGAME.LBX", 51, screen_space);
     new_game_ok_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 42, screen_space);
     ok_button_disabled = Append_LBX_Entry_To_Space("NEWGAME.LBX", 43, screen_space);
-    for (i = 0; i < 15; i++)
+    for (i = 0; i < NUM_BOOK_REALMS * BOOK_PICTURES; i++)
         new_game_book_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 24, screen_space);
     warning_box_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 44, screen_space);
     warning_bottom_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 45, screen_space);

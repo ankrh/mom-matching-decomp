@@ -40,7 +40,7 @@ void far Run_Settings_Screen(void)
     int page_copied;
     int settings_file;
     int movement_animations_control;
-    int option_controls[18]; /* one per settings_options entry, in its order */
+    int option_controls[NUM_SETTINGS_OPTIONS]; /* one per settings_options entry, in its order */
     /* the top of each option row; rows 7 and 10 are not used */
     int row_tops[13] = { 53, 64, 75, 102, 113, 124, 135, 153, 146, 157, 167, 163, 174 };
     char found_name[30];
@@ -68,7 +68,7 @@ void far Run_Settings_Screen(void)
     escape_hotkey = Add_Hotkey("\033");
     ok_control = Add_Click_Area(265, 175, 306, 189, "O", -1);
     /* Sound and Music, then Messages through Raze City */
-    for (i = 0; i < NUM_SAVE_SLOTS; i++) {
+    for (i = 0; i < 8; i++) {
         row = i;
         if (row == 7)
             row = 8;
@@ -78,7 +78,7 @@ void far Run_Settings_Screen(void)
     option_controls[8] = Add_Click_Area(31, row_tops[11], 175, row_tops[11] + 9, "", -1);
     option_controls[9] = Add_Click_Area(31, row_tops[12], 175, row_tops[12] + 9, "", -1);
     /* Strategic Combat Only and Auto Unit Information, then Display */
-    for (i = 0; i < NUM_SAVE_SLOTS; i++) {
+    for (i = 0; i < 8; i++) {
         row = i;
         if (i > 5)
             row++;
@@ -106,7 +106,7 @@ void far Run_Settings_Screen(void)
             fclose(settings_file);
             done = 1;
         }
-        for (i = 0; i < 18; i++) {
+        for (i = 0; i < NUM_SETTINGS_OPTIONS; i++) {
             if (option_controls[i] == input) {
                 if (settings_options[i] == 0)
                     settings_options[i] = 1;

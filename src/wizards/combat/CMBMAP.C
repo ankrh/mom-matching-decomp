@@ -60,7 +60,7 @@ int num_combat_draw_entries;
 int figure_hit_frames[20]; /* [figure], +10 for side 1; hit_frame + 2 of each figure, up to 5 */
 int active_tile_cursor_picture;
 int mouse_tile_cursor_picture;
-int missile_pictures[15][8]; /* [combat_missiles picture][facing], CMBMAGIC 0-119 */
+int missile_pictures[NUM_MISSILE_PICTURES][NUM_FACINGS]; /* [combat_missiles picture][facing], CMBMAGIC 0-119 */
 int unused_damage_picture; /* CMBTCITY 119, loaded with the combat map's pictures; nothing draws it */
 int wall_rise_kind; /* WALL_RISE_ constants */
 unsigned char combat_draw_order[256]; /* combat_draw_entries indexes in sort_key order */

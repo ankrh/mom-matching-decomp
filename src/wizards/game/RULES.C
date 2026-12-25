@@ -225,9 +225,9 @@ retry:  /* a goto, not a loop: a for (;;) with break gives other code */
     if (unit_count + 1 < MAX_UNITS) {
         do {
             tries++;
-            if (kind == HERO_KIND_ANY) hero = Roll_Die(34) - 1;           /* Dwarf .. Chaos Warrior */
-            else if (kind == HERO_KIND_ORDINARY) hero = Roll_Die(24) - 1;      /* Dwarf .. Warlock */
-            else hero = Roll_Die(10) + 23;                    /* Unknown .. Chaos Warrior */
+            if (kind == HERO_KIND_ANY) hero = Roll_Die(NUM_HERO_TYPES - 1) - 1;  /* Dwarf .. Chaos Warrior */
+            else if (kind == HERO_KIND_ORDINARY) hero = Roll_Die(NUM_ORDINARY_HEROES) - 1;  /* Dwarf .. Warlock */
+            else hero = Roll_Die(NUM_CHAMPIONS) + NUM_ORDINARY_HEROES - 1;  /* Unknown .. Chaos Warrior */
             if (hero_stats[player][hero].level >= 0
                 && ((hero != UNIT_HERO_PRIESTESS && hero != UNIT_HERO_PALADIN)
                 || wizard_records[player].spell_books[REALM_LIFE] > 0)

@@ -447,7 +447,7 @@ void far Build_Combat_Draw_List(void)
            unit the human player cannot see, giving away where it stands. Add_Combat_Spell_Effect is
            called whenever Set_Combat_Spell_Effect returns a picture, even when
            Set_Invisibility_Effect has set PICTURE_EFFECT_HIDDEN. Fixed in CP 1.60 (W688FIX). */
-        if (spell_effect != -1) {
+        if (spell_effect != SPELL_PICTURE_NONE) {
             Add_Combat_Spell_Effect(battle_units[unit].x, battle_units[unit].y, battle_units[unit].facing_x,
                 battle_units[unit].facing_y, battle_units[unit].move_step, spell_effect);
         }

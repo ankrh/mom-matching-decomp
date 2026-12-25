@@ -4,6 +4,7 @@
 #define TYPES_H
 
 #define NUM_BOOK_REALMS  5     /* the realms with spell books: all but Arcane */
+#define NUM_BOOK_VARIANTS 11  /* the books a row of them can show */
 
 /* One TERRSTAT record per terrain square picture: the cost of entering it for each movement
    mode, in half movement points (a road on Arcanus costs 1); -1 cannot be entered. */
@@ -424,6 +425,13 @@ struct Preset_Wizard {
 #define NUM_ITEM_TYPES   10
 #define NUM_DAMAGE_KINDS 3    /* DAMAGE_ constants */
 #define NUM_VAULT_ITEMS  4    /* a wizard's vault holds */
+#define NUM_FACINGS      8
+#define NUM_MISSILE_PICTURES 15 /* rows of missile_pictures */
+#define NUM_COMBAT_STAT_ICONS 18
+#define NUM_RELATION_IMAGES 11 /* of a wizard, from hatred to harmony, on the diplomacy screen */
+#define MAX_MENU_OPTIONS 7    /* on the diplomacy screen */
+#define NUM_SETTINGS_OPTIONS 18 /* the on and off ones in one run of the settings */
+#define MAX_CASTABLE_SPELLS 92 /* in a computer wizard\'s list of combat spells */
 #define NUM_HERO_ITEMS   3    /* a hero can carry */
 #define NUM_CITY_NAMES   20   /* of each race, in CITYNAME.LBX */
 #define CITY_NAME_SIZE   14
@@ -1918,6 +1926,7 @@ struct Preset_Wizard {
 #define SPELL_GROUP_TIME_STOP            84
 #define SPELL_GROUP_DEATH_WISH           86
 #define SPELL_GROUP_SPELL_OF_MASTERY     90
+#define NUM_SPELL_GROUPS                 92
 
 /* A mouse region: the cursor shown while the pointer is in a screen rectangle (Set_Mouse_Regions). */
 struct Mouse_Region {
@@ -2617,6 +2626,8 @@ struct Ai_Group {
 #define UNIT_SKY_DRAKE               196
 #define UNIT_NAGAS                   197
 #define NUM_HERO_TYPES               35
+#define NUM_ORDINARY_HEROES          24  /* the Dwarf to the Warlock; the champions follow, and last the Chosen */
+#define NUM_CHAMPIONS                10
 #define NUM_UNIT_TYPES               198
 /* How a spell acts: Spell_Data type. From SPELL_TYPE_VARIABLE up the caster may add power to the spell. */
 #define SPELL_TYPE_SUMMONING               0  /* a creature, to the overland map or a combat */

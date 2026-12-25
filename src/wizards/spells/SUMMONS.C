@@ -350,7 +350,7 @@ int far Cast_Resurrection(int player)
     int i;
     int hero;           /* the hero's unit type, its hero_stats index */
     int hero_slot;
-    int dead_heroes[34];    /* the Chosen cannot be brought back */
+    int dead_heroes[NUM_HERO_TYPES - 1];    /* the Chosen cannot be brought back */
     int count;
 
     count = 0;

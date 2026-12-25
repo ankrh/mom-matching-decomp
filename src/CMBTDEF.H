@@ -17,7 +17,7 @@ int active_tile_y;
 struct Combat_Map far *combat_map;
 int wall_spell_animating;  /* 1 while a wall spell's animation plays */
 int wall_spell_frame;
-int combat_stat_icons[18];  /* by STAT_ICON_ constant */
+int combat_stat_icons[NUM_COMBAT_STAT_ICONS];  /* by STAT_ICON_ constant */
 int opponent_fled;  /* 1 when the computer's side fled */
 struct Hero_Stats far *hero_stats[6];
 /* 30 bytes: [2n] cast by the attacker, [2n + 1] by the defender; > 0 in effect */

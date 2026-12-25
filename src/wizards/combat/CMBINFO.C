@@ -774,7 +774,7 @@ void far Allocate_Combat_Tables_And_Icons(void)
     for (i = 0; i < 3; i++) {
         movement_icons[i] = Append_LBX_Entry_To_Space("COMPIX", i + 38, screen_space);
     }
-    for (i = 0; i < 18; i++) {
+    for (i = 0; i < NUM_COMBAT_STAT_ICONS; i++) {
         combat_stat_icons[i] = Append_LBX_Entry_To_Space("COMPIX", i + 61, screen_space);
     }
     damage_bar_picture = Append_LBX_Entry_To_Space("COMPIX", 18, screen_space);

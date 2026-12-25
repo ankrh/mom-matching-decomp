@@ -642,7 +642,7 @@ void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)
         /* Byte 0x10 of the picture's data in EMS: 0x10 past where the data starts (byte 0x0B,
            the logical page; word 0x0C, the offset in it), in the next 16K page if past its end.
            The EMS call's status goes unchecked. */
-        pos = header.emm_offset + 16;
+        pos = header.emm_offset + PIC_FULL_FRAMES;
         page = header.emm_page;
         handle = header.emm_handle;
         if (pos >= EMM_PAGE_SIZE) { pos -= EMM_PAGE_SIZE; page++; }
@@ -1734,7 +1734,7 @@ int far Get_Picture_Full_Frames_Flag(unsigned picture)
     else {
         emm_offset = ((unsigned long)(unsigned)Far_Peek_Byte(picture, PIC_EMM_PAGE) << 14) +
             (unsigned)Far_Peek_Word(picture, PIC_EMM_OFFSET);
-        EMM_Read(&full_frames, 0, emm_offset + 16, 1, emm_handle);
+        EMM_Read(&full_frames, 0, emm_offset + PIC_FULL_FRAMES, 1, emm_handle);
     }
     return full_frames;
 }

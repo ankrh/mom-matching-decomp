@@ -297,7 +297,7 @@ int far Get_Proposal_Reply(void)
     int reply;
     int default_reply;
     int unused_click_area;
-    int forget_it_reply;     /* the Forget It line of a spell exchange; -1000 for the others */
+    int forget_it_reply;     /* the Forget It line of a spell exchange; NO_CONTROL for the others */
     int wording;
     char spell_name[80];
     int i;
@@ -305,7 +305,7 @@ int far Get_Proposal_Reply(void)
 
     Build_Diplomacy_Message(cur_message, diplomacy_wizard);
     forget_it_reply = NO_CONTROL;
-    for (i = 0; i < 7; i++)
+    for (i = 0; i < MAX_MENU_OPTIONS; i++)
         strcpy(menu_options[i], "[ ");
     switch (cur_message) {
     case MESSAGE_PROPOSES_WIZARD_PACT:

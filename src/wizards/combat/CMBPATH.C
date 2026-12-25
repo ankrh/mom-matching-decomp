@@ -3,12 +3,14 @@
  * moves.
  */
 #include "GLOBALS.H"
+
+#define OFF_MAP (-1000)  /* the offset of a neighbor off the map */
 int *combat_path_reverse_cells; /* path cells from destination back to start; reuses combat_move_costs's memory */
 /* cell index offsets: 4 diagonals, then 4 straight */
 int combat_path_neighbor_offsets[8] = {-20, 20, 22, -22, -21, 21, -1, 1};
-int combat_path_left_edge_offsets[8] = {-20, -1000, 22, -1000, -21, 21, -1000, 1}; /* for column 0; -1000 off the map */
-/* for column 20; -1000 off the map */
-int combat_path_right_edge_offsets[8] = {-1000, 20, -1000, -22, -21, 21, -1, -1000};
+int combat_path_left_edge_offsets[8] = {-20, OFF_MAP, 22, OFF_MAP, -21, 21, OFF_MAP, 1}; /* for column 0 */
+/* for column 20 */
+int combat_path_right_edge_offsets[8] = {OFF_MAP, 20, OFF_MAP, -22, -21, 21, -1, OFF_MAP};
 
 /* Finds the cheapest combat path from (from_x, from_y) to (to_x, to_y) over combat_move_costs, a diagonal
    step costing 1 more: its squares after the start in combat_path_x and combat_path_y, their number in

@@ -13,9 +13,9 @@ char *unused_diplomacy_buffer;
 int debug_diplomacy = 0;
 int num_war_targets = 0;
 /* Changed in CP 1.60 (W604DIPL): the Threaten/Break Treaty entry reads Hostile Actions. */
-char *diplomacy_menu_options[7] = {"[ Propose Treaty", "[ Threaten/Break Treaty", "[ Offer Tribute",
+char *diplomacy_menu_options[MAX_MENU_OPTIONS] = {"[ Propose Treaty", "[ Threaten/Break Treaty", "[ Offer Tribute",
     "[ Exchange Spells", "[ Good Bye", "", ""};
-char *treaty_menu_options[7] = {"[ Wizard Pact", "[ Alliance", "[ Peace Treaty",
+char *treaty_menu_options[MAX_MENU_OPTIONS] = {"[ Wizard Pact", "[ Alliance", "[ Peace Treaty",
     "[ Declaration of War on Another Wizard", "[ Break Alliance With Another Wizard", "[ Forget It", ""};
 /* Changed in CP 1.60 (W604DIPL): its first two entries read Break Treaty and Declare War. */
 char *threaten_menu_options[6] = {"[ Break Wizard Pact", "[ Break Alliance", "[ Threaten To Attack",
@@ -211,7 +211,7 @@ void far Run_Diplomacy_Menu(void)
         Set_Redraw_Routine(Draw_Diplomacy_Menu_Screen, 3);
         Set_Input_Delay(1);
         strcpy(message_text, serve_prompt);
-        for (i = 0; i < 7; i++) strcpy(menu_options[i], diplomacy_menu_options[i]);
+        for (i = 0; i < MAX_MENU_OPTIONS; i++) strcpy(menu_options[i], diplomacy_menu_options[i]);
         Set_Font(1, 4, 3);
         Set_Text_Background_Color(0xBB);
         choice = Run_List_Menu(38, 142, 245, "", menu_options[0], 100, &choice, selectable, 15, 11, 0, 0, 0, -1);
@@ -259,7 +259,7 @@ void far Propose_Treaty(void)
     int result, i;  /* result: an ANSWER_ constant */
 
     choice = 0;
-    for (i = 0; i < NUM_PLAYERS; i++) selectable[i] = 1;
+    for (i = 0; i < 6; i++) selectable[i] = 1;
     strcpy(message_text, propose_treaty_prompt);
     if (wizard_records[PLAYER_HUMAN].treaty[diplomacy_wizard] != TREATY_NONE) selectable[PROPOSE_WIZARD_PACT] = 0;
     if (wizard_records[PLAYER_HUMAN].treaty[diplomacy_wizard] >= TREATY_ALLIANCE) selectable[PROPOSE_ALLIANCE] = 0;
@@ -758,11 +758,13 @@ void far Load_Diplomacy_Screen(void)
     wizard_music_2 = Append_LBX_Entry_To_Space("MUSIC",
         wizard_records[diplomacy_wizard].portrait * 2 + MUSIC_WIZARD_ANGRY, world_data_space);
     unused_relation_level = (wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] + 100) / 20;
-    left_relation_images = Near_Allocate_First(22);
-    right_relation_images = Near_Allocate_Next(22);
+    left_relation_images = Near_Allocate_First(NUM_RELATION_IMAGES * sizeof(int));
+    right_relation_images = Near_Allocate_Next(NUM_RELATION_IMAGES * sizeof(int));
     diplomacy_background = Load_LBX_Entry_Into_Space("DIPLOMAC", 0, screen_space);
-    for (i = 0; i < 11; i++) left_relation_images[i] = Append_LBX_Entry_To_Space("DIPLOMAC", i + 2, screen_space);
-    for (i = 0; i < 11; i++) right_relation_images[i] = Append_LBX_Entry_To_Space("DIPLOMAC", i + 13, screen_space);
+    for (i = 0; i < NUM_RELATION_IMAGES; i++)
+        left_relation_images[i] = Append_LBX_Entry_To_Space("DIPLOMAC", i + 2, screen_space);
+    for (i = 0; i < NUM_RELATION_IMAGES; i++)
+        right_relation_images[i] = Append_LBX_Entry_To_Space("DIPLOMAC", i + 13, screen_space);
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     Draw_Picture(0, 0, diplomacy_background);
@@ -791,19 +793,21 @@ void far Load_Diplomacy_Pictures(void)
     unused_relation_level = (wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] + 100) / 20;
     message_text = Near_Allocate_First(220);
     message_cache = Near_Allocate_Next(220);
-    for (i = 0; i < 7; i++) menu_options[i] = Near_Allocate_Next(100);
+    for (i = 0; i < MAX_MENU_OPTIONS; i++) menu_options[i] = Near_Allocate_Next(100);
     for (i = 0; i < 6; i++) unused_diplomacy_texts[i] = Near_Allocate_Next(50);
     unused_diplomacy_buffer = Near_Allocate_Next(20);
     war_target_list = Near_Allocate_Next(20);
     ally_list = Near_Allocate_Next(20);
-    left_relation_images = Near_Allocate_Next(22);
-    right_relation_images = Near_Allocate_Next(22);
+    left_relation_images = Near_Allocate_Next(NUM_RELATION_IMAGES * sizeof(int));
+    right_relation_images = Near_Allocate_Next(NUM_RELATION_IMAGES * sizeof(int));
     mood_portrait_picture = Load_LBX_Entry_Into_Space("MOODWIZ", wizard_records[diplomacy_wizard].portrait,
         screen_space);
     portrait_frame_picture = Append_LBX_Entry_To_Space("BACKGRND", 18, screen_space);
     portrait_appear_image = Append_LBX_Entry_To_Space("DIPLOMAC", appear_entry, screen_space);
-    for (i = 0; i < 11; i++) left_relation_images[i] = Append_LBX_Entry_To_Space("DIPLOMAC", i + 2, screen_space);
-    for (i = 0; i < 11; i++) right_relation_images[i] = Append_LBX_Entry_To_Space("DIPLOMAC", i + 13, screen_space);
+    for (i = 0; i < NUM_RELATION_IMAGES; i++)
+        left_relation_images[i] = Append_LBX_Entry_To_Space("DIPLOMAC", i + 2, screen_space);
+    for (i = 0; i < NUM_RELATION_IMAGES; i++)
+        right_relation_images[i] = Append_LBX_Entry_To_Space("DIPLOMAC", i + 13, screen_space);
 }
 
 /* Draws the two images beside the portrait that show the diplomacy wizard's Relations toward the

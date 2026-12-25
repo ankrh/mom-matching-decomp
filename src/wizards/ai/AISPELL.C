@@ -38,7 +38,7 @@ int far AI_Pick_Research_Spell(int player)
     long max_weight;
     unsigned research_costs[8];
     long weights[8];    /* first the cost-based weight, lower is better; then turned to a chance */
-    int known_groups[92];  /* by AI group: 1 if the wizard knows a spell of it */
+    int known_groups[NUM_SPELL_GROUPS];  /* by AI group: 1 if the wizard knows a spell of it */
     int i;
 
     candidates = wizard_records[player].research_spells;

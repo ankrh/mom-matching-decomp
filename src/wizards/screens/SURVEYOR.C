@@ -256,7 +256,7 @@ void far Draw_Surveyor_Panel(void)
                     Draw_Surveyor_Square(SURVEY_OCEAN, special);
                 else
                     Draw_Surveyor_Square(SURVEY_SHORE, special);
-            } else if (special == 201)
+            } else if (special == SURVEY_NODE + 1)
                 Draw_Surveyor_Square(SURVEY_FOREST, special);
         }
     }
