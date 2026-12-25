@@ -1161,6 +1161,10 @@ int far AI_Update_Landmass_Plans(int player)
             if (ai_landmass_plans[plane][player].status[i] == LANDMASS_NO_TARGETS && enemy_total[plane][i] == 0)
                 continue;
             if (ai_landmass_plans[plane][player].status[i] > 0) {
+                /* BUG: a computer wizard may take a landmass full of its rivals' and neutral armies
+                   for one it holds: it keeps fewer units in its cities there and gathers its army at
+                   the coast. The others' cost times 10 is an unsigned int, which wraps round past
+                   65535, at a cost of 6554 in all: 6600 counts as 464. */
                 if (own_total[plane][i] > enemy_total[plane][i] * 10)
                     ai_landmass_plans[plane][player].status[i] = LANDMASS_HELD;
                 else

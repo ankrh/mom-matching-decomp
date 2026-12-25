@@ -2537,6 +2537,9 @@ void far AI_Replan_Landmass(int player, int landmass, int plane)
         }
     }
     if (ai_landmass_plans[plane][player].status[landmass] > 0) {
+        /* BUG: as in AI_Update_Landmass_Plans, rivals' and neutral units that cost 6554 or more in all
+           can pass for almost none, and the landmass for one the computer holds: enemy_strength * 10
+           wraps round past 65535. */
         if (own_strength > enemy_strength * 10)
             ai_landmass_plans[plane][player].status[landmass] = LANDMASS_HELD;
         else
