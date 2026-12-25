@@ -256,6 +256,10 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
                 unit_list[unit_count - 1].y = wizard_records[PLAYER_HUMAN].summoning_circle_y;
                 unit_list[unit_count - 1].plane = wizard_records[PLAYER_HUMAN].summoning_circle_plane;
             }
+            /* BUG: a prisoner freed from a lair while 9 units stand in the wizard's fortress city can push
+               one of them out to a square nearby, or lose it, though the hero never comes there. Add_Hero
+               puts every hero in the fortress city, and Enter_Lair moves the prisoner to the lair only after
+               room has been made. Once the fortress has fallen, the unit pushed out can be the enemy's. */
             Make_Room_In_Group(unit_count - 1);
             accepted = 1;
             done = 1;

@@ -849,6 +849,9 @@ int far Cast_Word_Of_Recall(int player)
             Load_Spell_Animation(SPELL_WORD_OF_RECALL);
             Play_Overland_Spell_Animation(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
         }
+        /* BUG: a unit recalled from a Tower of Wizardry shows at the summoning circle's square on both
+           planes until the next turn, and selecting it on the other plane moves it there for good. Its
+           in_tower is left at 1, and Enter_Or_Leave_Tower then gives it the plane shown. */
         unit_list[unit].x = wizard_records[player].summoning_circle_x;
         unit_list[unit].y = wizard_records[player].summoning_circle_y;
         unit_list[unit].plane = wizard_records[player].summoning_circle_plane;
