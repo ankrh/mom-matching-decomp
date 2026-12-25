@@ -396,8 +396,10 @@ void far AI_Survey_Cities_And_Groups(int player)
         /* unit types 0-39: the heroes, the ships, the Catapult and Barbarian Spearmen */
         if (unit_list[unit].unit_type < UNIT_BARBARIAN_SWORDSMEN) hero_or_ship = 1; else hero_or_ship = 0;
         if (unit_types[unit_list[unit].unit_type].abilities & ABILITY_MELD_WITH_NODE) melds = 1; else melds = 0;
+        /* one of its own units: added to the group on its square, or the first of a new one. Transports, engineers
+           and settlers add nothing to the group's strength, and heroes and ships two thirds of their rating. */
         if (unit_list[unit].owner == player) {
-            if (ai_num_own_groups < 80) {
+            if (ai_num_own_groups < MAX_AI_GROUPS) {
                 found = 0;
                 for (j = 0; j < ai_num_own_groups && found == 0; j++) {
                     if (unit_list[unit].x == ai_own_groups[j].x && unit_list[unit].y == ai_own_groups[j].y &&
@@ -533,7 +535,7 @@ void far AI_Survey_Cities_And_Groups(int player)
                         ai_city_own_strength[j] += rating;
                 }
             }
-        } else if (ai_num_enemy_groups < 240) {
+        } else if (ai_num_enemy_groups < MAX_AI_ENEMY_GROUPS) {
             /* a unit in a city joins no enemy group */
             found = 0;
             for (j = 0; j < city_count && found == 0; j++) {

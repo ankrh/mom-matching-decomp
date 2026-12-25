@@ -370,6 +370,7 @@ struct Preset_Wizard {
 #define MAX_STACK_UNITS  9   /* on one square */
 #define MAX_HIRED_HEROES 6   /* of each wizard */
 #define MAX_AI_GROUPS    80  /* the computer's, while it plans */
+#define MAX_AI_ENEMY_GROUPS 240  /* likewise */
 #define MAX_AI_PICKUPS   15  /* points where its transports pick units up */
 #define MAX_CITY_POPULATION 25 /* in thousands */
 #define ROAD_CONNECTION_BYTES 13 /* a bit for each city */
@@ -1490,6 +1491,7 @@ struct Preset_Wizard {
 #define AI_PICK_UNICORNS        23
 #define AI_PICK_ANGEL           24
 #define AI_PICK_ARCH_ANGEL      25
+#define AI_PICK_LIFE_UNUSED     26  /* among the Life creatures; nothing gives it a weight */
 #define AI_PICK_SKELETONS       27
 #define AI_PICK_GHOULS          28
 #define AI_PICK_NIGHT_STALKER   29

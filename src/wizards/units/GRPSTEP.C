@@ -28,6 +28,8 @@ void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, in
     steps = path_len;
     cost = 0;
     stopped = 0;
+    /* follows the path until the group's moves run out, or it meets a lair, a ward, an enemy city or units, or its
+       own units that leave no room */
     for (i = 0; i < steps && stopped == 0; i++) {
         cost += step_costs[i];
         if (cost >= moves) {

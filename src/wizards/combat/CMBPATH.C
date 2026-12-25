@@ -51,6 +51,8 @@ int far Find_Combat_Path(int from_x, int from_y, int to_x, int to_y)
         cols = 19;
         rows = 20;
         cell = 0;
+        /* each square takes the cheapest way in from its eight neighbors: first the diagonal ones, at 1 more, then
+           the straight ones */
         for (row = 0; row < rows; row++) {
             cost = combat_move_costs[cell];
             if (cost != COST_IMPASSABLE) {

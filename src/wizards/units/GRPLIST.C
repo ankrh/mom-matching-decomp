@@ -146,6 +146,7 @@ void far Draw_Group_List(void)
     Draw_String_Centered(group_list_left + 118, group_list_top + 7, text_buf);
     row_x = group_list_left + group_list_rows_left;
     row_y = group_list_top + group_list_rows_top;
+    /* a row per unit: its picture and name, then melee, ranged attack, armor, hits and moves */
     for (i = 0; i < group_list_count; i++) {
         unit_type = unit_list[group_list_units[i]].unit_type;
         Draw_Unit_With_Banner(row_x, row_y, group_list_units[i],
@@ -163,6 +164,7 @@ void far Draw_Group_List(void)
         Set_Font_Style_Outline(2, COLOR_SET_CUSTOM, 0, 0);
         Set_Text_Shadow_Color(0xFB);
         Draw_String(row_x + 24, row_y + 5, text_buf);
+        /* the unit's statistics as in battle */
         saved_unit_type = unit_list[group_list_units[i]].unit_type;
         Load_Battle_Unit(group_list_units[i], battle_unit);
         unit_list[group_list_units[i]].unit_type = saved_unit_type;
@@ -224,6 +226,7 @@ void far Draw_Group_List(void)
         }
         row_y += 19;
     }
+    /* the last help region is the whole window */
     help_regions[group_list_count * 5].x1 = group_list_left;
     help_regions[group_list_count * 5].y1 = group_list_top;
     help_regions[group_list_count * 5].x2 = group_list_left + 237;

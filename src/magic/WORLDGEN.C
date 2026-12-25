@@ -1308,6 +1308,9 @@ void far Generate_Lair(int lair_idx, int plane, int x, int y, int unused_level, 
         treasure -= roll * roll * 50 - 100;
         lair_sites[lair_idx].spell_or_special = roll;
     }
+    /* spends the worth on treasure drawn at random, until less than 50 is left: 2 in 15 gold, 2 in 15 mana, 5 in 15
+       an item, 1 in 15 a prisoner, 3 in 15 a spell, 2 in 15 spell books or retorts. Gold and mana cost 200
+       whatever they bring. */
     while (treasure >= 50) {
         switch (Roll_Die(15) - 1) {
         case 0:
@@ -1344,6 +1347,7 @@ void far Generate_Lair(int lair_idx, int plane, int x, int y, int unused_level, 
             }
             break;
         case 9:
+            /* a prisoner hero, one at most */
             if (treasure >= 400 && lair_sites[lair_idx].flags == 0) {
                 lair_sites[lair_idx].flags = LAIR_PRISONER;
                 treasure -= 1000;
@@ -1353,6 +1357,7 @@ void far Generate_Lair(int lair_idx, int plane, int x, int y, int unused_level, 
         case 11:
         case 12:
             roll = Roll_Die(4);
+            /* a spell, or a rarer one than before; a rarity costs its square times 50 */
             if (roll * roll * 50 <= treasure && lair_sites[lair_idx].spell_or_special < LAIR_VERY_RARE_SPELL) {
                 treasure -= roll * roll * 50;
                 lair_sites[lair_idx].spell_or_special += roll;

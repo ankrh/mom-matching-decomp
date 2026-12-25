@@ -468,7 +468,7 @@ void far Find_Neutral_Groups(int unused_player)
     int unit, j;
 
     ai_num_own_groups = 0;
-    for (unit = 0; unit < unit_count && ai_num_own_groups < 80; unit++) {
+    for (unit = 0; unit < unit_count && ai_num_own_groups < MAX_AI_GROUPS; unit++) {
         if (unit_list[unit].owner != PLAYER_NEUTRAL) continue;
         x = unit_list[unit].x;
         y = unit_list[unit].y;

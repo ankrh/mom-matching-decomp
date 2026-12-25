@@ -1191,6 +1191,7 @@ void far Set_Combat_Map_Tiles(int unused_terrain_kind)
                 combat_map->tiles[y][x] = Roll_Die(4) + COMBAT_TILE_OCEAN - 1;
             if (square == COMBAT_SQUARE_CLOUD)
                 combat_map->tiles[y][x] = Roll_Die(4) + COMBAT_TILE_CLOUD - 1;
+            /* rough ground: the picture by which of the four squares next to it are rough too */
             if (square == COMBAT_SQUARE_ROUGH) {
                 if (north == COMBAT_SQUARE_ROUGH) {
                     if (east == COMBAT_SQUARE_ROUGH) {

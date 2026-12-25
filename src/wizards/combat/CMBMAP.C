@@ -862,6 +862,7 @@ void far Add_Combat_Figure(int figure_pictures_idx, int square_x, int square_y, 
     figure = figure_idx;
     Combat_Square_To_Screen(square_x, square_y, 0, 0, &screen_x, &screen_y);
     Combat_Square_To_Screen(facing_x, facing_y, 0, 0, &facing_screen_x, &facing_screen_y);
+    /* the figure's place in the formation, in pixels from its square's, the back figures first */
     switch (formation_size) {
     case 1:
         figure_dx = 1;
@@ -996,6 +997,7 @@ void far Add_Combat_Figure(int figure_pictures_idx, int square_x, int square_y, 
         }
         break;
     }
+    /* which of its eight pictures: the way from its square to the one it faces */
     if (square_x > facing_x) {
         if (square_y > facing_y) {
             facing = FACING_UP;
@@ -1021,8 +1023,10 @@ void far Add_Combat_Figure(int figure_pictures_idx, int square_x, int square_y, 
             facing = FACING_RIGHT;
         }
     }
+    /* a walking unit is part of the way to the next square */
     x = (facing_screen_x - screen_x) * move_step / 8 + screen_x + figure_dx;
     y = (facing_screen_y - screen_y) * move_step / 8 + screen_y + figure_dy;
+    /* a figure hit goes on one step in its hit animation at each drawing */
     if (hit_severity > 0 && figure < figures_hit) {
         if (side == 0) {
             hit_step = figure_hit_frames[figure];

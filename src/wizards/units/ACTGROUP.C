@@ -210,6 +210,7 @@ void far Set_Group_Order(int unused_player, int *view_x, int *view_y, int *plane
     unused_count = 0;
     restart_group_move = 1;
     group_move_started = 0;
+    /* each order but Go To also clears the unit's destination */
     switch (order) {
     case ORDER_PATROL:
     case ORDER_BUILD_ROAD:

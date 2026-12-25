@@ -279,6 +279,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
     } else {
         attacker_mana = 0;
     }
+    /* the defender's spells, by the same sums; no node bars any of its realms */
     if (combat_defender < num_players) {
         defender_mana = 10L * wizard_records[combat_defender].mana / Combat_Cost_Multiplier(combat_defender);
         if (wizard_records[combat_defender].skill < defender_mana) {

@@ -700,7 +700,7 @@ int far AI_Pick_Summoning_Spell(int player)
         ai_spell_weights[AI_PICK_ANGEL] = spell_data[SPELL_ANGEL].cost / 10;
     if (spell_status[SPELL_ARCH_ANGEL] == SPELL_STATUS_KNOWN)
         ai_spell_weights[AI_PICK_ARCH_ANGEL] = spell_data[SPELL_ARCH_ANGEL].cost / 10;
-    ai_spell_weights[26] = 0;     /* stands for no spell, nor does 30 */
+    ai_spell_weights[AI_PICK_LIFE_UNUSED] = 0;     /* stands for no spell, nor does 30 */
     if (spell_status[SPELL_SKELETONS] == SPELL_STATUS_KNOWN)
         ai_spell_weights[AI_PICK_SKELETONS] = spell_data[SPELL_SKELETONS].cost / 10;
     if (spell_status[SPELL_GHOULS] == SPELL_STATUS_KNOWN)
@@ -742,7 +742,7 @@ int far AI_Pick_Summoning_Spell(int player)
     ai_spell_weights[AI_PICK_UNICORNS] *= ai_spell_weights[AI_PICK_UNICORNS];
     ai_spell_weights[AI_PICK_ANGEL] *= ai_spell_weights[AI_PICK_ANGEL];
     ai_spell_weights[AI_PICK_ARCH_ANGEL] *= ai_spell_weights[AI_PICK_ARCH_ANGEL];
-    ai_spell_weights[26] *= ai_spell_weights[26];
+    ai_spell_weights[AI_PICK_LIFE_UNUSED] *= ai_spell_weights[AI_PICK_LIFE_UNUSED];
     ai_spell_weights[AI_PICK_SKELETONS] *= ai_spell_weights[AI_PICK_SKELETONS];
     ai_spell_weights[AI_PICK_GHOULS] *= ai_spell_weights[AI_PICK_GHOULS];
     ai_spell_weights[AI_PICK_NIGHT_STALKER] *= ai_spell_weights[AI_PICK_NIGHT_STALKER];
@@ -751,7 +751,7 @@ int far AI_Pick_Summoning_Spell(int player)
     ai_spell_weights[AI_PICK_DEATH_KNIGHTS] *= ai_spell_weights[AI_PICK_DEATH_KNIGHTS];
     ai_spell_weights[AI_PICK_DEMON_LORD] *= ai_spell_weights[AI_PICK_DEMON_LORD];
     /* Resurrection, while a hero is dead and the wizard has room for one */
-    if (spell_status[SPELL_RESURRECTION] == SPELL_STATUS_KNOWN && Count_Wizard_Heroes(player) < 6
+    if (spell_status[SPELL_RESURRECTION] == SPELL_STATUS_KNOWN && Count_Wizard_Heroes(player) < MAX_HIRED_HEROES
         && Count_Dead_Heroes(player) > 0)
         ai_spell_weights[AI_PICK_RESURRECTION] = 100;
     ai_spell_weights[AI_PICK_GUARDIAN_SPIRIT] = 0;
@@ -787,7 +787,7 @@ int far AI_Pick_Summoning_Spell(int player)
     for (i = 0; i < unit_count; i++)
         if (unit_list[i].owner == player && unit_list[i].unit_type == UNIT_BARBARIAN_SPEARMEN)
             owns_spearmen = 1;
-    if (Count_Wizard_Heroes(player) < 6) {
+    if (Count_Wizard_Heroes(player) < MAX_HIRED_HEROES) {
         if (spell_status[SPELL_INCARNATION] == SPELL_STATUS_KNOWN && owns_spearmen == 1)
             ai_spell_weights[AI_PICK_INCARNATION] = 500;
         else if (spell_status[SPELL_SUMMON_CHAMPION] == SPELL_STATUS_KNOWN)
@@ -801,7 +801,7 @@ int far AI_Pick_Summoning_Spell(int player)
         ai_spell_weights[AI_PICK_UNICORNS] = ai_spell_weights[AI_PICK_UNICORNS] * 2 / 3;
         ai_spell_weights[AI_PICK_ANGEL] = ai_spell_weights[AI_PICK_ANGEL] * 2 / 3;
         ai_spell_weights[AI_PICK_ARCH_ANGEL] = ai_spell_weights[AI_PICK_ARCH_ANGEL] * 2 / 3;
-        ai_spell_weights[26] = ai_spell_weights[26] * 2 / 3;
+        ai_spell_weights[AI_PICK_LIFE_UNUSED] = ai_spell_weights[AI_PICK_LIFE_UNUSED] * 2 / 3;
         ai_spell_weights[AI_PICK_RESURRECTION] = ai_spell_weights[AI_PICK_RESURRECTION] * 2 / 3;
         ai_spell_weights[AI_PICK_GUARDIAN_SPIRIT] = ai_spell_weights[AI_PICK_GUARDIAN_SPIRIT] * 2 / 3;
         ai_spell_weights[AI_PICK_INCARNATION] = ai_spell_weights[AI_PICK_INCARNATION] * 2 / 3;
@@ -864,7 +864,7 @@ int far AI_Pick_Summoning_Spell(int player)
     case AI_PICK_UNICORNS: return SPELL_UNICORNS;
     case AI_PICK_ANGEL: return SPELL_ANGEL;
     case AI_PICK_ARCH_ANGEL: return SPELL_ARCH_ANGEL;
-    case 26:
+    case AI_PICK_LIFE_UNUSED:
     case AI_PICK_SKELETONS: return SPELL_SKELETONS;
     case AI_PICK_GHOULS: return SPELL_GHOULS;
     case AI_PICK_NIGHT_STALKER: return SPELL_NIGHT_STALKER;

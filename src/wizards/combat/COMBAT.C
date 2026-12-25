@@ -447,6 +447,8 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                     }
                 }
             }
+            /* the Spell button: the active unit's own spells while it has moves and any to cast, else the wizard's,
+               once a turn */
             if (input == spell_control) {
                 Play_Click_Sound();
                 redraw = 1;
@@ -486,6 +488,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                     input = 0;
                 }
             }
+            /* Wait: the next unit moves first */
             if (input == wait_control) {
                 units_immobilized = 0;
                 Play_Click_Sound();
@@ -494,6 +497,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 Fill_Combat_Grid();
                 unused_combat_screen_changed = 1;
             }
+            /* Info: the list of enchantments in the battle */
             if (input == info_control) {
                 units_immobilized = 0;
                 Play_Click_Sound();
@@ -508,6 +512,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 Set_Combat_Help();
                 unused_combat_screen_changed = 1;
             }
+            /* Done: the unit's turn is over */
             if (input == done_control || input == space_hotkey) {
                 units_immobilized = 0;
                 Play_Click_Sound();
@@ -523,6 +528,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                     input = 0;
                 }
             }
+            /* a right click on the active unit's panel: its unit view, as for a right click on the unit */
             if (input == -unit_panel_area) {
                 Play_Click_Sound();
                 Clear_Help_Regions();
@@ -550,6 +556,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 no_unit_can_move = 1;
                 units_immobilized = 0;
             }
+            /* no unit of the player's can move any more: the turn ends */
             if (done == 0 && no_unit_can_move == 1 && units_immobilized == 0) {
                 no_unit_can_move = 0;
                 End_Combat_Turn();

@@ -1437,6 +1437,7 @@ void far Survey_City_Site(int x, int y, int plane, int *max_population, int *pro
         }
     }
     *max_population /= 4;
+    /* a city stands on the square: its buildings, spells, race and roads count too */
     if (city_found == 1) {
         *max_population = City_Maximum_Population(city);
         if (city_list[city].buildings[BUILDING_FORESTERS_GUILD] == BUILT
@@ -1483,6 +1484,7 @@ void far Survey_City_Site(int x, int y, int plane, int *max_population, int *pro
     if (*max_population > MAX_CITY_POPULATION) {
         *max_population = MAX_CITY_POPULATION;
     }
+    /* whether ships could be built: water next to the site */
     for (square_y = y - 1; square_y < y + 2; square_y++) {
         if (square_y > 0 && square_y < MAP_HEIGHT) {
             for (square_x = x - 1; square_x < x + 2; square_x++) {

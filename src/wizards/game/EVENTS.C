@@ -514,6 +514,7 @@ void far Apply_Random_Events(void)
         random_events->new_mine_status = EVENT_STATUS_NONE;
         Show_Random_Event();
     }
+    /* Population Boom ends with a chance of 1 in 20 a turn once it has lasted 4 turns */
     if (random_events->population_boom_status == EVENT_STATUS_NEW ||
         random_events->population_boom_status == EVENT_STATUS_LASTING) {
         player = random_events->population_boom_player;
@@ -537,6 +538,8 @@ void far Apply_Random_Events(void)
             random_events->population_boom_duration++;
         }
     }
+    /* the moons, the conjunctions and Mana Short last at least 4 turns; from then on their chance to end grows by 1
+       in 20 each turn */
     if (random_events->good_moon_status == EVENT_STATUS_NEW ||
         random_events->good_moon_status == EVENT_STATUS_LASTING) {
         event_type = EVENT_GOOD_MOON;

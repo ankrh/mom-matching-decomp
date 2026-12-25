@@ -415,6 +415,8 @@ void far Draw_List_Box(void)
     Draw_Clipped_Picture(list_box_left, list_box_top, list_box_left_picture);
     Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture), list_box_top, list_box_top_picture);
     Set_Window(list_box_left, list_box_top, list_box_right - 5, list_box_bottom);
+    /* the rows' backgrounds: the left part and the right edge of each row but the last, then the last row, whose
+       pictures differ; with a scroll bar the rows begin to its right */
     if (list_box_scrolling == 0) {
         for (i = 0; i < list_box_rows - 1; i++) {
             if (i == list_box_highlighted_row) {
@@ -507,6 +509,7 @@ void far Draw_List_Box(void)
     Draw_Clipped_Picture(list_box_right - Get_Bitmap_Width(list_box_bottom_right_picture) + 1,
         list_box_bottom - Get_Bitmap_Height(list_box_bottom_right_picture) + 1,
         list_box_bottom_right_picture);
+    /* the title over its shadow */
     Set_Font_Colors(4, list_box_title_shadow_colors);
     Set_Text_Background_Color(0xFB);
     Draw_String_Centered((list_box_left + list_box_right) / 2 + 1, list_box_top + 5, list_box_title);
@@ -515,6 +518,7 @@ void far Draw_List_Box(void)
     Draw_String_Centered((list_box_left + list_box_right) / 2, list_box_top + 4, list_box_title);
     Reset_Window();
     Set_Font_Style_Shadow_Down(4, 1);
+    /* the items shown */
     for (i = 0; i < list_box_rows && i < list_box_num_items; i++) {
         if (i == list_box_highlighted_row) {
             Set_Text_Shadow_Color(0xB2);
