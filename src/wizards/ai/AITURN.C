@@ -109,6 +109,9 @@ void far AI_Take_Overland_Turn(void)
             (wizard_fortresses[player].active == 1 || wizard_records[player].casting_spell == SPELL_SPELL_OF_RETURN))
             Carry_Out_Unit_Orders(player);
     /* then the neutral player's cities and units */
+    /* BUG: during a wizard's Time Stop raiders and rampaging monsters still come out of neutral
+       cities and lairs, though they cannot move until it ends. Carry_Out_Unit_Orders tests
+       time_stop_player for the neutral player too, but nothing tests it for the rest of its turn. */
     Map_EMM_Data();
     AI_Manage_City_Production(PLAYER_NEUTRAL);
     AI_Set_Neutral_City_Farmers();
