@@ -603,8 +603,8 @@ void far Run_Main_Screen(void)
                         Set_Standard_Cursor();
                         Reset_Map_Draw();
                     } else {
-                        x = map_grid_col * 20;
-                        y = map_grid_row * 18 + 20;
+                        x = map_grid_col * MAP_SQUARE_WIDTH;
+                        y = map_grid_row * MAP_SQUARE_HEIGHT + MAP_VIEW_TOP;
                         Clear_Help_Regions();
                         Show_Group_List(square_entry, 0, x, y);
                         Set_Redraw_Routine(Redraw_Main_Screen, 1);
@@ -622,12 +622,12 @@ void far Run_Main_Screen(void)
                     if (city_list[cur_city].owner == human_player) {
                         if (city_list[cur_city].size == CITY_OUTPOST) {
                             screen_transition = TRANSITION_ZOOM;
-                            transition_zoom_x = map_grid_col * 20;
-                            transition_zoom_y = map_grid_row * 18 + 20;
+                            transition_zoom_x = map_grid_col * MAP_SQUARE_WIDTH;
+                            transition_zoom_y = map_grid_row * MAP_SQUARE_HEIGHT + MAP_VIEW_TOP;
                             transition_zoom_steps = 8;
                             Clear_Help_Regions();
-                            x = map_grid_col * 20;
-                            y = map_grid_row * 18 + 20;
+                            x = map_grid_col * MAP_SQUARE_WIDTH;
+                            y = map_grid_row * MAP_SQUARE_HEIGHT + MAP_VIEW_TOP;
                             Run_Outpost_Screen(0, x, y);
                             Set_Redraw_Routine(Redraw_Main_Screen, 1);
                             Allocate_Main_Screen_Minimap();
@@ -640,8 +640,8 @@ void far Run_Main_Screen(void)
                             unused_main_screen_changed = 1;
                         } else {
                             screen_transition = TRANSITION_ZOOM;
-                            transition_zoom_x = map_grid_col * 20;
-                            transition_zoom_y = map_grid_row * 18 + 20;
+                            transition_zoom_x = map_grid_col * MAP_SQUARE_WIDTH;
+                            transition_zoom_y = map_grid_row * MAP_SQUARE_HEIGHT + MAP_VIEW_TOP;
                             transition_zoom_steps = 8;
                             cur_screen = SCREEN_CITY;
                             done = 1;
@@ -662,14 +662,15 @@ void far Run_Main_Screen(void)
                 } else {
                 }
             } else {
-                map_view_target_x += map_grid_col - 6;
-                map_view_target_y += map_grid_row - 5;
+                map_view_target_x += map_grid_col - MAP_VIEW_WIDTH / 2;
+                map_view_target_y += map_grid_row - MAP_VIEW_HEIGHT / 2;
                 Clamp_Map_View_Target();
             }
         }
         if (abs(input) == minimap_control) {
             Play_Click_Sound();
-            Get_Minimap_Origin(&x, &y, (map_view_x + 6) % MAP_WIDTH, map_view_y + 5, 58, 30);
+            Get_Minimap_Origin(&x, &y, (map_view_x + MAP_VIEW_WIDTH / 2) % MAP_WIDTH,
+                map_view_y + MAP_VIEW_HEIGHT / 2, MINIMAP_WIDTH, MINIMAP_HEIGHT);
             map_view_target_x = minimap_grid_col + x;
             map_view_target_y = minimap_grid_row + y;
             map_view_x = map_view_target_x;
@@ -750,11 +751,12 @@ void far Add_Main_Screen_Controls(void)
     }
     /* the same test twice, not one block: the code tests again */
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y) {
-        map_grid_control = Add_Grid_Control(0, 20, 20, 18, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, &map_grid_col,
-            &map_grid_row, -1);
+        map_grid_control = Add_Grid_Control(0, MAP_VIEW_TOP, MAP_SQUARE_WIDTH, MAP_SQUARE_HEIGHT,
+            MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, &map_grid_col, &map_grid_row, -1);
     }
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y) {
-        minimap_control = Add_Grid_Control(251, 21, 1, 1, 58, 30, &minimap_grid_col, &minimap_grid_row, -1);
+        minimap_control = Add_Grid_Control(MINIMAP_LEFT, MINIMAP_TOP, 1, 1, MINIMAP_WIDTH, MINIMAP_HEIGHT,
+            &minimap_grid_col, &minimap_grid_row, -1);
     }
     Add_Menu_Bar_Buttons();
     Add_Group_Order_Buttons();

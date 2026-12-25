@@ -85,10 +85,11 @@ void far Draw_Gold_And_Mana(void)
 void far Draw_Main_Screen(int *view_x, int *view_y, int plane, int target_x, int target_y, int player)
 {
     Reset_Map_Draw();
-    Set_Minimap_Size(58, 30);
-    Scroll_And_Draw_Map_View(0, 20, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, view_x, view_y, plane, target_x, target_y, player);
+    Set_Minimap_Size(MINIMAP_WIDTH, MINIMAP_HEIGHT);
+    Scroll_And_Draw_Map_View(0, MAP_VIEW_TOP, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, view_x, view_y, plane,
+        target_x, target_y, player);
     Draw_Picture(0, 0, main_screen_background_picture);
-    Draw_Minimap(251, 21, 58, 30);
+    Draw_Minimap(MINIMAP_LEFT, MINIMAP_TOP, MINIMAP_WIDTH, MINIMAP_HEIGHT);
     /* the Next Turn panel's help and the income panel's Gold, Food and Mana help, until they are drawn */
     help_regions[11].help_entry = HELP_NONE;
     help_regions[15].help_entry = HELP_NONE;

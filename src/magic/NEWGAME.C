@@ -421,7 +421,7 @@ int far Choose_New_Game_Options(void)
     }
     if (settings.setup_difficulty < DIFFICULTY_INTRO || settings.setup_difficulty > DIFFICULTY_IMPOSSIBLE)
         settings.setup_difficulty = DIFFICULTY_INTRO;
-    if (settings.setup_opponents < 1 || settings.setup_opponents > 4)
+    if (settings.setup_opponents < 1 || settings.setup_opponents > MAX_OPPONENTS)
         settings.setup_opponents = 1;
     if (settings.setup_land_size < LAND_SMALL || settings.setup_land_size > LAND_LARGE)
         settings.setup_land_size = LAND_SMALL;
@@ -471,7 +471,7 @@ int far Choose_New_Game_Options(void)
         }
         if (input == opponents_setting_control) {
             settings.setup_opponents++;
-            if (settings.setup_opponents > 4)
+            if (settings.setup_opponents > MAX_OPPONENTS)
                 settings.setup_opponents = 1;
         }
         if (input == land_size_setting_control) {
@@ -1842,7 +1842,7 @@ int far Select_Starting_Spells(void)
     int *picked_spells;
     int found;
     int *default_spells; /* the realm's default picks in default_starting_spells, laid out the same */
-    int realm_order[5] = { 3, 4, 2, 0, 1 }; /* Life, Death, Chaos, Nature, Sorcery */
+    int realm_order[NUM_BOOK_REALMS] = { REALM_LIFE, REALM_DEATH, REALM_CHAOS, REALM_NATURE, REALM_SORCERY };
     char text[150];
     register int i, k;
 
@@ -1917,7 +1917,7 @@ int far Select_Starting_Spells(void)
             for (i = 0; i < uncommon_spell_picks[pick_row]; i++)
                 picked_spells[i + SPELLS_PER_RARITY] = default_spells[i + SPELLS_PER_RARITY];
             for (i = 0; i < rare_spell_picks[pick_row]; i++)
-                picked_spells[i + 12] = default_spells[i + 12];
+                picked_spells[i + FIRST_RARE_PICK] = default_spells[i + FIRST_RARE_PICK];
         }
         while (done == 0) {
             Mark_Time();
@@ -1994,16 +1994,16 @@ int far Select_Starting_Spells(void)
                             if (new_game_controls[j + i * 5 + block * SPELLS_PER_RARITY] == input) {
                                 found = 0;
                                 for (k = 0; k < rare_spell_picks[pick_row]; k++) {
-                                    if (picked_spells[k + 12] == spell && found == 0) {
-                                        picked_spells[k + 12] = SPELL_NONE;
+                                    if (picked_spells[k + FIRST_RARE_PICK] == spell && found == 0) {
+                                        picked_spells[k + FIRST_RARE_PICK] = SPELL_NONE;
                                         found = 1;
                                     }
                                 }
                                 if (found == 0) {
                                     for (k = 0; k < rare_spell_picks[pick_row]; k++) {
-                                        if ((picked_spells[k + 12] == SPELL_NONE && found == 0)
+                                        if ((picked_spells[k + FIRST_RARE_PICK] == SPELL_NONE && found == 0)
                                             || rare_spell_picks[pick_row] == 1) {
-                                            picked_spells[k + 12] = spell;
+                                            picked_spells[k + FIRST_RARE_PICK] = spell;
                                             found = 1;
                                         }
                                     }
@@ -2353,9 +2353,9 @@ void far Draw_Spell_Pick_Lists(void)
             block++;
         }
         if (rare_spell_picks[pick_row] < 1)
-            picked_spells[rare_spell_picks[pick_row] + 12] = SPELL_NONE;
+            picked_spells[rare_spell_picks[pick_row] + FIRST_RARE_PICK] = SPELL_NONE;
         for (i = 0; i < 1; i++) {
-            unmarked_picks[i] = picked_spells[i + 12];
+            unmarked_picks[i] = picked_spells[i + FIRST_RARE_PICK];
             if (unmarked_picks[i] == SPELL_NONE)
                 unmarked_picks[i] = -1;
         }

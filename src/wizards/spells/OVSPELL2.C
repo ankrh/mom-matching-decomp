@@ -261,7 +261,7 @@ int far Cast_Earth_Lore(int player)
         for (i = 0; i < 22; i++) {
             Mark_Time();
             Set_Draw_To_Back_Page();
-            VGA_Fill_Rectangle(0, 20, 240, 199, 0);
+            VGA_Fill_Rectangle(0, MAP_VIEW_TOP, MAP_VIEW_WIDTH * MAP_SQUARE_WIDTH, SCREEN_HEIGHT - 1, 0);
             Reset_Map_Draw();
             Redraw_Main_Screen();
             Draw_EMM_Animation();
@@ -269,13 +269,13 @@ int far Cast_Earth_Lore(int player)
             Wait_Ticks_After_Mark(2);
         }
         /* the 12 by 10 map view, its columns wrapped round the world */
-        for (x = map_view_x; x <= map_view_x + 11; x++) {
+        for (x = map_view_x; x <= map_view_x + (MAP_VIEW_WIDTH - 1); x++) {
             if (x >= MAP_WIDTH) {
                 wrapped_x = x - MAP_WIDTH;
             } else {
                 wrapped_x = x;
             }
-            for (y = map_view_y; y <= map_view_y + 9; y++) {
+            for (y = map_view_y; y <= map_view_y + (MAP_VIEW_HEIGHT - 1); y++) {
                 if (y >= MAP_HEIGHT) continue;
                 Explore_Square(wrapped_x, y, plane);
                 Empty_Square_Explored_Hook(wrapped_x, y, plane);
@@ -532,7 +532,7 @@ int far Cast_Raise_Volcano(int player)
                stores the city numbers beyond the second past nearby_cities, over its other locals.
                Nothing stops num_nearby passing 2, and cities may stand 4 squares apart, as at
                the corners of the 5x5 area */
-            if ((abs(city_list[i].x - x) <= 2 || abs(city_list[i].x - x) >= 58) &&
+            if ((abs(city_list[i].x - x) <= 2 || abs(city_list[i].x - x) >= MAP_WIDTH - 2) &&
                 abs(city_list[i].y - y) <= 2 && city_list[i].plane == plane) {
                 nearby_cities[num_nearby] = i;
                 if (city_list[i].owner == PLAYER_HUMAN) {
@@ -753,7 +753,7 @@ int far Cast_Corruption(int player)
            stores the third and fourth city's numbers past nearby_cities, over other locals of
            this routine. Nothing stops num_nearby passing 2, and cities may stand 4 squares
            apart, as at the corners of the 5x5 area */
-        if ((abs(city_list[i].x - x) <= 2 || abs(city_list[i].x - x) >= 58) &&
+        if ((abs(city_list[i].x - x) <= 2 || abs(city_list[i].x - x) >= MAP_WIDTH - 2) &&
             abs(city_list[i].y - y) <= 2 && city_list[i].plane == plane) {
             nearby_cities[num_nearby] = i;
             if (city_list[i].owner == PLAYER_HUMAN) {
@@ -905,7 +905,7 @@ int far Cast_Enchant_Road(int player)
             for (i = 0; i < 22; i++) {
                 Mark_Time();
                 Set_Draw_To_Back_Page();
-                VGA_Fill_Rectangle(0, 20, 240, 199, 0);
+                VGA_Fill_Rectangle(0, MAP_VIEW_TOP, MAP_VIEW_WIDTH * MAP_SQUARE_WIDTH, SCREEN_HEIGHT - 1, 0);
                 Reset_Map_Draw();
                 Redraw_Main_Screen();
                 Draw_EMM_Animation();

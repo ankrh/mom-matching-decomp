@@ -282,7 +282,7 @@ void far Draw_Map_Cities(int screen_x, int screen_y, int width, int height, int 
     if (cur_screen == SCREEN_CITY)
         Set_Window(215, 4, 454, 183);
     else
-        Set_Window(0, 20, 239, 199);
+        Set_Window(0, MAP_VIEW_TOP, MAP_VIEW_WIDTH * MAP_SQUARE_WIDTH - 1, SCREEN_HEIGHT - 1);
     for (i = 0; i < city_count; i++) {
         if (city_list[i].plane != plane)
             continue;
@@ -301,8 +301,8 @@ void far Draw_Map_Cities(int screen_x, int screen_y, int width, int height, int 
         /* A city's picture overlaps its neighbors by 6 pixels, so one just outside shows too. */
         if (y + 1 >= 0 && y - 1 < height && x + 1 >= 0 && x - 1 < width) {
             owner = city_list[i].owner;
-            draw_x = x * 20 + screen_x - 6;
-            draw_y = y * 18 + screen_y - 6;
+            draw_x = x * MAP_SQUARE_WIDTH + screen_x - 6;
+            draw_y = y * MAP_SQUARE_HEIGHT + screen_y - 6;
             /* The two branches repeat the picture's choice, as the original does. BUG: every city
                is drawn with walled_city_picture (MAPBACK 20), City Walls or none, and
                unwalled_city_picture (MAPBACK 21) is never shown. A city without City Walls has -1
@@ -364,8 +364,8 @@ void far Draw_Map_Towers(int screen_x, int screen_y, int width, int height, int 
         y = y - map_y;
         if (y >= 0 && y < height && x >= 0 && x < width) {
             owner = tower_sites[i].owner;
-            draw_x = x * 20 + screen_x;
-            draw_y = y * 18 + screen_y;
+            draw_x = x * MAP_SQUARE_WIDTH + screen_x;
+            draw_y = y * MAP_SQUARE_HEIGHT + screen_y;
             if (owner == PLAYER_NONE) {
                 Draw_Picture_To_Bitmap(tower_picture, scratch_picture);
             } else {
@@ -409,8 +409,8 @@ void far Draw_Map_Lairs(int screen_x, int screen_y, int width, int height, int m
                 x += MAP_WIDTH;
             y = y - map_y;
             if (y >= 0 && y < height && x >= 0 && x < width) {
-                draw_x = x * 20 + screen_x;
-                draw_y = y * 18 + screen_y;
+                draw_x = x * MAP_SQUARE_WIDTH + screen_x;
+                draw_y = y * MAP_SQUARE_HEIGHT + screen_y;
                 Draw_Picture(draw_x, draw_y, lair_pictures[lair_sites[i].type - LAIR_MYSTERIOUS_CAVE]);
             }
         }
@@ -455,8 +455,8 @@ void far Draw_Map_Node_Auras(int screen_x, int screen_y, int width, int height, 
                     x += MAP_WIDTH;
                 y = y - map_y;
                 if (y >= 0 && y < height && x >= 0 && x < width) {
-                    draw_x = x * 20 + screen_x;
-                    draw_y = y * 18 + screen_y;
+                    draw_x = x * MAP_SQUARE_WIDTH + screen_x;
+                    draw_y = y * MAP_SQUARE_HEIGHT + screen_y;
                     /* Each square runs its 6 frames a step ahead of the one before. */
                     Set_Picture_Frame(aura_picture, (node_aura_frame + square) % 6);
                     Draw_Picture(draw_x, draw_y, aura_picture);
@@ -473,8 +473,8 @@ void far Draw_Map_Node_Auras(int screen_x, int screen_y, int width, int height, 
                 x += MAP_WIDTH;
             y = y - map_y;
             if (y >= 0 && y < height && x >= 0 && x < width) {
-                draw_x = x * 20 + screen_x;
-                draw_y = y * 18 + screen_y;
+                draw_x = x * MAP_SQUARE_WIDTH + screen_x;
+                draw_y = y * MAP_SQUARE_HEIGHT + screen_y;
                 /* The warp picture, kept in scratch_picture as a mask; the square as drawn so far,
                    copied into warped_node_buf, is dissolved and its rows and columns shifted. */
                 Set_Picture_Frame(warped_node_picture, 0);

@@ -29,10 +29,11 @@ void far Build_Main_Screen_Minimap(void)
     int width;
     int height;
 
-    width = 58;
-    height = 30;
+    width = MINIMAP_WIDTH;
+    height = MINIMAP_HEIGHT;
     Set_Minimap_Size(width, height);
-    Get_Minimap_Origin(&origin_x, &origin_y, (map_view_x + 6) % MAP_WIDTH, map_view_y + 5, width, height);
+    Get_Minimap_Origin(&origin_x, &origin_y, (map_view_x + MAP_VIEW_WIDTH / 2) % MAP_WIDTH,
+        map_view_y + MAP_VIEW_HEIGHT / 2, width, height);
     Build_Minimap(origin_x, origin_y, map_plane, minimap_picture, width, height, 0, 0, 0);
 }
 

@@ -17,22 +17,22 @@ void far Center_Map_View(int *view_x, int *view_y, int x, int y, int plane)
     if (x < 0)
         x = x + MAP_WIDTH;
     top = y;    /* a dead store, kept: the original has it */
-    left = x - 6;
+    left = x - MAP_VIEW_WIDTH / 2;
     if (left > 0)
         *view_x = left;
     else
         *view_x = (left + MAP_WIDTH) % MAP_WIDTH;
-    top = y - 5;
+    top = y - MAP_VIEW_HEIGHT / 2;
     if (top > 0)
         *view_y = top;
     else
         *view_y = 0;
-    if (*view_y + 10 >= MAP_HEIGHT)
-        *view_y = 30;
+    if (*view_y + MAP_VIEW_HEIGHT >= MAP_HEIGHT)
+        *view_y = MAP_HEIGHT - MAP_VIEW_HEIGHT;
     map_view_target_x = *view_x;
     map_view_target_y = *view_y;
-    unused_map_view_pixel_x = map_view_target_x * 20;
-    unused_map_view_pixel_y = map_view_target_y * 18;
+    unused_map_view_pixel_x = map_view_target_x * MAP_SQUARE_WIDTH;
+    unused_map_view_pixel_y = map_view_target_y * MAP_SQUARE_HEIGHT;
     Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
     Fill_Map_View_Squares(*view_x, *view_y, plane);
@@ -46,22 +46,22 @@ void far Center_City_Map(int *map_x, int *map_y, int x, int y, int plane)
     int top;
 
     top = y;    /* a dead store, kept: the original has it */
-    left = x - 2;
+    left = x - CITY_MAP_SQUARES / 2;
     if (left > 0)
         *map_x = left;
     else
         *map_x = (left + MAP_WIDTH) % MAP_WIDTH;
-    top = y - 2;
+    top = y - CITY_MAP_SQUARES / 2;
     if (top > 0)
         *map_y = top;
     else
         *map_y = 0;
-    if (*map_y + 5 >= MAP_HEIGHT)
-        *map_y = 35;
+    if (*map_y + CITY_MAP_SQUARES >= MAP_HEIGHT)
+        *map_y = MAP_HEIGHT - CITY_MAP_SQUARES;
     map_view_target_x = *map_x;
     map_view_target_y = *map_y;
-    unused_map_view_pixel_x = map_view_target_x * 20;
-    unused_map_view_pixel_y = map_view_target_y * 18;
+    unused_map_view_pixel_x = map_view_target_x * MAP_SQUARE_WIDTH;
+    unused_map_view_pixel_y = map_view_target_y * MAP_SQUARE_HEIGHT;
     Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
     Fill_Map_View_Squares(*map_x, *map_y, plane);
@@ -119,7 +119,7 @@ void far Draw_Map_View_Cities(int left, int top, int width, int height, int map_
     int x, y, owner, picture, screen_x, screen_y, frame;
     int city, color;
 
-    Set_Window(0, 20, 239, 199);
+    Set_Window(0, MAP_VIEW_TOP, MAP_VIEW_WIDTH * MAP_SQUARE_WIDTH - 1, SCREEN_HEIGHT - 1);
     for (city = 0; city < city_count; city++) {
         if (city_list[city].plane != plane)
             continue;
@@ -140,8 +140,8 @@ void far Draw_Map_View_Cities(int left, int top, int width, int height, int map_
         if (x - 1 >= width)
             continue;
         owner = city_list[city].owner;
-        screen_x = x * 20 + left - 6;
-        screen_y = y * 18 + top - 6;
+        screen_x = x * MAP_SQUARE_WIDTH + left - 6;
+        screen_y = y * MAP_SQUARE_HEIGHT + top - 6;
         /* the two branches differ only in the colors: kept apart, as in the original */
         if (owner == PLAYER_NEUTRAL) {
             /* BUG: while a group's move is shown on the map view (Move_Group_Along_Path), every

@@ -470,7 +470,7 @@ void far Move_Group_Along_Path(int player, int plane, int path_length, int *view
             to_screen_x = next_x;
             to_screen_y = next_y;
             Square_To_Map_View_Position(*view_x, *view_y, &to_screen_x, &to_screen_y);
-            Set_Window(0, 20, 239, 199);
+            Set_Window(0, MAP_VIEW_TOP, MAP_VIEW_WIDTH * MAP_SQUARE_WIDTH - 1, SCREEN_HEIGHT - 1);
             for (j = 0; j < num_frames; j++) {
                 Set_Draw_To_Back_Page();
                 screen_x = screen_x + step_x;
@@ -480,16 +480,16 @@ void far Move_Group_Along_Path(int player, int plane, int path_length, int *view
                     Explore_Scouting_Range(cur_x, cur_y, plane, scouting_range);
                     Build_Main_Screen_Minimap();
                 }
-                Set_Window(0, 20, 239, 199);
-                Scroll_And_Draw_Map_View(0, 20, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, view_x, view_y, plane,
+                Set_Window(0, MAP_VIEW_TOP, MAP_VIEW_WIDTH * MAP_SQUARE_WIDTH - 1, SCREEN_HEIGHT - 1);
+                Scroll_And_Draw_Map_View(0, MAP_VIEW_TOP, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, view_x, view_y, plane,
                     *view_x, *view_y, player);
-                Set_Window(0, 20, 239, 199);
+                Set_Window(0, MAP_VIEW_TOP, MAP_VIEW_WIDTH * MAP_SQUARE_WIDTH - 1, SCREEN_HEIGHT - 1);
                 Redraw_Map_Around_Square(from_screen_x, from_screen_y, plane, *view_x, *view_y);
                 Redraw_Map_Around_Square(to_screen_x, to_screen_y, plane, *view_x, *view_y);
                 Draw_Map_View_Cities(0, 20, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, *view_x, *view_y, plane);
-                Set_Window(0, 20, 239, 199);
+                Set_Window(0, MAP_VIEW_TOP, MAP_VIEW_WIDTH * MAP_SQUARE_WIDTH - 1, SCREEN_HEIGHT - 1);
                 Draw_Unit_With_Banner(screen_x, screen_y, unit, DRAW_UNIT_ON_MAP);
-                Set_Window(0, 20, 239, 199);
+                Set_Window(0, MAP_VIEW_TOP, MAP_VIEW_WIDTH * MAP_SQUARE_WIDTH - 1, SCREEN_HEIGHT - 1);
                 Draw_Unexplored_Squares(0, 20, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, *view_x, *view_y, plane);
                 Show_Back_Page();
             }

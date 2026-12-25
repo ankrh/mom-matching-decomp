@@ -48,11 +48,11 @@ void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int 
             x--;
             if (x < 0) {
                 x = MAP_WIDTH - 1;
-                unused_map_view_pixel_x = x * 20;
+                unused_map_view_pixel_x = x * MAP_SQUARE_WIDTH;
             }
             if (wraps == 0 && x < target_x) {
                 x = target_x;
-                unused_map_view_pixel_x = x * 20;
+                unused_map_view_pixel_x = x * MAP_SQUARE_WIDTH;
             }
         } else {
             unused_map_view_pixel_x += 20;
@@ -63,7 +63,7 @@ void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int 
             }
             if (wraps == 0 && x > target_x) {
                 x = target_x;
-                unused_map_view_pixel_x = x * 20;
+                unused_map_view_pixel_x = x * MAP_SQUARE_WIDTH;
             }
         }
     }
@@ -90,7 +90,8 @@ void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int 
             map_view_y = y;
         }
     }
-    Get_Minimap_Origin(&minimap_x, &minimap_y, (x + 6) % MAP_WIDTH, y + 5, minimap_width, minimap_height);
+    Get_Minimap_Origin(&minimap_x, &minimap_y, (x + MAP_VIEW_WIDTH / 2) % MAP_WIDTH,
+        y + MAP_VIEW_HEIGHT / 2, minimap_width, minimap_height);
     Build_Minimap(minimap_x, minimap_y, plane, minimap_picture, minimap_width, minimap_height, 0, 0, 0);
     Draw_Map_Window(left, top, width, height, x, y, plane);
     if (moved == 0)
@@ -106,7 +107,7 @@ void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int 
 void far Clamp_Map_View_Target(void)
 {
     if (map_view_target_y + MAP_VIEW_HEIGHT >= MAP_HEIGHT)
-        map_view_target_y = 30;
+        map_view_target_y = MAP_HEIGHT - MAP_VIEW_HEIGHT;
     if (map_view_target_x >= MAP_WIDTH)
         map_view_target_x = map_view_target_x - MAP_WIDTH;
     if (map_view_target_x < 0)
@@ -257,11 +258,11 @@ void far Fill_Map_View_Squares(int view_x, int view_y, int plane)
         y = unit_list[i].y;
         if (y < view_y)
             continue;
-        if (view_y + 10 <= y)
+        if (view_y + MAP_VIEW_HEIGHT <= y)
             continue;
         x = unit_list[i].x;
         /* the unwrapped and wrapped cases each repeat the whole test: the code holds it twice */
-        if (x >= view_x && view_x + 12 > x) {
+        if (x >= view_x && view_x + MAP_VIEW_WIDTH > x) {
             shown = map_view_squares[y - view_y][x - view_x];
             if (shown != -1) {
                 if (unit_list[i].draw_priority > unit_list[shown].draw_priority)
@@ -275,7 +276,7 @@ void far Fill_Map_View_Squares(int view_x, int view_y, int plane)
             x += MAP_WIDTH;
             if (x < view_x)
                 continue;
-            if (view_x + 12 <= x)
+            if (view_x + MAP_VIEW_WIDTH <= x)
                 continue;
             shown = map_view_squares[y - view_y][x - view_x];
             if (shown != -1) {
@@ -297,17 +298,17 @@ void far Fill_Map_View_Squares(int view_x, int view_y, int plane)
         y = city_list[i].y;
         if (y < view_y)
             continue;
-        if (view_y + 10 <= y)
+        if (view_y + MAP_VIEW_HEIGHT <= y)
             continue;
         in_view = 0;
         y = city_list[i].y - view_y;
         x = city_list[i].x;
-        if (x >= view_x && view_x + 12 > x) {
+        if (x >= view_x && view_x + MAP_VIEW_WIDTH > x) {
             x -= view_x;
             in_view = 1;
         } else {
             x += MAP_WIDTH;
-            if (x >= view_x && view_x + 12 > x) {
+            if (x >= view_x && view_x + MAP_VIEW_WIDTH > x) {
                 x -= view_x;
                 in_view = 1;
             }
@@ -332,17 +333,17 @@ void far Add_Nodes_To_Map_View_Squares(int view_x, int view_y, int plane)
         y = magic_nodes[node].y;
         if (y < view_y)
             continue;
-        if (view_y + 10 <= y)
+        if (view_y + MAP_VIEW_HEIGHT <= y)
             continue;
         in_view = 0;
         y = magic_nodes[node].y - view_y;
         x = magic_nodes[node].x;
-        if (x >= view_x && view_x + 12 > x) {
+        if (x >= view_x && view_x + MAP_VIEW_WIDTH > x) {
             x -= view_x;
             in_view = 1;
         } else {
             x += MAP_WIDTH;
-            if (x >= view_x && view_x + 12 > x) {
+            if (x >= view_x && view_x + MAP_VIEW_WIDTH > x) {
                 x -= view_x;
                 in_view = 1;
             }
@@ -362,13 +363,13 @@ void far Redraw_Map_Around_Square(int screen_x, int screen_y, int plane, int vie
     width = 3;
     height = 3;
     left = screen_x - 20;
-    top = screen_y - 18;
+    top = screen_y - MAP_SQUARE_HEIGHT;
     if (left < 0)
         left = 0;
     if (top < 0)
         top = 0;
-    map_x = (view_x + left / 20) % MAP_WIDTH;
-    map_y = view_y + (top - 20) / 18;
+    map_x = (view_x + left / MAP_SQUARE_WIDTH) % MAP_WIDTH;
+    map_y = view_y + (top - MAP_VIEW_TOP) / MAP_SQUARE_HEIGHT;
     /* BUG: with the map view at the bottom of the map, the map round a unit moving on row 39 is
        redrawn a row too low, rows 37 and 38 over rows 38 and 39. The tests map_y + height >= 39
        treat rows 38 and 39 as off the map, whose rows run to 39: a block reaching row 38 or 39 loses its
@@ -376,7 +377,7 @@ void far Redraw_Map_Around_Square(int screen_x, int screen_y, int plane, int vie
        while top stays where row 38 is on screen. */
     if (map_y + height >= MAP_HEIGHT - 1)
         height--;
-    if (map_y - view_y + height > 10)
+    if (map_y - view_y + height > MAP_VIEW_HEIGHT)
         height--;
     if (map_y + height >= MAP_HEIGHT - 1)
         map_y = MAP_HEIGHT - (height + 1);
@@ -385,7 +386,7 @@ void far Redraw_Map_Around_Square(int screen_x, int screen_y, int plane, int vie
     /* a square on the view's top row: start the block on that row */
     if (map_y - map_view_y < 0) {
         map_y++;
-        top += 18;
+        top += MAP_SQUARE_HEIGHT;
     }
     Draw_Map_Window(left, top, width, height, map_x, map_y, plane);
     Restore_Map_Draw_State();

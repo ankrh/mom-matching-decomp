@@ -10,7 +10,7 @@
 
 unsigned random_seed_low = 0x3568;
 unsigned random_seed_high = 0x3568;
-int bit_masks[8] = {1, 2, 4, 8, 16, 32, 64, 128};
+int bit_masks[8] = {0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80};
 int dialog_box_color = 0x64;
 int unused_dialog_style_setting = 50;
 int dialog_color_set = 0;

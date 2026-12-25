@@ -479,9 +479,9 @@ void far Draw_City_Screen(void)
     Reset_Window();
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
-    Set_Minimap_Size(58, 30);
-    Scroll_And_Draw_Map_View(215, 4, 5, 5, &city_map_x, &city_map_y, map_plane, map_view_target_x,
-        map_view_target_y, human_player);
+    Set_Minimap_Size(MINIMAP_WIDTH, MINIMAP_HEIGHT);
+    Scroll_And_Draw_Map_View(215, 4, CITY_MAP_SQUARES, CITY_MAP_SQUARES, &city_map_x, &city_map_y,
+        map_plane, map_view_target_x, map_view_target_y, human_player);
     Draw_City_Map_Overlays();
     Reset_Window();
     Draw_Picture(0, 0, city_screen_background_picture);
@@ -1030,6 +1030,6 @@ void far Draw_City_Map_Overlays(void)
         y += 18;
         map_y++;
     }
-    Draw_Unexplored_Squares(215, 4, 5, 5, city_map_x, city_map_y, map_plane);
-    Draw_Map_Units(215, 4, 5, 5, city_map_x, city_map_y);
+    Draw_Unexplored_Squares(215, 4, CITY_MAP_SQUARES, CITY_MAP_SQUARES, city_map_x, city_map_y, map_plane);
+    Draw_Map_Units(215, 4, CITY_MAP_SQUARES, CITY_MAP_SQUARES, city_map_x, city_map_y);
 }

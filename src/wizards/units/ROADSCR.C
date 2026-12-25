@@ -115,7 +115,8 @@ int far Run_Road_Building_Screen(void)
         }
         if (input == minimap_control) {
             Play_Click_Sound();
-            Get_Minimap_Origin(&x, &y, (map_view_x + 6) % MAP_WIDTH, map_view_y + 5, 58, 30);
+            Get_Minimap_Origin(&x, &y, (map_view_x + MAP_VIEW_WIDTH / 2) % MAP_WIDTH,
+                map_view_y + MAP_VIEW_HEIGHT / 2, MINIMAP_WIDTH, MINIMAP_HEIGHT);
             map_view_target_x = minimap_grid_col + x;
             map_view_target_y = minimap_grid_row + y;
             map_view_x = map_view_target_x;
@@ -127,8 +128,8 @@ int far Run_Road_Building_Screen(void)
         }
         /* a right-click moves the map view */
         if (input == -map_grid_control) {
-            map_view_target_x += map_grid_col - 6;
-            map_view_target_y += map_grid_row - 5;
+            map_view_target_x += map_grid_col - MAP_VIEW_WIDTH / 2;
+            map_view_target_y += map_grid_row - MAP_VIEW_HEIGHT / 2;
             Clamp_Map_View_Target();
         }
         if (done == 0) {
@@ -156,10 +157,11 @@ void far Add_Road_Building_Controls(void)
     unused_control_1 = NO_CONTROL;
     /* the same view test twice: one if around both calls compiles differently */
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
-        map_grid_control = Add_Grid_Control(0, 20, 20, 18, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, &map_grid_col,
-            &map_grid_row, -1);
+        map_grid_control = Add_Grid_Control(0, MAP_VIEW_TOP, MAP_SQUARE_WIDTH, MAP_SQUARE_HEIGHT,
+            MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, &map_grid_col, &map_grid_row, -1);
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
-        minimap_control = Add_Grid_Control(251, 21, 1, 1, 58, 30, &minimap_grid_col, &minimap_grid_row, -1);
+        minimap_control = Add_Grid_Control(MINIMAP_LEFT, MINIMAP_TOP, 1, 1, MINIMAP_WIDTH, MINIMAP_HEIGHT,
+            &minimap_grid_col, &minimap_grid_row, -1);
     map_cancel_control = Add_Button(280, 181, "", panel_cancel_button_picture, "C", -1);
     road_ok_control = Add_Button(246, 181, "", panel_ok_button_picture, "O", -1);
 }
@@ -171,10 +173,10 @@ void far Draw_Road_Building_Screen(void)
     Reset_Window();
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
-    Scroll_And_Draw_Map_View(0, 20, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, &map_view_x, &map_view_y, map_plane,
+    Scroll_And_Draw_Map_View(0, MAP_VIEW_TOP, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, &map_view_x, &map_view_y, map_plane,
         map_view_target_x, map_view_target_y, human_player);
     Draw_Picture(0, 0, main_screen_background_picture);
-    Draw_Minimap(251, 21, 58, 30);
+    Draw_Minimap(MINIMAP_LEFT, MINIMAP_TOP, MINIMAP_WIDTH, MINIMAP_HEIGHT);
     Draw_Menu_Bar_Buttons();
     Draw_Gold_And_Mana();
     Draw_Road_Building_Panel();
@@ -226,7 +228,7 @@ void far Draw_Road_Path(void)
     int num_colors, first_color, center_x, center_y, skip;
     register int col, to_x;
 
-    Set_Window(0, 20, 239, 199);
+    Set_Window(0, MAP_VIEW_TOP, MAP_VIEW_WIDTH * MAP_SQUARE_WIDTH - 1, SCREEN_HEIGHT - 1);
     if (road_turns == -1)
         first_color = 0xC8;
     else
@@ -244,8 +246,8 @@ void far Draw_Road_Path(void)
     if (start_col < -30) /* wrap around the world */
         start_col = start_col + MAP_WIDTH;
     start_row = road_start_y - map_view_y;
-    from_x = start_col * 20; /* the screen point of the start square's center */
-    from_y = start_row * 18 + 20;
+    from_x = start_col * MAP_SQUARE_WIDTH; /* the screen point of the start square's center */
+    from_y = start_row * MAP_SQUARE_HEIGHT + MAP_VIEW_TOP;
     from_x += center_x;
     from_y += center_y;
     for (i = 0; i < road_path_length; i++) {
@@ -258,8 +260,8 @@ void far Draw_Road_Path(void)
         if (col == 29)
             skip = 1;
         row -= map_view_y;
-        to_x = col * 20;
-        to_y = row * 18 + 20;
+        to_x = col * MAP_SQUARE_WIDTH;
+        to_y = row * MAP_SQUARE_HEIGHT + MAP_VIEW_TOP;
         to_x += center_x;
         to_y += center_y;
         if (skip == 0)

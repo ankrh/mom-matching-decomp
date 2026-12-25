@@ -64,7 +64,8 @@ void far Run_Surveyor_Screen(void)
         }
         if (input == minimap_control) {
             Play_Click_Sound();
-            Get_Minimap_Origin(&origin_x, &origin_y, (map_view_x + 6) % MAP_WIDTH, map_view_y + 5, 58, 30);
+            Get_Minimap_Origin(&origin_x, &origin_y, (map_view_x + MAP_VIEW_WIDTH / 2) % MAP_WIDTH,
+                map_view_y + MAP_VIEW_HEIGHT / 2, MINIMAP_WIDTH, MINIMAP_HEIGHT);
             map_view_target_x = minimap_grid_col + origin_x;
             map_view_target_y = minimap_grid_row + origin_y;
             map_view_x = map_view_target_x;
@@ -75,8 +76,8 @@ void far Run_Surveyor_Screen(void)
             Reset_Map_Draw();
         }
         if (-map_grid_control == input) {   /* a right-click on the map scrolls it there */
-            map_view_target_x += map_grid_col - 6;
-            map_view_target_y += map_grid_row - 5;
+            map_view_target_x += map_grid_col - MAP_VIEW_WIDTH / 2;
+            map_view_target_y += map_grid_row - MAP_VIEW_HEIGHT / 2;
             Clamp_Map_View_Target();
         }
         if (done == 0) {
@@ -101,10 +102,11 @@ void far Add_Surveyor_Controls(void)
     Add_Menu_Bar_Buttons();
     /* the same view test twice: one if around both calls compiles differently */
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
-        map_grid_control = Add_Grid_Control(0, 20, 20, 18, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, &map_grid_col,
-            &map_grid_row, -1);
+        map_grid_control = Add_Grid_Control(0, MAP_VIEW_TOP, MAP_SQUARE_WIDTH, MAP_SQUARE_HEIGHT,
+            MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, &map_grid_col, &map_grid_row, -1);
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
-        minimap_control = Add_Grid_Control(251, 21, 1, 1, 58, 30, &minimap_grid_col, &minimap_grid_row, -1);
+        minimap_control = Add_Grid_Control(MINIMAP_LEFT, MINIMAP_TOP, 1, 1, MINIMAP_WIDTH, MINIMAP_HEIGHT,
+            &minimap_grid_col, &minimap_grid_row, -1);
     map_cancel_control = Add_Button(263, 181, "", panel_cancel_button_picture, "C", -1);
 }
 
@@ -114,10 +116,10 @@ void far Draw_Surveyor_Screen(void)
 {
     Reset_Window();
     Set_Draw_To_Back_Page();
-    Scroll_And_Draw_Map_View(0, 20, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, &map_view_x, &map_view_y, map_plane,
+    Scroll_And_Draw_Map_View(0, MAP_VIEW_TOP, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, &map_view_x, &map_view_y, map_plane,
         map_view_target_x, map_view_target_y, human_player);
     Draw_Picture(0, 0, main_screen_background_picture);
-    Draw_Minimap(251, 21, 58, 30);
+    Draw_Minimap(MINIMAP_LEFT, MINIMAP_TOP, MINIMAP_WIDTH, MINIMAP_HEIGHT);
     Draw_Menu_Bar_Buttons();
     Draw_Gold_And_Mana();
     Draw_Picture(242, 173, bottom_panel_backdrop_picture);
@@ -150,12 +152,12 @@ void far Draw_Surveyor_Panel(void)
     Set_Font_Style_Shadow_Down(4, 0, 0, 0);
     Set_Text_Shadow_Color(0x94);
     Draw_String_Centered(280, 80, "Surveyor");
-    if (x < 240 && y > 20) {
-        x = (x / 20 + map_view_x) % MAP_WIDTH;
+    if (x < MAP_VIEW_WIDTH * MAP_SQUARE_WIDTH && y > MAP_VIEW_TOP) {
+        x = (x / MAP_SQUARE_WIDTH + map_view_x) % MAP_WIDTH;
         /* BUG: over the bottom two pixel lines of each map square, the Surveyor describes the square
            below it. y / 18 + map_view_y - 1 takes the map view's rows to start at screen line 18, not
            at 20, where Add_Surveyor_Controls and Draw_Surveyor_Screen put them. */
-        y = y / 18 + map_view_y - 1;
+        y = y / MAP_SQUARE_HEIGHT + map_view_y - 1;
         max_population = 0;
         production_bonus = 0;
         gold_bonus = 0;

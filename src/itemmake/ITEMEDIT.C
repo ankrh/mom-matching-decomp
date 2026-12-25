@@ -82,7 +82,7 @@ struct Mouse_Region standard_mouse_regions[4] = {
     {CURSOR_HAND, 0, 0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1},
     {CURSOR_MOVE, 4, 0, 0, 319, 158}
 };
-char unused_bit_masks[6] = {1, 2, 4, 8, 16, 32};
+char unused_bit_masks[6] = {0x01, 0x02, 0x04, 0x08, 0x10, 0x20};
 char *retort_names[NUM_RETORTS] = {"Alchemy", "Warlord", "Chaos Mastery", "Nature Mastery",
     "Sorcery Mastery", "Infernal Power", "Divine Power", "Sage Master", "Channeler", "Myrran", "Archmage",
     "Mana Focusing", "Node Mastery", "Famous", "Runemaster", "Conjurer", "Charismatic", "Artificer"};
@@ -476,7 +476,7 @@ char *far Make_Item_Name(int picture)
 int far Calculate_Item_Cost(void)
 {
     int bit, item_type;
-    int base_costs[10] = {100, 100, 100, 100, 300, 200, 50, 100, 100, 300};
+    int base_costs[NUM_ITEM_TYPES] = {100, 100, 100, 100, 300, 200, 50, 100, 100, 300};
     register int i, cost;
 
     bit = item_type_bit;

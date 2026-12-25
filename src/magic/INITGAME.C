@@ -676,7 +676,7 @@ restart:
             case 6:
             case 7:
             case 8:
-                amount = Roll_Die(18) - 1;  /* now the retort */
+                amount = Roll_Die(NUM_RETORTS) - 1;  /* now the retort */
                 if (amount >= 2 && amount <= 6) {
                     /* a realm's retort (Chaos, Nature or Sorcery Mastery, Infernal or Divine
                        Power), its realm drawn by the wizard's books of it */
@@ -768,7 +768,7 @@ void far Init_Wizard_Spells(void)
     int pick;
     int common;
     int num_commons;
-    int picked[10];
+    int picked[SPELLS_PER_RARITY];
     int i;
 
     /* a realm's spells by place: 0-9 common, 10-19 uncommon, 20-29 rare, 30-39 very rare */
@@ -777,20 +777,33 @@ void far Init_Wizard_Spells(void)
             for (spell = 0; spell < SPELLS_PER_REALM; spell++)
                 wizard_records[player].spell_status[realm][spell] = SPELL_STATUS_UNKNOWN;
         for (realm = 0; realm < NUM_REALMS; realm++) {
-            if (realm == REALM_ARCANE) {  /* Arcane: Magic Spirit to Summon Champion learnable, Spell of Return known */
-                wizard_records[player].spell_status[realm][0] = SPELL_STATUS_LEARNABLE;
-                wizard_records[player].spell_status[realm][1] = SPELL_STATUS_LEARNABLE;
-                wizard_records[player].spell_status[realm][2] = SPELL_STATUS_LEARNABLE;
-                wizard_records[player].spell_status[realm][3] = SPELL_STATUS_LEARNABLE;
-                wizard_records[player].spell_status[realm][4] = SPELL_STATUS_LEARNABLE;
-                wizard_records[player].spell_status[realm][5] = SPELL_STATUS_LEARNABLE;
-                wizard_records[player].spell_status[realm][6] = SPELL_STATUS_LEARNABLE;
-                wizard_records[player].spell_status[realm][7] = SPELL_STATUS_LEARNABLE;
-                wizard_records[player].spell_status[realm][8] = SPELL_STATUS_LEARNABLE;
-                wizard_records[player].spell_status[realm][9] = SPELL_STATUS_LEARNABLE;
-                wizard_records[player].spell_status[realm][10] = SPELL_STATUS_LEARNABLE;
-                wizard_records[player].spell_status[realm][11] = SPELL_STATUS_LEARNABLE;
-                wizard_records[player].spell_status[realm][13] = SPELL_STATUS_KNOWN;
+            if (realm == REALM_ARCANE) {
+                wizard_records[player].spell_status[realm][(SPELL_MAGIC_SPIRIT - 1) % SPELLS_PER_REALM] =
+                    SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][(SPELL_DISPEL_MAGIC - 1) % SPELLS_PER_REALM] =
+                    SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][(SPELL_SUMMONING_CIRCLE - 1) % SPELLS_PER_REALM] =
+                    SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][(SPELL_DISENCHANT_AREA - 1) % SPELLS_PER_REALM] =
+                    SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][(SPELL_RECALL_HERO - 1) % SPELLS_PER_REALM] =
+                    SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][(SPELL_DETECT_MAGIC - 1) % SPELLS_PER_REALM] =
+                    SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][(SPELL_ENCHANT_ITEM - 1) % SPELLS_PER_REALM] =
+                    SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][(SPELL_SUMMON_HERO - 1) % SPELLS_PER_REALM] =
+                    SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][(SPELL_AWARENESS - 1) % SPELLS_PER_REALM] =
+                    SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][(SPELL_DISJUNCTION - 1) % SPELLS_PER_REALM] =
+                    SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][(SPELL_CREATE_ARTIFACT - 1) % SPELLS_PER_REALM] =
+                    SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][(SPELL_SUMMON_CHAMPION - 1) % SPELLS_PER_REALM] =
+                    SPELL_STATUS_LEARNABLE;
+                wizard_records[player].spell_status[realm][(SPELL_SPELL_OF_RETURN - 1) % SPELLS_PER_REALM] =
+                    SPELL_STATUS_KNOWN;
             } else if (wizard_records[player].spell_books[realm] != 0) {
                 if (wizard_records[player].spell_books[realm] == MAX_REALM_BOOKS) {
                     /* all learnable; the commons and the 2 uncommon and 1 rare starting picks known */
@@ -912,7 +925,7 @@ void far Init_Wizard_Spells(void)
                     }
                     /* commons, known or learnable, up to count */
                     for (num_commons = wizard_records[player].spell_books[realm] - 1; num_commons < count; ) {
-                        i = Roll_Die(10) - 1;
+                        i = Roll_Die(SPELLS_PER_RARITY) - 1;
                         if (wizard_records[player].spell_status[realm][i] == SPELL_STATUS_UNKNOWN)
                             wizard_records[player].spell_status[realm][i] = SPELL_STATUS_LEARNABLE;
                         num_commons = 0;

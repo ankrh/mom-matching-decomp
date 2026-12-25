@@ -342,7 +342,7 @@ int far Calc_Item_Cost(int item_idx)
 {
     int bit;
     int item_type;
-    int base_costs[10] = { 100, 100, 100, 100, 300, 200, 50, 100, 100, 300 };
+    int base_costs[NUM_ITEM_TYPES] = { 100, 100, 100, 100, 300, 200, 50, 100, 100, 300 };
     register int i;
     int cost;
 
@@ -471,7 +471,7 @@ int far Run_New_Item_Screen(int player, int artifact)
     int item_type;
     char text[150];
     /* each item type's first picture and number of pictures */
-    int type_pictures[10][2] = { { 0, 9 }, { 9, 11 }, { 20, 9 }, { 29, 9 }, { 38, 9 },
+    int type_pictures[NUM_ITEM_TYPES][2] = { { 0, 9 }, { 9, 11 }, { 20, 9 }, { 29, 9 }, { 38, 9 },
                                  { 107, 9 }, { 72, 35 }, { 62, 10 }, { 47, 8 }, { 55, 7 } };
     register int k;
 
@@ -1057,7 +1057,7 @@ void far Build_Random_Item(int mode, int budget)
     int max_powers;
     int tries;
     /* each item type's first picture and number of pictures, as Run_New_Item_Screen has them */
-    int type_pictures[10][2] = { { 0, 9 }, { 9, 11 }, { 20, 9 }, { 29, 9 }, { 38, 9 },
+    int type_pictures[NUM_ITEM_TYPES][2] = { { 0, 9 }, { 9, 11 }, { 20, 9 }, { 29, 9 }, { 38, 9 },
                                  { 107, 9 }, { 72, 35 }, { 62, 10 }, { 47, 8 }, { 55, 7 } };
     register int i;
     register int num_powers;

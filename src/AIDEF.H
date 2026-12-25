@@ -54,7 +54,7 @@ int *summoning_circle_countdown;  /* per player, turns */
 /* by personality, added to the chance of turning hostile */
 int personality_hostility_bonus[NUM_PERSONALITIES] = {40, 20, 10, 10, -40, -20};
 /* [game_difficulty][AI_PERCENT_ constant]: the computer players' percent of the usual */
-int ai_difficulty_percent[5][NUM_AI_PERCENTS] = {
+int ai_difficulty_percent[NUM_DIFFICULTIES][NUM_AI_PERCENTS] = {
     {100, 100, 100, 100, 100, 100, 100, 100},
     {100, 100, 125, 125, 125, 100, 125, 90},
     {150, 150, 150, 150, 150, 100, 150, 75},
@@ -62,7 +62,7 @@ int ai_difficulty_percent[5][NUM_AI_PERCENTS] = {
     {400, 400, 400, 400, 400, 150, 400, 30}
 };
 /* [building category][objective]: added to a computer player's build weight */
-char ai_building_objective_bonus[10][5] = {
+char ai_building_objective_bonus[NUM_BUILDING_CATEGORIES][NUM_OBJECTIVES] = {
     {0, 0, 0, 5, 0},
     {0, 0, 0, 5, 0},
     {0, 0, 10, 0, 0},
@@ -75,4 +75,4 @@ char ai_building_objective_bonus[10][5] = {
     {0, 0, 0, 0, 10}
 };
 /* by building category: a computer player's build weight */
-int ai_building_category_weight[10] = {10, 15, 30, 10, 10, 15, 15, 10, 10, 10};
+int ai_building_category_weight[NUM_BUILDING_CATEGORIES] = {10, 15, 30, 10, 10, 15, 15, 10, 10, 10};

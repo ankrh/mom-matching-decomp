@@ -14,7 +14,7 @@ int event_type; /* an EVENT_ constant */
 int event_message_variant; /* an EVENT_MESSAGE_ constant */
 int unused_C2EA;
 /* by event type: 1 good (goes to weaker wizards, happy music), 0 bad */
-int event_is_good[19] = {1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0};
+int event_is_good[NUM_EVENTS + 1] = {1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0};
 int turns_since_last_event = 0; /* counts up to 5; no event until it reaches 5 */
 
 /*
@@ -86,7 +86,7 @@ int far Roll_Random_Event(void)
     if (Roll_Die(512) > chance) return;
     event = EVENT_NONE;
     for (tries = 0; tries < 5 && event == EVENT_NONE; tries++) {
-        event = Roll_Die(18);
+        event = Roll_Die(NUM_EVENTS);
         player = Pick_Event_Wizard(event_is_good[event]);
         if (player == PLAYER_NONE) event = EVENT_NONE;
         /* reads index -1 when no wizard was picked; harmless */

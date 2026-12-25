@@ -178,8 +178,8 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
                         case TARGET_FRIENDLY_UNIT:
                             /* a unit (here and for TARGET_ENEMY_UNIT): picked from its group's list, which
                                may be cancelled */
-                            x = map_grid_col * 20;
-                            y = map_grid_row * 18 + 20;
+                            x = map_grid_col * MAP_SQUARE_WIDTH;
+                            y = map_grid_row * MAP_SQUARE_HEIGHT + MAP_VIEW_TOP;
                             spell_target = Show_Group_List(occupant, 1, x, y);
                             if (spell_target != -1) {
                                 done = 1;
@@ -202,8 +202,8 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
                             done = 1;
                             break;
                         case TARGET_ENEMY_UNIT:
-                            x = map_grid_col * 20;
-                            y = map_grid_row * 18 + 20;
+                            x = map_grid_col * MAP_SQUARE_WIDTH;
+                            y = map_grid_row * MAP_SQUARE_HEIGHT + MAP_VIEW_TOP;
                             spell_target = Show_Group_List(occupant, 1, x, y);
                             if (spell_target != -1) {
                                 done = 1;
@@ -239,7 +239,8 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
         /* a click on the minimap moves the map view */
         if (abs(input) == minimap_control) {
             Play_Click_Sound();
-            Get_Minimap_Origin(&x, &y, (map_view_x + 6) % MAP_WIDTH, map_view_y + 5, 58, 30);
+            Get_Minimap_Origin(&x, &y, (map_view_x + MAP_VIEW_WIDTH / 2) % MAP_WIDTH,
+                map_view_y + MAP_VIEW_HEIGHT / 2, MINIMAP_WIDTH, MINIMAP_HEIGHT);
             map_view_target_x = minimap_grid_col + x;
             map_view_target_y = minimap_grid_row + y;
             Clamp_Map_View_Target();
@@ -258,8 +259,8 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
                 if (occupant < MAP_VIEW_CITY) {
                     if (unit_list[occupant].owner == human_player) {
                         if (spell_target_kind == TARGET_FRIENDLY_UNIT || spell_target_kind == TARGET_FRIENDLY_GROUP) {
-                            x = map_grid_col * 20;
-                            y = map_grid_row * 18 + 20;
+                            x = map_grid_col * MAP_SQUARE_WIDTH;
+                            y = map_grid_row * MAP_SQUARE_HEIGHT + MAP_VIEW_TOP;
                             Clear_Help_Regions();
                             Show_Group_List(occupant, 0, x, y);
                             Set_Redraw_Routine(Draw_Spell_Target_Screen, 1);
@@ -273,8 +274,8 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
                             redraw = 1;
                         }
                     } else if (spell_target_kind == TARGET_ENEMY_UNIT || spell_target_kind == TARGET_ENEMY_GROUP) {
-                        x = map_grid_col * 20;
-                        y = map_grid_row * 18 + 20;
+                        x = map_grid_col * MAP_SQUARE_WIDTH;
+                        y = map_grid_row * MAP_SQUARE_HEIGHT + MAP_VIEW_TOP;
                         Clear_Help_Regions();
                         Show_Group_List(occupant, 0, x, y);
                         Set_Redraw_Routine(Draw_Spell_Target_Screen, 1);
@@ -326,8 +327,8 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
                     }
                 }
             } else {
-                map_view_target_x += map_grid_col - 6;
-                map_view_target_y += map_grid_row - 5;
+                map_view_target_x += map_grid_col - MAP_VIEW_WIDTH / 2;
+                map_view_target_y += map_grid_row - MAP_VIEW_HEIGHT / 2;
                 Clamp_Map_View_Target();
             }
         }
@@ -350,8 +351,8 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
     *target = spell_target;
     *target_y = spell_target_y;
     *target_plane = spell_target_plane;
-    *target_left = spell_target_col * 20;
-    *target_top = spell_target_row * 18 + 20;
+    *target_left = spell_target_col * MAP_SQUARE_WIDTH;
+    *target_top = spell_target_row * MAP_SQUARE_HEIGHT + MAP_VIEW_TOP;
     return result;
 }
 
@@ -368,10 +369,11 @@ void far Add_Spell_Target_Controls(void)
     Add_Menu_Bar_Buttons();
     /* the same view test twice: one if around both calls compiles differently */
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
-        map_grid_control = Add_Grid_Control(0, 20, 20, 18, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, &map_grid_col,
-            &map_grid_row, -1);
+        map_grid_control = Add_Grid_Control(0, MAP_VIEW_TOP, MAP_SQUARE_WIDTH, MAP_SQUARE_HEIGHT,
+            MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, &map_grid_col, &map_grid_row, -1);
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
-        minimap_control = Add_Grid_Control(251, 21, 1, 1, 58, 30, &minimap_grid_col, &minimap_grid_row, -1);
+        minimap_control = Add_Grid_Control(MINIMAP_LEFT, MINIMAP_TOP, 1, 1, MINIMAP_WIDTH, MINIMAP_HEIGHT,
+            &minimap_grid_col, &minimap_grid_row, -1);
     spell_target_cancel_control = Add_Button(263, 181, "", panel_cancel_button_picture, "C", -1);
 }
 
@@ -382,10 +384,10 @@ void far Draw_Spell_Target_Screen(void)
     Reset_Window();
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
-    Scroll_And_Draw_Map_View(0, 20, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, &map_view_x, &map_view_y, map_plane,
+    Scroll_And_Draw_Map_View(0, MAP_VIEW_TOP, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT, &map_view_x, &map_view_y, map_plane,
         map_view_target_x, map_view_target_y, human_player);
     Draw_Picture(0, 0, main_screen_background_picture);
-    Draw_Minimap(251, 21, 58, 30);
+    Draw_Minimap(MINIMAP_LEFT, MINIMAP_TOP, MINIMAP_WIDTH, MINIMAP_HEIGHT);
     Draw_Disabled_Order_Buttons();
     Draw_Menu_Bar_Buttons();
     Draw_Gold_And_Mana();
@@ -419,8 +421,8 @@ int far Square_To_Map_View_Position(int view_x, int view_y, int *x, int *y)
         }
     }
     if (in_view == 1) {
-        *x = col * 20;
-        *y = row * 18 + 20;
+        *x = col * MAP_SQUARE_WIDTH;
+        *y = row * MAP_SQUARE_HEIGHT + MAP_VIEW_TOP;
     } else {
         *x = 0;
         *y = 0;
@@ -558,10 +560,10 @@ void far Set_Spell_Target_Mouse_Regions(void)
     region = 1;
     for (row = 0; row < MAP_VIEW_HEIGHT; row++) {
         for (col = 0; col < MAP_VIEW_WIDTH; col++) {
-            left = col * 20;
-            top = row * 18 + 20;
-            right = left + 19;
-            bottom = top + 17;
+            left = col * MAP_SQUARE_WIDTH;
+            top = row * MAP_SQUARE_HEIGHT + MAP_VIEW_TOP;
+            right = left + (MAP_SQUARE_WIDTH - 1);
+            bottom = top + (MAP_SQUARE_HEIGHT - 1);
             spell_target_mouse_regions[region].hotspot = 0;
             spell_target_mouse_regions[region].x1 = left;
             spell_target_mouse_regions[region].y1 = top;

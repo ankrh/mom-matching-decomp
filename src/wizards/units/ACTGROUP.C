@@ -139,11 +139,11 @@ void far Show_Square_In_Map_View(int *view_x, int *view_y, int x, int y, int pla
         row = y - 5;
         if (row > 0) *view_y = row;
         else *view_y = 0;
-        if (*view_y + 10 >= MAP_HEIGHT) *view_y = 30;
+        if (*view_y + MAP_VIEW_HEIGHT >= MAP_HEIGHT) *view_y = MAP_HEIGHT - MAP_VIEW_HEIGHT;
         map_view_target_x = *view_x;
         map_view_target_y = *view_y;
-        unused_map_view_pixel_x = map_view_target_x * 20;
-        unused_map_view_pixel_y = map_view_target_y * 18;
+        unused_map_view_pixel_x = map_view_target_x * MAP_SQUARE_WIDTH;
+        unused_map_view_pixel_y = map_view_target_y * MAP_SQUARE_HEIGHT;
     } else {
         Scroll_Map_View_At_Edge(view_x, view_y, x, y, MAP_VIEW_WIDTH, MAP_VIEW_HEIGHT);
     }
@@ -183,8 +183,8 @@ int far Scroll_Map_View_At_Edge(int *view_x, int *view_y, int x, int y, int widt
     if (scrolled == 1) {
         map_view_target_x = *view_x;
         map_view_target_y = *view_y;
-        unused_map_view_pixel_x = map_view_target_x * 20;
-        unused_map_view_pixel_y = map_view_target_y * 18;
+        unused_map_view_pixel_x = map_view_target_x * MAP_SQUARE_WIDTH;
+        unused_map_view_pixel_y = map_view_target_y * MAP_SQUARE_HEIGHT;
     }
     return scrolled;
 }

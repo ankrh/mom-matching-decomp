@@ -166,6 +166,7 @@ struct Preset_Wizard {
 #define EVENT_GREEN_CONJUNCTION   16
 #define EVENT_BLUE_CONJUNCTION    17
 #define EVENT_MANA_SHORT          18
+#define NUM_EVENTS                18
 /* The state of a random event (the _status fields of Random_Events). */
 #define EVENT_STATUS_NONE    0
 #define EVENT_STATUS_NEW     1  /* struck this turn */
@@ -184,6 +185,7 @@ struct Preset_Wizard {
 #define DIFFICULTY_NORMAL     2
 #define DIFFICULTY_HARD       3
 #define DIFFICULTY_IMPOSSIBLE 4
+#define NUM_DIFFICULTIES      5
 /* Land size. */
 #define LAND_SMALL  0
 #define LAND_MEDIUM 1
@@ -358,6 +360,14 @@ struct Preset_Wizard {
 #define MAP_HEIGHT     40
 #define MAP_VIEW_WIDTH  12   /* the main screen's map view, in squares */
 #define MAP_VIEW_HEIGHT 10
+#define MAP_VIEW_TOP    20   /* its first pixel row, below the menu bar */
+#define MAP_SQUARE_WIDTH  20 /* of the map view, in pixels */
+#define MAP_SQUARE_HEIGHT 18
+#define MINIMAP_LEFT    251  /* the main screen's minimap, in pixels, one to a square */
+#define MINIMAP_TOP     21
+#define MINIMAP_WIDTH   58
+#define MINIMAP_HEIGHT  30
+#define CITY_MAP_SQUARES 5   /* the city screen's map, wide and high */
 #define NUM_LANDMASSES 60  /* those the computer wizards plan for, 0 the sea */
 /* Limits of the game's tables. */
 #define MAX_UNITS        1000
@@ -454,6 +464,7 @@ struct Preset_Wizard {
 #define NUM_RACES        14  /* of townsfolk */
 #define NUM_PERSONALITIES 6
 #define NUM_OBJECTIVES   5
+#define NUM_BUILDING_CATEGORIES 10
 #define NUM_PLAYERS      6   /* five wizards and the neutral player */
 #define NUM_PLANES       2
 #define NUM_NODES        30
@@ -1765,6 +1776,7 @@ struct Preset_Wizard {
 #define NUM_TWO_PICK_RETORTS   5
 #define BOOK_PICTURES          3   /* of each realm, in the PRESET_ order (new_game_book_pictures) */
 #define NUM_STARTING_SPELLS    13  /* most of a realm: 10 common, 2 uncommon, 1 rare */
+#define FIRST_RARE_PICK        12  /* of them, after the commons and uncommons */
 /* The help regions of each screen: entries of HLPENTRY.LBX. */
 #define HELP_SPELL_BOOK       0
 #define HELP_MAIN_SCREEN      1

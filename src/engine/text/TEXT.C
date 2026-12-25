@@ -22,9 +22,9 @@ int palette_table_40_seg;             /* 0x100 bytes from paragraph 0x40 of the 
 int color_sets_seg;             /* 16 color sets of 16 DAC entries each */
 int draw_page_seg = -0x6000;   /* 0xA000, VGA_SEGMENT: drawing starts on screen page 0 */
 int shown_page = 0;         /* the screen page shown, 0 or 1 */
-char left_plane_masks[4] = {15, 14, 12, 8};       /* map-mask bits of planes n to 3 */
-char right_plane_masks[4] = {1, 3, 7, 15};         /* map-mask bits of planes 0 to n */
-char plane_masks[4] = {1, 2, 4, 8};          /* map-mask bit of plane n */
+char left_plane_masks[4] = {0x0F, 0x0E, 0x0C, 0x08};   /* map-mask bits of planes n to 3 */
+char right_plane_masks[4] = {0x01, 0x03, 0x07, 0x0F};  /* map-mask bits of planes 0 to n */
+char plane_masks[4] = {0x01, 0x02, 0x04, 0x08};        /* map-mask bit of plane n */
 char color_cycle[64] = {0};
 char random_table[256] =
     ")$?\005bmW/S\021Jrr<jl3'\\=\010\015?\032%_\016\035\0078H_3\023NID<\014' \004[~\0129& ]UL}\027vF<"

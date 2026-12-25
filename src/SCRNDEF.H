@@ -234,7 +234,7 @@ int music_buf;
 struct Mouse_Region standard_mouse_regions[5] =
     {{CURSOR_HAND, 0, 0, 0, 319, 199}, {CURSOR_NONE, 0, 0, 0, 319, 199}, {CURSOR_WAIT, 0, 0, 0, 319, 199},
     {CURSOR_HAND, 0, 0, 0, 319, 199}, {CURSOR_MOVE, 4, 0, 0, 319, 158}};
-char unused_bit_masks[6] = {1, 2, 4, 8, 16, 32};
+char unused_bit_masks[6] = {0x01, 0x02, 0x04, 0x08, 0x10, 0x20};
 char *retort_names[NUM_RETORTS] = {"Alchemy", "Warlord", "Chaos Mastery", "Nature Mastery", "Sorcery Mastery",
     "Infernal Power", "Divine Power", "Sage Master", "Channeler", "Myrran", "Archmage", "Mana Focusing",
     "Node Mastery", "Famous", "Runemaster", "Conjurer", "Charismatic", "Artificer"};
