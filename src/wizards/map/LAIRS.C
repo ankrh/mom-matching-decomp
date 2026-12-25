@@ -180,7 +180,7 @@ int far Ask_Enter_Lair(int lair)
 {
     int lair_type;
     int picture;
-    char *unused_text;      /* allocated, but never used */
+    char *unused_text;
     int guarded;
     int color_cycle;        /* 1 for a node: its picture's colors cycle */
     int enter;

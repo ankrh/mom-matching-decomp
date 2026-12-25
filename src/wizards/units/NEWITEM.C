@@ -391,7 +391,7 @@ int far Calc_Item_Cost(int item_idx)
 void far List_Known_Embeddable_Spells(void)
 {
     int realm_spell;
-    int unused;   /* set, never read; its store is in the code */
+    int unused;
     unsigned char spell;
     int i;
 

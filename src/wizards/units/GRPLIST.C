@@ -54,7 +54,7 @@ int far Show_Group_List(int unit, int pick_unit, int square_x, int square_y)
     group_list_bottom = group_list_rows_top + group_list_count * 19;
     group_list_top = 97 - group_list_bottom / 2;
     group_list_bottom = group_list_top + group_list_bottom;
-    unused_block = Allocate_First_Space_Block(screen_space, 1);   /* never used */
+    unused_block = Allocate_First_Space_Block(screen_space, 1);
     Set_Draw_To_Back_Page();
     Draw_Group_List();
     Zoom_Window(group_list_left, group_list_top, group_list_left + 238, group_list_bottom + 5,

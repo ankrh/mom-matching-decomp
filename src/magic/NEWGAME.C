@@ -42,7 +42,7 @@ int spell_pick_realm; /* index into spell_books */
 int load_screen_settings_control;
 int load_screen_settings_button; /* LOAD.LBX 12 */
 int save_slot_box; /* LOAD.LBX 9, behind each save slot */
-int starting_race; /* race of player 0's first city */
+int starting_race; /* race of the human player's first city */
 char unused_M8EA6[4];
 int all_picks_made; /* 1 when no picks are left, enabling OK */
 int ok_button_disabled; /* LOAD.LBX 8 or NEWGAME.LBX 43: the grayed OK button */
@@ -333,7 +333,7 @@ void far Draw_Load_Screen(void)
 {
     char chosen_colors[4] = { 0x66, 0x66, 0x66, 0x66 };
     char slot_colors[4] = { 0x60, 0x61, 0x60, 0x61 };
-    int unused_y; /* set and never read */
+    int unused_y;
     char copyright_colors[2];
     register int i;
     register int x;
@@ -769,7 +769,8 @@ void far Draw_Select_Wizard_Screen(void)
 }
 
 /* The Select Picture screen for a Custom wizard: the player picks one of the 14 portraits, which
-   also gives player 0 that wizard's name. Returns 3, on to Wizard's Name, or 1 on Esc, back to Select Wizard. */
+   also gives the human player that wizard's name. Returns 3, on to Wizard's Name, or 1 on Esc, back to
+   Select Wizard. */
 int far Select_Custom_Portrait(void)
 {
     int input;
@@ -824,7 +825,7 @@ int far Select_Custom_Portrait(void)
     return NEW_GAME_NAME;
 }
 
-/* The Wizard's Name screen: lets the player type player 0's name (up to 10 letters; left empty, the
+/* The Wizard's Name screen: lets the player type the human player's name (up to 10 letters; left empty, the
    name stays as it was). Returns -1 if left with Esc, to go back a screen, else 0. */
 int far Enter_Wizards_Name(void)
 {
@@ -854,7 +855,7 @@ int far Enter_Wizards_Name(void)
 }
 
 /*
- * Draws the Wizard's Name screen (Enter_Wizards_Name's redraw routine): player 0's portrait and name and,
+ * Draws the Wizard's Name screen (Enter_Wizards_Name's redraw routine): the human player's portrait and name and,
  * for a preset wizard rather than a Custom one, its spell books and retorts (setting WIZARD_SCREEN_NAMED).
  */
 void far Draw_Wizards_Name_Screen(void)
@@ -880,7 +881,7 @@ void far Draw_Wizards_Name_Screen(void)
     }
 }
 
-/* The Select Banner screen: the player picks player 0's banner. Returns 99, the new-game screens
+/* The Select Banner screen: the player picks the human player's banner. Returns 99, the new-game screens
    done, or 6 on Esc, back to Select Race.
    Changed in CP 1.60 (M797FIX): it loads the book pictures in the game's realm order (Nature,
    Sorcery, Chaos, Life, Death). */
@@ -955,7 +956,7 @@ int far Select_Banner(void)
 }
 
 /*
- * Draws the Select Banner screen (Select_Banner's redraw routine): player 0's portrait, name, spell
+ * Draws the Select Banner screen (Select_Banner's redraw routine): the human player's portrait, name, spell
  * books (Life, Sorcery, Nature, Death, Chaos in turn) and retorts beside the banner panel.
  * Changed in CP 1.60 (M797FIX): it draws the wizard's books with Draw_Preset_Spell_Books, in the
  * game's realm order.
@@ -1019,7 +1020,7 @@ int far Select_Race(void)
     char hovered_colors[2] = { 0x14, 0xB0 };
     char race_colors[2] = { 0x19, 0x32 };
     char race_shadow_colors[2] = { 0x02, 0x02 };
-    signed char *retorts; /* player 0's 18 retort flags, from alchemy on, in retort_names' order */
+    signed char *retorts; /* the human player's 18 retort flags, from alchemy on, in retort_names' order */
     int esc;
     register int i, j;
 
@@ -1121,7 +1122,7 @@ int far Select_Race(void)
 }
 
 /*
- * Draws the Select Race screen (Select_Race's redraw routine): player 0's portrait, name, spell
+ * Draws the Select Race screen (Select_Race's redraw routine): the human player's portrait, name, spell
  * books and retorts, and the Arcanian and Myrran race names, the Myrran ones grayed without the
  * Myrran retort.
  * Changed in CP 1.60 (M797FIX): it draws the wizard's books with Draw_Preset_Spell_Books, in the
@@ -1141,7 +1142,7 @@ void far Draw_Select_Race_Screen(void)
     char race_colors[2] = { 0x19, 0x32 };
     char disabled_colors[2] = { 0x19, 0x16 };
     char race_shadow_colors[2] = { 0x02, 0x02 };
-    signed char *retorts; /* player 0's 18 retort flags, from alchemy on, in retort_names' order */
+    signed char *retorts; /* the human player's 18 retort flags, from alchemy on, in retort_names' order */
     register int i, j;
 
     Draw_Picture(0, 0, screen_background);
@@ -1212,14 +1213,14 @@ void far Draw_Select_Race_Screen(void)
 }
 
 /*
- * Draws player 0's retorts as a shadowed list under the portrait, "A, B and C.", starting two
+ * Draws the human player's retorts as a shadowed list under the portrait, "A, B and C.", starting two
  * pixels higher when there are more than five.
  */
 void far Draw_Retort_List(void)
 {
     char shadow_colors[4] = { 0xBB, 0xBB, 0xBB, 0xBB };
     char text_colors[2] = { 0xB7, 0xB2 };
-    signed char *retorts; /* player 0's 18 retort flags, from alchemy on, in retort_names' order */
+    signed char *retorts; /* the human player's 18 retort flags, from alchemy on, in retort_names' order */
     int unused;
     int listed;
     int y;
@@ -1320,7 +1321,7 @@ int far Choose_Custom_Picks(void)
     int num_retorts;
     int *requirements; /* retort_requirements as one row of 18 * 7 */
     int realms_listed;
-    signed char *retorts; /* player 0's 18 retort flags, from alchemy on, in retort_names' order */
+    signed char *retorts; /* the human player's 18 retort flags, from alchemy on, in retort_names' order */
     char number_text[6];
     int two_pick_retorts[NUM_TWO_PICK_RETORTS] = {  /* their places */
         RETORT_PLACE_WARLORD, RETORT_PLACE_CHANNELER, RETORT_PLACE_DIVINE_POWER,
@@ -1521,7 +1522,7 @@ int far Choose_Custom_Picks(void)
 }
 
 /*
- * Draws the custom wizard's picks screen (Choose_Custom_Picks's redraw routine): sets player 0's spell
+ * Draws the custom wizard's picks screen (Choose_Custom_Picks's redraw routine): sets the human player's spell
  * books from the sliders as far as the 11 picks allow, works out which retorts may be picked,
  * drops those no longer allowed (setting PICK_ERROR_REQUIREMENTS), and draws the books, retorts and picks left.
  * Changed in CP 1.60 (M797FIX): its rows of books follow the game's realm order (Nature, Sorcery,
@@ -1546,7 +1547,7 @@ void far Draw_Custom_Picks_Screen(void)
     char disabled_colors[2] = { 0x19, 0x16 };
     char picked_colors[2] = { 0x16, 0xB2 };
     char retort_shadow_colors[2] = { 0x10, 0x10 };
-    signed char *retorts; /* player 0's 18 retort flags, from alchemy on, in retort_names' order */
+    signed char *retorts; /* the human player's 18 retort flags, from alchemy on, in retort_names' order */
     char text[20];
     /* by screen place: 1 where the retort needs no books, else set below when the books allow it */
     char retort_allowed[NUM_RETORTS] = { 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0 };
@@ -1832,7 +1833,7 @@ int far Select_Starting_Spells(void)
     int pick_row;
     int realm;
     int spell;
-    /* player 0's picks in the realm, in starting_spells[0]: 10 common, 2 uncommon, 1 rare; 0 for none */
+    /* the human player's picks in the realm, in starting_spells[0]: 10 common, 2 uncommon, 1 rare; 0 for none */
     int *picked_spells;
     int found;
     int *default_spells; /* the realm's default picks in default_starting_spells, laid out the same */
@@ -2042,7 +2043,7 @@ int far Select_Starting_Spells(void)
     return NEW_GAME_RACE;
 }
 
-/* Adds the Select <realm> Spells screen's controls for spell_pick_realm: for each rarity that player 0's
+/* Adds the Select <realm> Spells screen's controls for spell_pick_realm: for each rarity that the human player's
    books there give picks in, a block of 2x5 spell-name click areas (new_game_controls) and its 10 spells' help. */
 void far Add_Spell_Pick_Controls(void)
 {
@@ -2111,7 +2112,7 @@ void far Add_Spell_Pick_Controls(void)
 }
 
 /*
- * Draws the Select <realm> Spells screen (Select_Starting_Spells's redraw routine): player 0's name, spell
+ * Draws the Select <realm> Spells screen (Select_Starting_Spells's redraw routine): the human player's name, spell
  * books and retorts, the OK button and picks left, and the realm's spell lists (Draw_Spell_Pick_Lists).
  * Changed in CP 1.60 (M797FIX): it draws the wizard's books with Draw_Preset_Spell_Books, in the
  * game's realm order.
@@ -2183,7 +2184,7 @@ void far Draw_Select_Spells_Screen(void)
 
 /*
  * Draws the Select <realm> Spells screen's lists for spell_pick_realm: its title in the realm's
- * color, the portrait, and for each rarity player 0's books give picks in, a heading with the
+ * color, the portrait, and for each rarity the human player's books give picks in, a heading with the
  * number of picks and the 10 spells, those picked marked; sets picks_left to the picks unmade.
  */
 void far Draw_Spell_Pick_Lists(void)
@@ -2196,9 +2197,9 @@ void far Draw_Spell_Pick_Lists(void)
     int realm;
     int top;
     int spell;
-    /* player 0's picks in the realm, in starting_spells[0]: 10 common, 2 uncommon, 1 rare; 0 for none */
+    /* the human player's picks in the realm, in starting_spells[0]: 10 common, 2 uncommon, 1 rare; 0 for none */
     int *picked_spells;
-    int num_marked; /* counted but never read */
+    int unused_num_marked;
     int picked;
     int heading_tops[3] = { 26, 77, 128 };
     int heading_picture_tops[3] = { 37, 88, 139 };
@@ -2273,7 +2274,7 @@ void far Draw_Spell_Pick_Lists(void)
             Draw_String(167, heading_tops[block], text);
             /* NEWGAME.LBX 48 to 50, which Select_Starting_Spells loads */
             Draw_Picture(167, heading_picture_tops[block], new_game_pictures[block]);
-            num_marked = 0;
+            unused_num_marked = 0;
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
                     spell = realm * SPELLS_PER_REALM + j + i * 5 + 1;
@@ -2283,7 +2284,7 @@ void far Draw_Spell_Pick_Lists(void)
                     picked = -1;
                     for (k = 0; k < common_spell_picks[pick_row]; k++) {
                         if (unmarked_picks[k] == spell) {
-                            num_marked++;
+                            unused_num_marked++;
                             picked = 1;
                             unmarked_picks[k] = -1;
                             k = common_spell_picks[pick_row]; /* ends the search */
@@ -2319,7 +2320,7 @@ void far Draw_Spell_Pick_Lists(void)
             Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM);
             Draw_String(167, heading_tops[block], text);
             Draw_Picture(167, heading_picture_tops[block], new_game_pictures[block]);
-            num_marked = 0;
+            unused_num_marked = 0;
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
                     spell = realm * SPELLS_PER_REALM + j + i * 5 + SPELLS_PER_RARITY + 1;
@@ -2328,7 +2329,7 @@ void far Draw_Spell_Pick_Lists(void)
                     picked = -1;
                     for (k = 0; k < uncommon_spell_picks[pick_row]; k++) {
                         if (unmarked_picks[k] == spell) {
-                            num_marked++;
+                            unused_num_marked++;
                             picked = 1;
                             unmarked_picks[k] = -1;
                             k = uncommon_spell_picks[pick_row];
@@ -2364,7 +2365,7 @@ void far Draw_Spell_Pick_Lists(void)
             Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM);
             Draw_String(167, heading_tops[block], text);
             Draw_Picture(167, heading_picture_tops[block], new_game_pictures[block]);
-            num_marked = 0;
+            unused_num_marked = 0;
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
                     spell = realm * SPELLS_PER_REALM + j + i * 5 + SPELLS_PER_RARITY * 2 + 1;
@@ -2373,7 +2374,7 @@ void far Draw_Spell_Pick_Lists(void)
                     picked = -1;
                     for (k = 0; k < rare_spell_picks[pick_row]; k++) {
                         if (unmarked_picks[k] == spell) {
-                            num_marked++;
+                            unused_num_marked++;
                             picked = 1;
                             unmarked_picks[k] = -1;
                             k = rare_spell_picks[pick_row];
@@ -2394,7 +2395,7 @@ void far Draw_Spell_Pick_Lists(void)
     }
 }
 
-/* Makes player 0 the preset wizard of the given portrait: its spell books (reordered from the
+/* Makes the human player the preset wizard of the given portrait: its spell books (reordered from the
    preset's realm order), its retort if any, its name, and the default starting spells its books allow. */
 void far Set_Up_Preset_Wizard(int portrait)
 {

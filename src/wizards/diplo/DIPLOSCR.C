@@ -250,7 +250,7 @@ void far Run_Diplomacy_Menu(void)
  */
 void far Propose_Treaty(void)
 {
-    int choice, message, unused;
+    int choice, message, unused_treaty_bonus;
     int selectable[10];
     int result, i;  /* result: an ANSWER_ constant */
     choice = 0;
@@ -326,10 +326,10 @@ void far Propose_Treaty(void)
             } else {
                 /* BUG: a wizard is no harder to talk into war on a wizard it has a Wizard Pact or
                    Alliance with than on one it has no treaty with. The term for diplomacy_wizard's
-                   treaty with war_target, 30 a treaty level plus 150, is worked out into unused, but
+                   treaty with war_target, 30 a treaty level plus 150, is worked out into unused_treaty_bonus, but
                    Roll_Proposal_Acceptance is passed the relations plus 150 instead. Fixed in
                    CP 1.60 (IW042). */
-                unused = wizard_records[diplomacy_wizard].treaty[war_target] * 30 + 150;  /* never used */
+                unused_treaty_bonus = wizard_records[diplomacy_wizard].treaty[war_target] * 30 + 150;
                 result = Roll_Proposal_Acceptance(wizard_records[diplomacy_wizard].relations[war_target] +
                     150, INTEREST_TREATY);
             }
@@ -732,7 +732,7 @@ void far Draw_Diplomacy_Portrait(void)
  */
 void far Load_Diplomacy_Screen(void)
 {
-    int unused_relation_level;  /* computed, never used */
+    int unused_relation_level;
     int i;
     Fade_Music_And_Stop_Sound();
     Clear_Pictures_For_Diplomacy();
@@ -773,7 +773,7 @@ void far Load_Diplomacy_Screen(void)
    its frame, its DIPLOMAC appearing animation and the Relations images; again after a spell is learned. */
 void far Load_Diplomacy_Pictures(void)
 {
-    int appear_entry, unused_relation_level;  /* relation_level: computed, never used */
+    int appear_entry, unused_relation_level;
     int i;
     appear_entry = wizard_records[diplomacy_wizard].portrait + 24;
     unused_relation_level = (wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] + 100) / 20;

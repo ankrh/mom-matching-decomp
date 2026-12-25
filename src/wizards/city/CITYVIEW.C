@@ -1444,7 +1444,7 @@ void far Draw_Outpost_View(int city, int x, int y)
 {
     int map_x;
     int map_y;
-    int unused_plane;   /* read, never used */
+    int unused_plane;
     long seed;
 
     seed = Get_Random_Seed();

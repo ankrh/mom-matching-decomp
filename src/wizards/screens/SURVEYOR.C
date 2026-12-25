@@ -10,7 +10,7 @@ char *surveyor_site_name;   /* lair or node name, e.g. "Cave", "Chaos Node" */
    the square under the mouse, until Cancel or Esc; the plane switch lasts only while it is open. */
 void far Run_Surveyor_Screen(void)
 {
-    int unused_hovered;    /* set but never read */
+    int unused_hovered;
     int origin_x;   /* the minimap's top-left square */
     int origin_y;
     int saved_plane;

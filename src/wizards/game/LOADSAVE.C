@@ -150,7 +150,7 @@ void far Run_Load_Save_Screen(void)
  */
 void far Draw_Load_Save_Screen(void)
 {
-    int x, unused_y; /* y is set and never read */
+    int x, unused_y;
     char copyright_colors[2];
     int pressed, i;
     copyright_colors[0] = 0x22;

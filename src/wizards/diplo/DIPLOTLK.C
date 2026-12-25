@@ -74,7 +74,7 @@ int far Run_Wizard_Initiated_Diplomacy(void)
     }
     click_area = NO_CONTROL;
     /* LATENT BUG: a wizard that refused to talk would leave the player on a diplomacy screen that
-       could never be left. With no message pending (cur_message 0), Choose_Diplomacy_Opening may set
+       could never be left. With no message pending (cur_message MESSAGE_NONE), Choose_Diplomacy_Opening may set
        DIPLOMACY_REFUSED, for which the loop has no case that sets done; but Deliver_Diplomacy_Messages
        calls this only for a wizard with a message pending. */
     while (!done) {
@@ -179,7 +179,7 @@ int far Run_Wizard_Initiated_Diplomacy(void)
  * At each turn's end, the computer wizards' diplomacy among themselves: each pair that has met may,
  * by chance and mood, make a wizard pact or alliance, exchange spells, warm relations, make peace
  * or turn on each other; then each wizard joins its allies' wars. Does nothing while the human is
- * banished (casting the Spell of Return, spell 214); returns 0 then, else nothing.
+ * banished (casting the Spell of Return, SPELL_SPELL_OF_RETURN); returns 0 then, else nothing.
  * Changed in CP 1.60 (W076DIPL): each computer wizard considers breaking its treaty with, or
  * declaring war on, each other computer wizard every turn, not only on the turns its talks roll
  * comes up.
@@ -295,7 +295,7 @@ int far Get_Proposal_Reply(void)
 {
     int reply;
     int default_reply;
-    int unused_click_area;     /* set but never read */
+    int unused_click_area;
     int forget_it_reply;     /* the Forget It line of a spell exchange; -1000 for the others */
     int wording;
     char spell_name[80];
@@ -437,7 +437,7 @@ void far Draw_Diplomacy_Proposal_Screen(void)
 void far Build_Diplomacy_Message(int message, int wizard)
 {
     int i;
-    int unused;    /* set but never read */
+    int unused;
     int entry;     /* a copy of message */
     char buf[30];
     int pos = 0;

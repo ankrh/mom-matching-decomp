@@ -445,7 +445,7 @@ int far Draw_Move_Type_Icons(int x, int y, int unit)
  * planes: by Planar Travel, its own or its items', by Plane Shift, or through an Astral Gate. */
 int far Selected_Units_Can_Change_Planes(void)
 {
-    int unused, unit, at_astral_gate, can_change;	/* unused is set but never read */
+    int unused, unit, at_astral_gate, can_change;
     int i, none_selected;
     none_selected = 1;
     for (i = 0; i < num_cur_group_units && none_selected == 1; i++)
@@ -477,7 +477,7 @@ int far Selected_Units_Can_Change_Planes(void)
 }
 
 /* Returns 1 if the group's first unit stands on the square of a city, on either plane (Arcanus
- * looked at first), under the human player's (wizard 0's) Astral Gate, letting it change planes; else 0. */
+ * looked at first), under the human player's Astral Gate, letting it change planes; else 0. */
 int far Group_At_Astral_Gate(void)
 {
     int at_gate, unit, city;
@@ -486,7 +486,8 @@ int far Group_At_Astral_Gate(void)
     city = Find_City_At(unit_list[unit].x, unit_list[unit].y, PLANE_ARCANUS);
     if (city == -1)
         city = Find_City_At(unit_list[unit].x, unit_list[unit].y, PLANE_MYRROR);
-    if (city != -1 && city_list[city].city_spells[CITY_SPELL_ASTRAL_GATE] == 1)  /* Astral Gate cast by wizard 0 */
+    /* Astral Gate cast by the human player */
+    if (city != -1 && city_list[city].city_spells[CITY_SPELL_ASTRAL_GATE] == 1)
         at_gate = 1;
     return at_gate;
 }
@@ -496,7 +497,7 @@ int far Group_At_Astral_Gate(void)
  * Wind Walking unit's replace those of the units before it; 0 if none is selected. */
 int far Selected_Units_Moves(void)
 {
-    int i, unused_has_wind_walker, unused_wind_walker;	/* the last two are set but never read */
+    int i, unused_has_wind_walker, unused_wind_walker;
     int moves, unit;
     moves = 1000;
     unused_has_wind_walker = 0;

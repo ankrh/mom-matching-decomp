@@ -1020,7 +1020,7 @@ void far Trim_Combat_Rough_Ground(int site_kind)
 
 /* Picks each combat square's tile picture from its terrain and its neighbors': plain ground, its
    edges next to COMBAT_SQUARE_GROUND_2, that ground, rough ground in 16 shapes by which sides adjoin more, the
-   river's joined pieces, ocean and terrain 5. terrain_kind (Set_Up_Combat_Map's) goes unused. */
+   river's joined pieces, ocean and COMBAT_SQUARE_CLOUD. terrain_kind (Set_Up_Combat_Map's) goes unused. */
 void far Set_Combat_Map_Tiles(int unused_terrain_kind)
 {
     int north_west;
@@ -1403,8 +1403,8 @@ void far Combat_Square_To_Screen(int x, int y, int sub_x, int sub_y, int *screen
     *screen_y = sy;
 }
 
-/* Earth to Mud: turns the squares of terrain 0 or 2 in the 5x5 around combat square (x, y)
-   to mud, which costs 12 to cross by any movement but flying. */
+/* Earth to Mud: turns the squares of COMBAT_SQUARE_OPEN and COMBAT_SQUARE_GROUND_2 in the 5x5 around combat
+   square (x, y) to mud, which costs 12 to cross by any movement but flying. */
 void far Apply_Earth_To_Mud(int x, int y)
 {
     register int dx;

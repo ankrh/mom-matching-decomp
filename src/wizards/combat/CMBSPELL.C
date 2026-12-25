@@ -473,7 +473,7 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
             /* at sea, only creatures that fly or are non corporeal can be summoned */
             /* BUG: the player can cast Cracks Call in a battle at sea, though the spell book shows it
                uncastable there. Unlike Build_Combat_Spell_Book and Draw_Combat_Spell_Book_Page, nothing
-               here (or in Warn_Combat_Spell_Not_Castable) refuses SPELL_CRACKS_CALL at combat_terrain 6 */
+               here (or in Warn_Combat_Spell_Not_Castable) refuses SPELL_CRACKS_CALL at COMBAT_TERRAIN_WATER */
             if (spell_data[abs(spell)].type == SPELL_TYPE_SUMMONING && combat_terrain == COMBAT_TERRAIN_WATER &&
                 (unit_types[spell_data[abs(spell)].effect.w].movement_flags & ABILITY_FLYING) == 0 &&
                 (unit_types[spell_data[abs(spell)].effect.w].abilities & ABILITY_NON_CORPOREAL) == 0)

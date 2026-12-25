@@ -516,7 +516,7 @@ void far AI_Group_Send_Transports(int group, int dest_x, int dest_y)
     ai_own_groups[group].strength = -1;
 }
 
-/* Returns the distance from x, y to the nearest unit of the human player (wizard 0) on `plane`,
+/* Returns the distance from x, y to the nearest unit of the human player on `plane`,
    the larger of the column and row differences without wrapping, at most 100. */
 int far Unused_Nearest_Human_Distance(int x, int y, int plane)
 {
@@ -781,7 +781,7 @@ int far Unused_AI_Find_Free_Node_City(int player, int *city_out)
    Changed in CP 1.60 (W344AI): its bytes hold part of AI_Send_Water_Crossers's new code. */
 int far AI_Landmass_Has_Node_To_Meld(int player, int city)
 {
-    int unused;  /* set and never read, but the original's code stores to it */
+    int unused;
     int blocked;
     int group;
     int plane;

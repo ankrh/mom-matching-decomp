@@ -238,7 +238,7 @@ int far Items_Give_Wind_Walking(int unused_unit)
 /* 1 if the unit is a hero whose items give it Water Walking; else 0. */
 int far Items_Give_Water_Walking(int unit)
 {
-    long unused_flags;  /* stored and never read */
+    long unused_flags;
 
     if (unit_list[unit].hero_idx != -1) {
         unused_flags = Apply_Hero_Items(unit, battle_unit);
@@ -250,7 +250,7 @@ int far Items_Give_Water_Walking(int unit)
 /* 1 if the unit is a hero whose items give it Flight or Wind Walking; else 0. */
 int far Items_Give_Flight(int unit)
 {
-    long unused_flags;  /* stored and never read */
+    long unused_flags;
 
     if (unit_list[unit].hero_idx != -1) {
         unused_flags = Apply_Hero_Items(unit, battle_unit);
@@ -263,7 +263,7 @@ int far Items_Give_Flight(int unit)
    has the ability; else 0. */
 int far Unit_Has_Invisibility(int unit)
 {
-    long unused_flags;  /* stored and never read */
+    long unused_flags;
 
     if (unit_list[unit].hero_idx != -1) {
         unused_flags = Apply_Hero_Items(unit, battle_unit);
@@ -285,7 +285,7 @@ int far Unit_Has_Endurance(int unit)
 /* 1 if the unit is a hero whose items give it Planar Travel; else 0. */
 int far Items_Give_Planar_Travel(int unit)
 {
-    long unused_flags;  /* stored and never read */
+    long unused_flags;
 
     if (unit_list[unit].hero_idx != -1) {
         unused_flags = Apply_Hero_Items(unit, battle_unit);
@@ -299,7 +299,7 @@ int far Items_Give_Planar_Travel(int unit)
 int far Unit_Is_Non_Corporeal(int unit)
 {
     int type;
-    long unused_flags;  /* stored and never read */
+    long unused_flags;
 
     type = unit_list[unit].unit_type;
     if ((unit_types[type].abilities & ABILITY_NON_CORPOREAL) ||

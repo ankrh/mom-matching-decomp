@@ -254,14 +254,14 @@ void far Draw_Outpost_Screen(void)
    spells, their owners and controls; and empties screen_space. */
 void far Allocate_Outpost_Screen_Buffers(void)
 {
-    int unused;
+    int unused_block;
 
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
     city_spell_list = Near_Allocate_Next(NUM_CITY_SPELLS * sizeof(int));
     city_spell_owners = Near_Allocate_Next(NUM_CITY_SPELLS * sizeof(int));
     city_spell_controls = Near_Allocate_Next(NUM_CITY_SPELLS * sizeof(int));
-    unused = Allocate_First_Space_Block(screen_space, 1); /* the original stores the unused segment */
+    unused_block = Allocate_First_Space_Block(screen_space, 1); /* the original stores the unused_block segment */
 }
 
 /* Gives the box of the idx-th unit in the outpost screen's grid of units, five to a row;

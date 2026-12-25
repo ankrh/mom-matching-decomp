@@ -244,7 +244,7 @@ int far City_Production(int city)
     int k;
     int workers;
     int production;
-    int unused_owner;  /* set but not used */
+    int unused_owner;
     int plane;
     int gaias_blessing;
     int half_points_per_worker;
@@ -1770,7 +1770,7 @@ int far City_Production_Breakdown(int city, int *production)
     int idx;            /* a row, then one of the squares */
     int workers;
     int total;
-    int unused_owner;  /* set but not used */
+    int unused_owner;
     int plane;
     int gaias_blessing;
     int half_points_per_worker;

@@ -24,7 +24,7 @@ int ai_needs_melder; /* 1 if a node on the summoning circle's plane is not the A
 int far AI_Pick_Research_Spell(int player)
 {
     int *candidates;    /* research_spells: spell numbers, the first num_candidates of them filled */
-    int *unused_spell_books;   /* set and never used */
+    int *unused_spell_books;
     int pick;
     int adjusted_cost;
     int num_candidates;
@@ -34,7 +34,7 @@ int far AI_Pick_Research_Spell(int player)
     int mana;
     int skill;
     int ai_group;
-    long total_weight;  /* summed and never used */
+    long unused_total_weight;
     long max_weight;
     unsigned research_costs[8];
     long weights[8];    /* first the cost-based weight, lower is better; then turned to a chance */
@@ -145,14 +145,14 @@ int far AI_Pick_Research_Spell(int player)
         if (weights[i] > max_weight)
             max_weight = weights[i];
     }
-    total_weight = 0;
+    unused_total_weight = 0;
     for (i = 0; i < num_candidates; i++) {
         if (weights[i] != 0) {
             weights[i] = 52 - weights[i] * 50 / max_weight;  /* 2 for the heaviest .. 52 */
             if (weights[i] < 0)
                 weights[i] = 1;
         }
-        total_weight += weights[i];
+        unused_total_weight += weights[i];
     }
     pick = Pick_By_Long_Weight(weights, num_candidates);
     wizard_records[player].researching_spell = candidates[pick];
@@ -172,7 +172,7 @@ void far AI_Pick_Overland_Spell(int player)
     int kind;
     int slot;           /* never set: Start_Casting_Overland_Spell uses it only for the human player */
     int affordable;
-    char *unused_spell_status; /* set and never used */
+    char *unused_spell_status;
     int gold;
     int food;
     int mana;
@@ -237,14 +237,14 @@ void far AI_Pick_Overland_Spell(int player)
  */
 int far AI_Pick_Spell_Kind(int player)
 {
-    int unused_circle_landmass;  /* set and never used */
+    int unused_circle_landmass;
     int circle_plane;
-    int unused_circle_city;      /* set and never used */
+    int unused_circle_city;
     int has_melder;
     int fortress_landmass;
     int num_cities;
-    long own_strength;    /* summed and never used */
-    long enemy_strength;  /* summed and never used */
+    long unused_own_strength;
+    long unused_enemy_strength;
     char *spell_status;   /* by spell number */
     int hostile_weights[NUM_PLAYERS];  /* by place in ai_hostile_wizards */
     int kind_weights[12];
@@ -284,12 +284,12 @@ int far AI_Pick_Spell_Kind(int player)
         if (ai_needs_melder == 1)
             kind_weights[AI_SPELL_KIND_SUMMONING] += 30;
     }
-    own_strength = 0;
+    unused_own_strength = 0;
     for (i = 0; i < ai_num_own_groups; i++)
-        own_strength += ai_own_groups[i].strength;
-    enemy_strength = 0;
+        unused_own_strength += ai_own_groups[i].strength;
+    unused_enemy_strength = 0;
     for (i = 0; i < ai_num_enemy_groups; i++)
-        enemy_strength += enemy_groups[i].strength;
+        unused_enemy_strength += enemy_groups[i].strength;
     if (wizard_records[player].conjurer != 0 || wizard_records[player].channeler != 0)
         kind_weights[AI_SPELL_KIND_SUMMONING] = kind_weights[AI_SPELL_KIND_SUMMONING] * 3 / 2;
     if (Summoning_Circle_At_Fortress(player) == 0)
@@ -2028,7 +2028,7 @@ int far AI_Pick_Cloud_Of_Shadow_City(int owner, int *city)
 
 /*
  * The computer wizard's Spell Ward target: owner's most valuable city that lacks the ward against
- * the human player's (wizard 0's) first realm, else second, else one time in 10 a random ward.
+ * the human player's first realm, else second, else one time in 10 a random ward.
  * Stores the city in *city and the ward's realm (0 Nature .. 4 Death) in *realm and returns 1; else 0.
  * Changed in CP 1.60 (W236AI): the chance of a random ward is 1 in 25, not 1 in 10.
  */
@@ -2107,7 +2107,7 @@ int far AI_Pick_Spell_Ward_City(int owner, int *city, int *realm)
 }
 
 /*
- * The computer wizard's Consecration target: when the human player's (wizard 0's) first or second
+ * The computer wizard's Consecration target: when the human player's first or second
  * realm is Death or Chaos, else one time in 10, stores in *city owner's most valuable city without
  * Consecration and returns 1; else returns 0.
  */
@@ -2181,7 +2181,7 @@ int far AI_Quit_Spell_Not_Found(int spell)
    unless Death, Evil Omens if Life or Nature, Chaos Surge unless Chaos, Tranquility if Chaos, Life Force
    if Death), and all of them once its mana runs out.
    Changed in CP 1.60 (IW145): running out of mana no longer cancels all the computer's
-   enchantments, and it cancels Evil Omens when the human player (wizard 0) has Life or Nature
+   enchantments, and it cancels Evil Omens when the human player has Life or Nature
    books.
    Changed in CP 1.60 (W237AI): the computer cancels its Time Stop once its mana falls below 1424,
    not only at 0, clearing its caster, and no longer cancels Suppress Magic.
@@ -2511,7 +2511,7 @@ int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *u
         if (movement_spell != 1 && unit_list[i].unit_type == UNIT_FLOATING_ISLAND)
             continue;
         value = unit_types[unit_list[i].unit_type].upkeep;
-        unused_plane = unit_list[i].plane;  /* never used */
+        unused_plane = unit_list[i].plane;
         if (movement_spell == 1) {
             /* BUG: the computer never casts Water Walking, Flight or Planar Travel on its Settlers,
                as this weight is meant to make it do. Units that can Create Outpost were passed over
@@ -2533,7 +2533,7 @@ int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *u
     return 1;
 }
 /*
- * The computer wizard's Warp Node target: picks the human player (wizard 0) one time in 2, else
+ * The computer wizard's Warp Node target: picks the human player one time in 2, else
  * another wizard, stores in *node that wizard's most powerful node that is already warped (see the
  * BUGs below) and returns 1; else returns 0. Returns 0 too for a spell other than Warp Node.
  */
@@ -2814,7 +2814,7 @@ int far AI_Pick_Square_Spell_Target(int target_kind, int *out_x, int *out_y, int
         return AI_Pick_Natures_Cures_Square(owner, out_x, out_y, out_plane);
     else
         AI_Quit_Spell_Not_Found(spell);
-    unused_kind = target_kind;  /* never read */
+    unused_kind = target_kind;
 }
 /* The computer wizard's Ice Storm, Fire Storm, Black Wind or Stasis target: stores the square of the
    strongest enemy group within 2 squares of one of owner's cities (3 with City Walls, 5 with an
@@ -3022,7 +3022,7 @@ int far AI_Pick_Enchant_Road_Square(int owner, int *out_x, int *out_y, int *out_
 }
 /*
  * The computer wizard's Disenchant True or Disenchant Area target: one time in 2 a human player's
- * (wizard 0's) city with Flying Fortress, else owner's most powerful warped node, else owner's most
+ * city with Flying Fortress, else owner's most powerful warped node, else owner's most
  * valuable city under Chaos Rift, Evil Presence, Cursed Lands or Famine, else the costliest enchanted
  * unit of the human player on the landmass of owner's fortress. Stores its square and returns 1; else 0.
  */
@@ -3344,29 +3344,29 @@ int far AI_Pick_Spell_Ward_Target(int *city, int *realm, int player)
 {
     return AI_Pick_Spell_Ward_City(player, city, realm);
 }
-/* Whether owner has more cities on Myrror than the human player (wizard 0): 1 if so, else 0. */
+/* Whether owner has more cities on Myrror than the human player: 1 if so, else 0. */
 int far More_Myrror_Cities_Than_Human(int owner)
 {
     int i;
     int own_myrror;
-    int own_arcanus;
-    int human_arcanus;
+    int unused_own_arcanus;
+    int unused_human_arcanus;
     int human_myrror;
 
-    own_arcanus = 0;
+    unused_own_arcanus = 0;
     own_myrror = 0;
     /* BUG: whether a computer wizard weighs Planar Seal goes by whatever the stack held, not by
-       the human player's cities on Myrror. human_arcanus and human_myrror are never set to 0, so
+       the human player's cities on Myrror. unused_human_arcanus and human_myrror are never set to 0, so
        the human's cities are counted on top of it. */
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == PLAYER_HUMAN) {
             if (city_list[i].plane == PLANE_ARCANUS)
-                human_arcanus++;
+                unused_human_arcanus++;
             else
                 human_myrror++;
         } else if (city_list[i].owner == owner) {
             if (city_list[i].plane == PLANE_ARCANUS)
-                own_arcanus++;
+                unused_own_arcanus++;
             else
                 own_myrror++;
         }

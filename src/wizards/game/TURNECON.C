@@ -528,7 +528,7 @@ int far Dissipate_Unit_Spells(int player, int mana_upkeep)
     } else {
         divisor = 1;
     }
-    unused = 0x95D0;  /* a store the original made and never read */
+    unused = 0x95D0;
     for (unit = 0; unit < unit_count && wizard_records[player].mana < mana_upkeep; unit++) {
         if (unit_list[unit].owner != player) {
             continue;

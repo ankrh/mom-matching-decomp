@@ -12,7 +12,7 @@ void far Delete_Dead_Units(void)
     register int unit;
     int player;
     int hero;
-    int unused_unit_type;  /* read and never used; the original reads it */
+    int unused_unit_type;
     unit = 0;
     while (unit < unit_count) {
         unused_unit_type = unit_list[unit].unit_type;

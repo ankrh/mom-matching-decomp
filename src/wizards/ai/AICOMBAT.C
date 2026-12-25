@@ -127,7 +127,7 @@ void far AI_Carry_Out_Battle_Unit_Order(int unit, int front_x, int front_y)
 
     /* BUG: a computer caster whose spell comes to nothing, when its side holds to no front square, may
        stop short of the enemy it then goes for. Given (0, 0), it takes the square of its target_idx, mostly
-       -1 for order 0x6C, and battle_units[-1] wraps to memory far past the table in its segment: that stray
+       -1 for ACTION_CAST, and battle_units[-1] wraps to memory far past the table in its segment: that stray
        square limits its moves in AI_Move_Battle_Unit_Along_Path. */
     if (front_x == 0 && front_y == 0) {
         front_x = battle_units[battle_units[unit].target_idx].x;
@@ -498,7 +498,7 @@ int far AI_Set_Battle_Unit_Target(int unit, int no_cast)
     int order;                  /* AI_Pick_Battle_Unit_Target's: ACTION_NONE attack target, ACTION_NO_CAST the same but
                                    no ACTION_CAST, else a special order */
     int ranged;
-    int unused_player;                 /* set, never read */
+    int unused_player;
     int i;
 
     if (battle_units[unit].status != BATTLE_ACTIVE)

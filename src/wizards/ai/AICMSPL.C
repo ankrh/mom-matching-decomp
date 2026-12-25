@@ -346,7 +346,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         score += damage_score[odds];
         break;
     case SPELL_WORD_OF_RECALL:
-        /* Word of Recall: not banished, nor for wizard 0 (the human); with a unit of player's costing
+        /* Word of Recall: not banished, nor for the human; with a unit of player's costing
            200 or more, when losing (odds below 2) or when the unit is near death */
         if (wizard_records[player].casting_spell == SPELL_SPELL_OF_RETURN) {
             score = -100;
@@ -967,7 +967,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         score = 0;
         count2 = 0;
         for (i = 0; i < num_battle_units; i++) {
-            /* count2 counts the units, live or not, of any side but wizard 0's (the human's) without
+            /* count2 counts the units, live or not, of any side but the human's without
                Invisibility; 150 more when there is none */
             if (!(battle_units[i].combat_enchantments & ENCHANTMENT_INVISIBILITY)
                 && !(battle_units[i].item_enchantments & ENCHANTMENT_INVISIBILITY)

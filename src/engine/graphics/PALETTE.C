@@ -89,7 +89,7 @@ same3:
 }
 
 /*
- * Builds color-remap table 0 (remap_tables_seg), the shade Draw_Rectangle_Effect's mode 3 darkens
+ * Builds color-remap table 0 (remap_tables_seg), the shade Draw_Rectangle_Effect's RECTANGLE_DARKEN darkens
  * with: each color flagged in the shadow palette maps to the flagged entry nearest that color
  * shaded 50% toward black, and the table's other bytes stay as they were. Callers flag the colors
  * to shade (most often 0-0xDF) just before.
@@ -335,13 +335,13 @@ void far Step_Color_Cycle(int *first_end, int *second_end)
  */
 void far Unused_Fill_Palette_Gradient(int first, int count, int r1, int g1, int b1, int r2, int g2, int b2)
 {
-    int data_seg; /* DS, stored but not used */
+    int unused_data_seg; /* DS, stored but not used */
     int red, green, blue;
     int offset; /* the entry's first color byte */
     int i;
     /* Assembly: DS copy (ASSEMBLY.md). */
     asm mov ax, ds
-    asm mov data_seg, ax
+    asm mov unused_data_seg, ax
     for (i = 0; i < count; i++) {
         /* LATENT BUG: a gradient of one entry would stop the game with a divide error. Each
            color is divided by count - 1, which is 0 for a count of 1; nothing calls

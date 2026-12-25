@@ -837,7 +837,7 @@ void far Replace_Known_Research_Spell(int faded)
     spell = abs(wizard_records[PLAYER_HUMAN].researching_spell);
     /* LATENT BUG: with no spell being researched, the player could be made to choose research with
        nothing left to choose. For researching_spell 0 this reads spell_status[0][-1], the high byte
-       of researching_spell itself, which is then 0, never 2 (known). */
+       of researching_spell itself, which is then 0, never SPELL_STATUS_KNOWN. */
     if (wizard_records[PLAYER_HUMAN].spell_status[(spell - 1) / SPELLS_PER_REALM][(spell - 1) % SPELLS_PER_REALM]
         == SPELL_STATUS_KNOWN) {
         if (fade == 1) {

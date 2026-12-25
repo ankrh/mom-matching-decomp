@@ -50,9 +50,9 @@ void far Run_Combat_Unit_View(int x, int y, int left, int top, int right, int bo
    rectangle left, top, right, bottom, then loads the main screen's pictures again. */
 void far Run_Overland_Unit_View(int x, int y, int left, int top, int right, int bottom, int mode, int unit)
 {
-    int unused;
+    int unused_block;
     Load_Pictures_For_Unit_View();
-    unused = Allocate_First_Space_Block(screen_space, 1); /* the original stores the unused segment */
+    unused_block = Allocate_First_Space_Block(screen_space, 1); /* the original stores the unused_block segment */
     Mark_Space(screen_space);
     Allocate_Unit_View_Buffers();
     unit_view_no_zoom = 0;
@@ -145,7 +145,7 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
         debug_hotkey = Add_Hotkey("X");
         Set_Ability_Help(unit_abilities, num_abilities, 0);
         input = Get_Input();
-        unused_hovered = Get_Hovered_Control();  /* never read */
+        unused_hovered = Get_Hovered_Control();
         if (input == debug_hotkey) {}  /* the X debug hotkey does nothing here */
         Scroll_Unit_Abilities(input, &num_shown);
         /* a hero's item slot, right-clicked (Get_Input gives the control negated): its item's popup */

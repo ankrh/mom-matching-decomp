@@ -53,7 +53,7 @@ void far Run_Main_Screen(void)
     int group_x; /* the square of the last own unit clicked on the map */
     int group_y;
     int x_key;
-    int unused_no_key; /* set and never read */
+    int unused_no_key;
     int unused_exclamation_key;
     int unused_at_sign_key;
     int center_key;

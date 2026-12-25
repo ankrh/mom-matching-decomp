@@ -80,7 +80,7 @@ int far Cast_Summon_Hero_Or_Champion(int player, int kind)
        Death spells, and both summonings are Arcane. */
 }
 /*
- * Casts Incarnation for player: the Chosen (hero 34) for a free hero slot, offered to the human,
+ * Casts Incarnation for player: the Chosen for a free hero slot, offered to the human,
  * joining a computer wizard. Returns 0 if no slot, no room, or the Chosen was already had.
  * Changed in CP 1.60 (W473FEAT): the unit limits it checks are 1950 and 1980 instead of 950 and
  * 980.
@@ -685,7 +685,7 @@ void far Great_Wasting_Corrupt_Land(int player)
     int x;
     int y;
     int plane;
-    void *unused_1;  /* allocated and never used */
+    void *unused_1;
     void *unused_2;
     register int city;
     int ok;

@@ -334,8 +334,8 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
     return 1;
 }
 /*
- * Plays the loaded LBX entry at segment entry_seg: music (type 1, XMIDI, with its
- * timbres from the FAT. file) only with playback_mode PLAY_MUSIC_AND_SOUNDS, a sound (type 2, VOC) also
+ * Plays the loaded LBX entry at segment entry_seg: music (ENTRY_MUSIC, XMIDI, with its
+ * timbres from the FAT. file) only with playback_mode PLAY_MUSIC_AND_SOUNDS, a sound (ENTRY_SOUND, VOC) also
  * with PLAY_SOUNDS. A bad entry quits through Quit_With_Sound_Error (9..16); returns 1 when nothing is
  * played (else no value).
  */
@@ -543,13 +543,13 @@ void far Shutdown_Sound_Drivers(void)
 }
 
 /* Sets playback_mode from mode (a PLAY_ constant), as far as the
-   drivers allow; modes 0 and 1 stop the music. */
+   drivers allow; PLAY_NOTHING and PLAY_SOUNDS stop the music. */
 void far Unused_Set_Playback_Mode(int mode)
 {
-    /* LATENT BUG: with no music driver but a digi driver, mode 0 would leave the digitized
-       sound on and modes 1 and 2 would turn it off. The cases test music_driver != DRIVER_NONE for any
-       sound, though Init_Sound_Drivers plays music_driver 0 with a digi driver as digitized
-       sound only (playback_mode 1); nothing calls this routine */
+    /* LATENT BUG: with no music driver but a digi driver, PLAY_NOTHING would leave the digitized
+       sound on and the other two would turn it off. The cases test music_driver != DRIVER_NONE for any
+       sound, though Init_Sound_Drivers plays DRIVER_NONE with a digi driver as digitized
+       sound only (PLAY_SOUNDS); nothing calls this routine */
     switch (mode) {
     case PLAY_NOTHING:
         if (music_driver != DRIVER_NONE) {

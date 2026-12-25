@@ -41,7 +41,7 @@ void far Draw_Income_Panel(void)
 {
     int gold, food, mana;
     char colors[4];
-    int unused[6];  /* filled but never read; kept for the stack frame */
+    int unused[6];
     /* the event shown: 0 Blue, 1 Red, 2 Green Conjunction, 3 Bad Moon, 4 Good Moon, 5 Mana Short; -1 none
        */
     int event;

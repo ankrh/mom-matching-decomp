@@ -100,7 +100,7 @@ int far Attack_Immunity_Flags(int unit, int attack_mode)
         if (battle_units[unit].ranged_attack_type / 10 == RANGED_KIND_MAGIC)  /* a magical attack */
             immunities = immunities | ABILITY_MAGIC_IMMUNITY;
         /* BUG: Weapon Immunity does not guard against a Thrown attack with normal weapons. The test
-           "ranged_attack_type / 10 == RANGED_THROWN" never holds for a signed char (Thrown, type 100, gives
+           "ranged_attack_type / 10 == RANGED_THROWN" never holds for a signed char (RANGED_THROWN itself gives
            10), so no Thrown attack gets ABILITY_WEAPON_IMMUNITY. Fixed in CP 1.60 (W152FIX). */
         if ((battle_units[unit].ranged_attack_type / 10 < RANGED_KIND_MAGIC
             || battle_units[unit].ranged_attack_type / 10 == RANGED_THROWN) &&
@@ -307,7 +307,7 @@ int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_m
     front_damage = battle_units[defender].front_figure_damage;
     enchantments = unit_list[battle_units[defender].unit_idx].enchantments |
         battle_units[defender].combat_enchantments | battle_units[defender].item_enchantments;
-    unused = 0;  /* set here and per figure, never read */
+    unused = 0;
     strength = 0;
     damage = 0;
     to_hit = battle_units[attacker].to_hit;

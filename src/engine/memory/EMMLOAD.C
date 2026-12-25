@@ -101,7 +101,7 @@ int far Load_LBX_File_To_EMM(char *name, int reserved)
     int chunk;
     int page;
     long size;
-    long offset;   /* counted up and never read, as the code has it */
+    long unused_offset;
     char file_name[20];
     char emm_name[20];
     register int i;
@@ -139,14 +139,14 @@ int far Load_LBX_File_To_EMM(char *name, int reserved)
                 if (page_frame != 0) {
                     file_handle = LBX_Open(file_name);
                     if (file_handle != 0) {
-                        offset = 0;
+                        unused_offset = 0;
                         chunk = EMM_PAGE_SIZE;
                         while (size >= EMM_PAGE_SIZE) {
                             size -= EMM_PAGE_SIZE;
                             EMM_Map_Four_Pages(handle, page);
                             LBX_Read_Segment(page_frame, chunk, file_handle);
                             page++;
-                            offset += EMM_PAGE_SIZE;
+                            unused_offset += EMM_PAGE_SIZE;
                         }
                         if (size > 0) {
                             chunk = size;
@@ -338,7 +338,7 @@ void far Load_Entry_Part_To_EMM_By_Header(char *name, int entry, int second_head
 }
 /*
  * Loads entry of LBX file name, if it is in EMM, counted in its first or second header, into new
- * space, space seg or the end of space seg (mode 0, 1, 2); returns the segment, or 0. A picture in
+ * space, space seg or the end of space seg (mode, a LOAD_ constant); returns the segment, or 0. A picture in
  * reserved EMM stays there: only its header is loaded, by Load_Reserved_EMM_Picture.
  */
 int far Load_EMM_LBX_Entry(char *name, int entry, unsigned seg, int mode, int second_header)
@@ -431,7 +431,7 @@ int far Load_EMM_LBX_Entry(char *name, int entry, unsigned seg, int mode, int se
 }
 /*
  * Loads the 16-byte header of picture entry of LBX file name, in reserved EMM under handle, into one
- * new paragraph, paragraph of space seg or paragraph at its end (mode 0, 1, 2), and points it at the
+ * new paragraph, paragraph of space seg or paragraph at its end (mode, a LOAD_ constant), and points it at the
  * picture's data in EMM (handle, 16K page, offset); returns its segment. second_header is unused.
  */
 int far Load_Reserved_EMM_Picture(int handle, char *name, int entry, unsigned seg, int mode, int unused_second_header)
@@ -489,7 +489,7 @@ int far Load_Reserved_EMM_Picture(int handle, char *name, int entry, unsigned se
 }
 /*
  * Loads records first..first+count-1 of entry of LBX file name, if it is loaded into EMM, into new
- * space, space seg or the end of space seg (mode 0, 1, 2); returns the segment, or 0 if it is not in
+ * space, space seg or the end of space seg (mode, a LOAD_ constant); returns the segment, or 0 if it is not in
  * EMM, the entry, record size or count does not fit, or there is no room.
  */
 int far Load_EMM_LBX_Records(char *name, int entry, unsigned seg, int mode, int first, int count, int record_size)
@@ -579,10 +579,10 @@ int far Load_EMM_LBX_Records(char *name, int entry, unsigned seg, int mode, int 
    or count does not fit. */
 int far Read_EMM_LBX_Records(char *name, int entry, void *buf, int first, int count, int record_size)
 {
-    int unused = 0;   /* set and never read, as the code has it */
+    int unused = 0;
     int num_entries;
     int chunk;
-    int unused_paras;   /* computed and never used, as the code has it */
+    int unused_paras;
     unsigned entry_record_size;
     unsigned num_records;
     long start;
@@ -888,7 +888,7 @@ void far Unused_Reload_LBX_To_EMM(char *name, int handle)
     int chunk;
     int page;
     long size;
-    long offset;   /* counted up and never read, as the code has it */
+    long unused_offset;
     unsigned handle_pages;
     char file_name[14];
     register int i;
@@ -920,14 +920,14 @@ void far Unused_Reload_LBX_To_EMM(char *name, int handle)
            so. LBX_Open is given name as passed, not file_name; nothing calls Unused_Reload_LBX_To_EMM. */
         file_handle = LBX_Open(name);
         if (file_handle != 0) {
-            offset = 0;
+            unused_offset = 0;
             chunk = EMM_PAGE_SIZE;
             while (size >= EMM_PAGE_SIZE) {
                 size -= EMM_PAGE_SIZE;
                 EMM_Map_Four_Pages(handle, page);
                 LBX_Read_Segment(page_frame, chunk, file_handle);
                 page++;
-                offset += EMM_PAGE_SIZE;
+                unused_offset += EMM_PAGE_SIZE;
             }
             if (size > 0) {
                 chunk = size;

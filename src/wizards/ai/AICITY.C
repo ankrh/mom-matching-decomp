@@ -229,7 +229,7 @@ int far AI_Choose_City_Production(int player, int city)
    Hall and then Granary first. */
 void far AI_Choose_Neutral_Production(int city)
 {
-    int num_supported, num_units, num_choices, pick, build_units, unused_landmass;  /* landmass is never read */
+    int num_supported, num_units, num_choices, pick, build_units, unused_landmass;
     int choices[50];
     int weights[50];
     int i;

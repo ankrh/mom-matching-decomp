@@ -29,12 +29,12 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
 {
     int done;
     int input;
-    int unused_hovered; /* never read */
+    int unused_hovered;
     int x; /* a cell's screen position, or the minimap's top left square */
     int y;
     int redraw;
     int result;
-    int unused_1, unused_2, unused_3; /* set each pass, never read */
+    int unused_1, unused_2, unused_3;
     int garrison_count;
     int garrison[MAX_STACK_UNITS];
     int occupant, valid; /* occupant: unit, MAP_VIEW_CITY + city or MAP_VIEW_NODE + node, as in map_view_squares */
@@ -635,7 +635,7 @@ void far Set_Spell_Target_Mouse_Regions(void)
    Cancel panel below; steps casting_cycle_down and casting_cycle_up on through 0..3. */
 void far Draw_Casting_Panel(void)
 {
-    char cycle_colors[8]; /* filled but never used */
+    char unused_cycle_colors[8];
     int first_color, i;
     char font_colors[4];
     int cycle_length;
@@ -644,7 +644,7 @@ void far Draw_Casting_Panel(void)
     first_color = 0x7C;
     cycle_length = 4;
     for (i = 0; i < cycle_length; i++)
-        cycle_colors[i] = first_color + i;
+        unused_cycle_colors[i] = first_color + i;
     Draw_Picture(240, 76, casting_panel_picture);
     Draw_Picture(240, 173, cancel_panel_picture);
     font_colors[0] = 0x08;

@@ -27,7 +27,7 @@ void far Queue_New_Contact_Greetings(void)
  * declaration of war, at war a peace proposal, and pleased a treaty or spell exchange proposal, or it
  * picks whom to ask the human to war on. With none, it may still turn on the human or react to the
  * human's units near its cities. Does nothing while the human is banished (casting the Spell of
- * Return, spell 214). Returns 0 then, else nothing.
+ * Return, SPELL_SPELL_OF_RETURN). Returns 0 then, else nothing.
  * Changed in CP 1.60 (W081DIPL): a queued gold reward message is kept as it is, and final war no
  * longer clears the wizard's message.
  * Changed in CP 1.60 (W083DIPL): an angered wizard follows up its anger more often, on 1-25 instead
@@ -155,7 +155,7 @@ int far Consider_Treaty_Break_Or_War(int target, int wizard)
     if (!(wizard_records[target].treaty[wizard] < TREATY_WAR &&
         wizard_records[target].contacted[wizard] == 1 && wizard_fortresses[target].active != 0))
         return 0;
-    /* only the human (wizard 0) has peace treaty turns to wait out */
+    /* only the human has peace treaty turns to wait out */
     if (wizard_records[wizard].personality == PERSONALITY_CHAOTIC && Roll_Die(300) <= game_difficulty &&
         (target != 0 || wizard_records[target].peace_turns[wizard] < 1)) {
         wizard_records[target].diplomacy_message[wizard] = MESSAGE_DECLARES_WAR_FROM_BOREDOM;

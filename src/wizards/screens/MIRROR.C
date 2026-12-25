@@ -73,7 +73,7 @@ void far Run_Mirror_Screen(int wizard, int x1, int y1, int x2, int y2)
 void far Draw_Mirror_Page(void)
 {
     int i;
-    int unused;             /* set, never read */
+    int unused;
     int books_left;
     int hero_unit;
     signed char *retorts;   /* the wizard's 18 retort flags, Alchemy first */

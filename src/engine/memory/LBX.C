@@ -180,9 +180,9 @@ int far Load_LBX_Entry_By_Mode(char *name, int entry, unsigned space, int mode, 
             if (Far_Peek_Word(space, SPACE_HDR_SIZE) - 1 < num_blocks) {
                 /* LATENT BUG: an entry too large for the space it is loaded into would quit with
                    "was not properly allocated or has been corrupted", not "Allocation too small by
-                   N pages". Quit_With_LBX_Error is passed error 4, which does not show the
-                   shortfall passed with it, where Load_Reserved_EMM_Picture passes 5; every space
-                   the game loads an entry into is large enough for it. */
+                   N pages". Quit_With_LBX_Error is passed LBX_ERROR_SPACE_CORRUPTED, which does not show the
+                   shortfall passed with it, where Load_Reserved_EMM_Picture passes
+                   LBX_ERROR_SPACE_TOO_SMALL; every space the game loads an entry into is large enough for it. */
                 Quit_With_LBX_Error(name, LBX_ERROR_SPACE_CORRUPTED, entry,
                     num_blocks - Far_Peek_Word(space, SPACE_HDR_SIZE) + 1);
             }
@@ -331,9 +331,9 @@ int far Load_LBX_Records_By_Mode(char *name, int entry, unsigned space, int mode
             if (Far_Peek_Word(space, SPACE_HDR_SIZE) - 1 < num_blocks) {
                 /* LATENT BUG: records too large for the space they are loaded into would quit with
                    "was not properly allocated or has been corrupted", not "Allocation too small by
-                   N pages". Quit_With_LBX_Error is passed error 4, which does not show the
-                   shortfall passed with it, where Load_Reserved_EMM_Picture passes 5; only
-                   Unused_Load_Records_Into_Space, which nothing calls, passes mode 1. */
+                   N pages". Quit_With_LBX_Error is passed LBX_ERROR_SPACE_CORRUPTED, which does not show the
+                   shortfall passed with it, where Load_Reserved_EMM_Picture passes LBX_ERROR_SPACE_TOO_SMALL; only
+                   Unused_Load_Records_Into_Space, which nothing calls, passes LOAD_TO_SPACE. */
                 Quit_With_LBX_Error(name, LBX_ERROR_SPACE_CORRUPTED, entry,
                     num_blocks - Far_Peek_Word(space, SPACE_HDR_SIZE) + 1);
             }

@@ -418,7 +418,7 @@ int far Start_Conquest_Effect(void)
  */
 int far Draw_Conquest_Effect(int forward)
 {
-    int unused_frame_count; /* unused */
+    int unused_frame_count;
     int frame;
 
     if (conquest_conqueror == PLAYER_NEUTRAL) {

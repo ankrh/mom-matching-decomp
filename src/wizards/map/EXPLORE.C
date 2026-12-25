@@ -98,7 +98,7 @@ void far Draw_Unexplored_Squares(int left, int top, int width, int height, int m
                 wrapped_x = x - MAP_WIDTH;
             else
                 wrapped_x = x;
-            unused_terrain = square_terrain[plane][y][wrapped_x];    /* unused, but the original reads it */
+            unused_terrain = square_terrain[plane][y][wrapped_x];
             explored = square_explored[plane][y][wrapped_x];
             if (explored != 0 && explored != SQUARE_EXPLORED_FULLY)
                 Draw_Picture(screen_x, screen_y, unexplored_edge_pictures[explored]);

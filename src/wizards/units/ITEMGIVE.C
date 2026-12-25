@@ -228,7 +228,7 @@ void far AI_Fill_Empty_Hero_Slots(int player, int hero_idx, int *pool, int *pool
     int best;
     int count;
     int worth;
-    int unused_unit_type;  /* set but unused */
+    int unused_unit_type;
     int i;
 
     count = *pool_count;

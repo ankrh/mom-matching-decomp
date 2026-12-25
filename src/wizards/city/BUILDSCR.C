@@ -98,7 +98,7 @@ void far Run_Build_Screen(void)
     Load_Build_Choice_Figure();
     unused_C004 = 0;
     skip_draw = 0;
-    unused_first_frame = 1;  /* never read, but in the original */
+    unused_first_frame = 1;
     Clear_Controls();
     Set_Draw_To_Back_Page();
     Copy_Shown_Page_To_Back_Page();
@@ -117,7 +117,7 @@ void far Run_Build_Screen(void)
         Add_Build_Screen_Controls();
         escape_control = Add_Hotkey("\033");
         input = Get_Input();
-        unused_hovered = Get_Hovered_Control();  /* never read */
+        unused_hovered = Get_Hovered_Control();
         if (input == build_cancel_control || input == escape_control) {
             Play_Click_Sound();
             done = 1;
@@ -220,7 +220,7 @@ void far Add_Build_Screen_Controls(void)
 {
     int x, y, right, bottom, unused, unit_row;
     register int i, building_row;
-    unused = 0;  /* never read, but in the original */
+    unused = 0;
     building_row = 0;
     unit_row = 0;
     for (i = 0; i < num_build_choices; i++) {
@@ -280,7 +280,7 @@ void far Draw_Build_Screen_Contents(void)
     x = build_screen_x;
     y = build_screen_y;
     unused_C004 = 0;
-    unused_x1 = x + build_unused_x1;  /* the four unused_ are never read, but in the original */
+    unused_x1 = x + build_unused_x1;
     unused_y1 = y + build_unused_y1;
     Set_Font(2, 1, 0, 0);
     unused_x2 = x + build_unused_x2;
@@ -428,19 +428,19 @@ void far List_Building_Allows(int building, int *count, int *list)
    choices in all. Recounts num_buildings. */
 void far List_Build_Choices(int city, int *num_choices, int *num_supported, int *num_units, int *list)
 {
-    int k, terrain, forbidden, race, num_built, first_building;
+    int k, terrain, forbidden, race, unused_num_built, first_building;
     int i, n;
 
     race = city_list[city].race;
     n = 0;
     city_list[city].num_buildings = 0;
-    num_built = 0;  /* counted but not used */
+    unused_num_built = 0;
     /* a building's state: NOT_BUILT, REPLACED, BUILT or SOLD */
     for (i = 1; i < NUM_BUILDINGS; i++) {
         if (city_list[city].buildings[i] != NOT_BUILT)
             city_list[city].num_buildings += 1;
         if (city_list[city].buildings[i] == BUILT)
-            num_built++;
+            unused_num_built++;
     }
     for (i = UNIT_TRIREME; i < NUM_UNIT_TYPES && n < 12; i++) {
         if ((unit_types[i].race == race || unit_types[i].race == RACE_NONE)

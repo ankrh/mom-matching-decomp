@@ -237,7 +237,7 @@ int far Consider_War_Or_Propose_Peace(int wizard)
  */
 void far Recover_Interests_Clear_Messages(void)
 {
-    int unused_message;    /* read and never used */
+    int unused_message;
     int target;
     int other, player;
 

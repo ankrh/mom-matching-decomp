@@ -807,7 +807,7 @@ void far Add_City_Resource_Controls(int city, int x, int y)
 {
     int k;  /* the surplus's left edge; for a one-part row, its city_resource_controls index */
     int food_difference;
-    int unused_gold_difference;  /* unused */
+    int unused_gold_difference;
     int row_totals[NUM_RESOURCES];
     int icon_x;
     int amount;
@@ -905,7 +905,7 @@ void far Add_City_Resource_Controls(int city, int x, int y)
 void far Draw_City_Resources(int city, int x, int y)
 {
     int food_difference;
-    int unused_gold_difference;  /* unused */
+    int unused_gold_difference;
     int row_totals[NUM_RESOURCES];
     int icon_x;
     int amount;
@@ -1100,7 +1100,7 @@ void far Draw_Production_Progress(int city)
 void far List_City_Spells(int city, int *spells, int *owners, int *count)
 {
     int pass;
-    int unused_city_owner; /* unused, but loaded */
+    int unused_city_owner;
     signed char far *casters;
     int i;
     int n;

@@ -1773,7 +1773,7 @@ int far Try_Lay_River(int plane)
     int end_y;
     int xs[30];
     int ys[30];
-    int steps[30]; /* written, never read */
+    int unused_steps[30];
 
     x = Roll_Die(52) + 4;
     y = Roll_Die(32) + 4;
@@ -1798,7 +1798,7 @@ int far Try_Lay_River(int plane)
     tries = 0;
     direction = Roll_Die(4) - 1;
     last_step = -1;
-    steps[0] = direction;
+    unused_steps[0] = direction;
     while (done == 0) {
         /* each step keeps the river's direction, or on a 1-in-2 roll any other but back */
         do {
@@ -1809,7 +1809,7 @@ int far Try_Lay_River(int plane)
                 step = Roll_Die(4) - 1;
                 if (opposite_direction[direction] == step) goto reroll;
             }
-            steps[length] = step;
+            unused_steps[length] = step;
             last_step = step;
             next_x = xs[length - 1] + map_direction_dx[step];
             next_y = ys[length - 1] + map_direction_dy[step];

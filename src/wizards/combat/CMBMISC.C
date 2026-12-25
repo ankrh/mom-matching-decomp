@@ -339,7 +339,8 @@ void far Load_Combat_Spell_Sound(int spell)
     }
 }
 /* Burns a battle unit with Wall of Fire as it moves or attacks from outside the city walls' block into it
-   (its facing square within columns 5-8, rows 10-13), unless it flies, teleports or merges: spell 96's damage. */
+   (its facing square within columns 5-8, rows 10-13), unless it flies, teleports or merges: the damage of
+   SPELL_WALL_OF_FIRE. */
 void far Apply_Wall_Of_Fire_Damage(int unit)
 {
     int damage[NUM_DAMAGE_KINDS];
@@ -562,7 +563,7 @@ void far Conquer_Undefended_City(int count, int *units)
         } else if (attacker < num_players) {
             /* BUG: a computer wizard that takes a city without a combat razes it with 10% more
                chance, or not, by what an earlier combat left behind, not by its own units. No combat
-               was fought, so Computer_Should_Raze_City counts fewer than 3 battle units of status 0
+               was fought, so Computer_Should_Raze_City counts fewer than 3 battle units of BATTLE_ACTIVE
                in what battle_units and num_battle_units still hold from before. */
             city_razed = Computer_Should_Raze_City(attacker, combat_target_idx);
         }

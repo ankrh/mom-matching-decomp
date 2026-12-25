@@ -213,7 +213,7 @@ int far Roll_Proposal_Acceptance(int difficulty, int interest_kind)
     int strength_modifier;
     int score;
 
-    unused = 0; /* a dead store the game has */
+    unused = 0;
     switch (interest_kind) {
     case INTEREST_TREATY:
         interest = wizard_records[PLAYER_HUMAN].treaty_interest[diplomacy_wizard];

@@ -279,7 +279,7 @@ void far AI_Send_Neutral_Groups(void)
             }
         }
         if (targets > 0) {
-            unused_chosen = target;  /* never read */
+            unused_chosen = target;
             AI_Group_Attack(group, city_list[target].x, city_list[target].y, PLAYER_NEUTRAL);
         } else {
             for (j = 0; j < unit_count; j++) {
@@ -329,7 +329,7 @@ int far AI_Set_Mode(int player)
 {
     int at_war;
     int mode;
-    int unused_mode;  /* set and never read */
+    int unused_mode;
     int weaker;
     int num_cities;
     int few_spells;
@@ -354,9 +354,9 @@ int far AI_Set_Mode(int player)
         if (city_list[i].owner == player) num_cities++;
     }
     /* BUG: a computer wizard that falls behind the human in spells known never turns to research
-       (mode 1) for it. The second test compares Count_Known_Spells(player) * 3 / 4 with
+       (AI_MODE_RESEARCH) for it. The second test compares Count_Known_Spells(player) * 3 / 4 with
        Count_Known_Spells(player) itself and is never true; it likely meant the human's,
-       Count_Known_Spells(0), as the skill test below. Fixed in CP 1.60 (IW135). */
+       Count_Known_Spells(PLAYER_HUMAN), as the skill test below. Fixed in CP 1.60 (IW135). */
     if (Count_Known_Spells(player) < 20 || Count_Known_Spells(player) * 3 / 4 > Count_Known_Spells(player)) {
         few_spells = 1;
     } else {

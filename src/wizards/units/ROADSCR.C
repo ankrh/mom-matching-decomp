@@ -19,7 +19,7 @@ int road_start_x;
 int far Run_Road_Building_Screen(void)
 {
     int done;
-    int unused_hovered; /* set but never read */
+    int unused_hovered;
     int i;
     int x;
     int y;
@@ -270,7 +270,7 @@ void far Draw_Road_Path(void)
    road_turns to the turns to build it: cut short at 120 turns, -1 at large water. Unexplored squares are ignored. */
 int far Plot_Road_Path(int x, int y)
 {
-    int unused_blocked, lowest_movement, unused_movement; /* set but never read */
+    int unused_blocked, lowest_movement, unused_movement;
     int turns, i;
     if (square_explored[map_plane][y][x] == 0) return 0;
     road_path_length = Get_Wrapped_Line_Path(road_start_x, road_start_y, x, y, path_x, path_y, MAP_WIDTH);
@@ -359,7 +359,7 @@ void far List_Group_Road_Builders(int *count, int *units)
 int far Order_Road_Building(int count, int *units, int x, int y)
 {
     int i;
-    int unused_path_length; /* set but never read */
+    int unused_path_length;
     int start_x;
     int start_y;
     int unit;

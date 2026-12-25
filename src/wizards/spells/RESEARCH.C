@@ -508,7 +508,7 @@ void far Unused_Learn_Item_Making_Spells(int wizard)
 
 /*
  * The wizard who took fallen_wizard's fortress learns up to two spells fallen_wizard knew and it
- * did not; the human (player 0) is told what was found in the ruins. Nothing for the neutral player.
+ * did not; the human is told what was found in the ruins. Nothing for the neutral player.
  */
 int far Take_Fallen_Wizard_Spells(int wizard, int fallen_wizard)
 {

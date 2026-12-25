@@ -200,10 +200,10 @@ void far Set_Group_Order(int unused_player, int * view_x, int * view_y, int * pl
 {
     int i;
     register int unit;
-    int count;
+    int unused_count;
     int type;
 
-    count = 0;
+    unused_count = 0;
     restart_group_move = 1;
     group_move_started = 0;
     switch (order) {
@@ -218,7 +218,7 @@ void far Set_Group_Order(int unused_player, int * view_x, int * view_y, int * pl
                 cur_group_units[i].selected = 0;
                 unit_list[unit].dest_x = 0;
                 unit_list[unit].dest_y = 0;
-                count++;
+                unused_count++;
             }
         }
         break;
@@ -303,7 +303,7 @@ void far Set_Group_Order(int unused_player, int * view_x, int * view_y, int * pl
 }
 
 /* Moves the group's selected units that can still move, at a cost of 1 move each, from their city to
-   the city at x, y, plane if both cities share plane and owner, both have the human player's (wizard 0's)
+   the city at x, y, plane if both cities share plane and owner, both have the human player's
    Earth Gate, and the 9 units a square holds have room for them. Returns 1 if they went, else 0. */
 int far Move_Group_Through_Earth_Gate(int x, int y, int plane)
 {
@@ -332,7 +332,7 @@ int far Move_Group_Through_Earth_Gate(int x, int y, int plane)
     from_city = Find_City_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
     if (from_city != -1 && city_list[from_city].plane == city_list[to_city].plane
         && city_list[from_city].owner == city_list[to_city].owner
-        && city_list[from_city].city_spells[CITY_SPELL_EARTH_GATE] == 1    /* Earth Gate cast by wizard 0 */
+        && city_list[from_city].city_spells[CITY_SPELL_EARTH_GATE] == 1    /* Earth Gate cast by the human player */
         && city_list[to_city].city_spells[CITY_SPELL_EARTH_GATE] == 1) {
         for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;

@@ -185,7 +185,7 @@ int far Move_Battle_Unit(int unit, int x, int y)
     int step;
     int dx;
     int dy;
-    char unused_owner;     /* unused, as in the original */
+    char unused_owner;
     int prev_x;
     int prev_y;
     int last_x;
@@ -302,7 +302,7 @@ void far Battle_Unit_Move_Or_Attack(int unit, int x, int y)
 {
     int dx;
     int dy;
-    int unused_result;     /* unused, as in the original */
+    int unused_result;
     int ranged_kind;
     int target_x;
     int target_y;
@@ -363,9 +363,9 @@ void far Fill_Combat_Grid(void)
 {
     int x;      /* also a battle unit's index */
     int row_start;
-    int unused_unit_x;     /* unit_x, unit_y, movement, moves and num_reachable are unused, as in the original */
+    int unused_unit_x;
     int unused_unit_y;
-    int num_reachable;
+    int unused_num_reachable;
     int unused_movement;
     int unused_moves;
     int kind;
@@ -415,14 +415,14 @@ void far Fill_Combat_Grid(void)
         reach = battle_units[active_battle_unit].moves;
     else if (battle_units[active_battle_unit].moves > 0)
         reach = 20;
-    num_reachable = 0;
+    unused_num_reachable = 0;
     Mark_Combat_Reach(battle_units[active_battle_unit].x, battle_units[active_battle_unit].y, reach);
     for (y = 0; y < COMBAT_MAP_HEIGHT; y++) {
         row_start = y * COMBAT_MAP_WIDTH;
         for (x = 0; x < COMBAT_MAP_WIDTH; x++) {
             if (combat_path_from_cells[row_start + x] == 1) {
                 combat_grid[y][x] = GRID_REACHABLE;
-                num_reachable++;
+                unused_num_reachable++;
             }
         }
     }

@@ -445,7 +445,7 @@ void far Dissolve_To_Main_Screen(void)
 /*
  * Tells the human player, with a picture and music, that counter_player's counter_spell (a Spell
  * Ward, Consecration, Nightshade, Suppress Magic, Spell Blast, Disjunction and the like) made
- * caster's overland spell fizzle; nothing when neither wizard is the human player (player 0).
+ * caster's overland spell fizzle; nothing when neither wizard is the human player.
  */
 int far Show_Overland_Fizzle_Message(int caster, int counter_player, int spell, char *counter_spell)
 {

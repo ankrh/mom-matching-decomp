@@ -284,7 +284,7 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                         /* a curse the unit already has, or one of a realm it is immune to */
                         /* BUG: the human player can aim Life Drain at a Death Immune unit, which it
                            then drains as any other; the computer (CMBTARG.C) never aims it at one.
-                           Life Drain is of type 22, not 13, 14 or 16, so it skips the Death Immunity
+                           Life Drain is of SPELL_TYPE_VARIABLE_DAMAGE, not a curse, so it skips the Death Immunity
                            test below. Fixed in CP 1.60 (IW062). */
                         if (spell_data[spell].type == SPELL_TYPE_CURSE
                             || spell_data[spell].type == SPELL_TYPE_NORMAL_UNIT_CURSE
@@ -1126,7 +1126,8 @@ void far Draw_Combat_Message(void)
 }
 
 /* Draws the "<caster> has cast <spell>" message in a box at the top of the combat screen, while
-   a spell is shown; caster is a battle unit, or CASTER_WIZARD + the casting wizard, and spell 0 is "summon demon". */
+   a spell is shown; caster is a battle unit, or CASTER_WIZARD + the casting wizard, and SPELL_NONE is
+   "summon demon". */
 void far Draw_Spell_Cast_Message(int caster, int spell)
 {
     int x1;

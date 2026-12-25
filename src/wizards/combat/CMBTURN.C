@@ -632,7 +632,7 @@ void far Add_Summoned_Battle_Unit(int owner, int unit_idx, int x, int y)
            its summoning animation, which plays for the last battle unit instead and puts it back in
            play: one that has died or is out of the combat fights again where it stood. With no combat
            summon out of play to replace, the summoned unit never joins the combat at all. The callers
-           play Animate_Unit_Appearing, which sets status 0, for battle unit num_battle_units - 1, not
+           play Animate_Unit_Appearing, which sets BATTLE_ACTIVE, for battle unit num_battle_units - 1, not
            for slot i. */
         for (i = 0; i < num_battle_units; i++) {
             /* a combat summon */

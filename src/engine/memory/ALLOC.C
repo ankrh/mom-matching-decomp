@@ -157,7 +157,7 @@ int far Allocate_First_Space_Block(unsigned space, unsigned num_blocks)
 /* Frees every block allocated from the space: only its header block stays used. The mark stays. */
 void far Reset_Space(unsigned space)
 {
-    unsigned unused_size, unused_first_block;  /* computed and never used: the original's code does both */
+    unsigned unused_size, unused_first_block;
     unused_first_block = space + 1;
     unused_size = Far_Peek_Word(space, SPACE_HDR_SIZE);
     Far_Poke_Word(space, SPACE_HDR_USED, 1);

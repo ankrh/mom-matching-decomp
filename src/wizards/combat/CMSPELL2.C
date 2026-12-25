@@ -162,7 +162,7 @@ void far Apply_Call_Lightning(int player)
         if (battle_units[unit].status != BATTLE_ACTIVE) continue;
         if (!(enchantments & ENCHANTMENT_WRAITH_FORM) && Roll_Die(2) == 1) {
             Mark_Time();
-            /* the bolt's strength from spell 3's record, Wall of Stone's */
+            /* the bolt's strength is that of Wall of Stone's record */
             Roll_Spell_Damage(SPELL_WALL_OF_STONE, unit, damage, 0);
             Animate_Lightning_Bolt(battle_units[unit].x, battle_units[unit].y, -1);
             Apply_Battle_Unit_Damage(unit, damage);

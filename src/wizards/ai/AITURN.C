@@ -745,7 +745,7 @@ void far AI_Set_Tax_Rate_And_Farmers(int player_arg)
 {
     register int player = player_arg;
     int city;
-    int unused1, unused2, unused3;  /* set to 0 and never read: they hold their places in the frame */
+    int unused1, unused2, unused3;
     int tries, gold, mana, food;
     unused1 = 0;
     unused3 = 0;

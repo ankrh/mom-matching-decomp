@@ -43,10 +43,10 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
     int group_moves;
     int keep_going;
     int total_cost;
-    int unused_start_plane;    /* never read */
+    int unused_start_plane;
     int forced_combat;  /* never set but to 0 */
     int num_to_carry;
-    int unused_last_builder;   /* never read */
+    int unused_last_builder;
     int total_construction;
     int move_types[9];
     int need_transport[MAX_STACK_UNITS];
@@ -236,8 +236,8 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
             keep_going = 0;
         }
         /* BUG: a computer player's stack sent to attack splits up: when the stack's moves run out
-           on the way, its faster units go on alone in the same turn. On order 16 (move) the test
-           that keeps the order from becoming 3 also skips finished = 1, so units with moves left
+           on the way, its faster units go on alone in the same turn. On ORDER_MOVE the test
+           that keeps the order from becoming ORDER_GO_TO also skips finished = 1, so units with moves left
            stay unfinished, and Continue_Unit_Move moves them on without those that have none.
            Fixed in CP 1.60 (W424AI). */
         if (keep_going == 1 && unit_list[unit].order != ORDER_MOVE) { /* not on a move order */

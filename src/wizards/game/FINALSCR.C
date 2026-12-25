@@ -113,13 +113,13 @@ void far Run_Final_Score_Screen(void)
 void far Draw_Final_Score_Screen(void)
 {
     int i, realm, x, y, banished_count, left;
-    char colors[4], colon_plus[6], space[2];  /* colors is filled but never used */
+    char unused_colors[4], colon_plus[6], space[2];
     int points, total;
 
     strcpy(colon_plus, ": +");
     strcpy(space, " ");
-    for (i = 0; i < 4; i++) colors[i] = i + 0x75;
-    colors[0] = 0xF0;
+    for (i = 0; i < 4; i++) unused_colors[i] = i + 0x75;
+    unused_colors[0] = 0xF0;
     left = 47;
     Set_Draw_To_Back_Page();
     Reset_Window();

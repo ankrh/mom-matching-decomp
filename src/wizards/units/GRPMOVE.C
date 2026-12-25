@@ -5,7 +5,7 @@
 
 /* Selects or deselects group unit index (its button clicked in the group window). A unit Done or
    out of Moves cannot be selected (returns 0, else no value); the first click on a newly selected
-   group, unless on a unit with order 6, deselects the others; selecting drops the unit's orders. */
+   group, unless on a unit with ORDER_CASTING, deselects the others; selecting drops the unit's orders. */
 int far Toggle_Group_Unit(int index)
 {
     int num_selected;
@@ -91,7 +91,7 @@ int far Move_Group_To_Square(int dest_x, int dest_y, int player, int *view_x, in
     unit = cur_unit;
     unit_x = unit_list[unit].x;
     unit_y = unit_list[unit].y;
-    unused_unit_plane = unit_list[unit].plane;  /* never used */
+    unused_unit_plane = unit_list[unit].plane;
     Empty_Player_Group_Hook(player);
     moves_left = Update_Group_Moves();
     Empty_Player_Group_Hook(player);

@@ -428,7 +428,7 @@ void far Draw_Map_Node_Auras(int screen_x, int screen_y, int width, int height, 
     int node;
     int owner;
     int square;
-    int unused_power;          /* set and never read */
+    int unused_power;
     int aura_picture;
     int k;
     int draw_x;

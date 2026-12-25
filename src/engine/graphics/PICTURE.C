@@ -186,7 +186,7 @@ void far Shift_Bitmap_Columns(signed char *offsets, unsigned bitmap)
  */
 void far Shift_Bitmap_Rows(signed char *offsets, unsigned bitmap)
 {
-    int width, y, offset, unused, zero, kept, offset_bytes;
+    int width, y, offset, unused_pixel, zero, kept, offset_bytes;
     char far *pixels;
     int size;
     int i, height;
@@ -219,7 +219,7 @@ void far Shift_Bitmap_Rows(signed char *offsets, unsigned bitmap)
                    the first column, which the loop after it clears. */
                 kept = height - offset;
                 if (kept > 0) {
-                    unused = pixels[i];
+                    unused_pixel = pixels[i];
                     for (i = size - height + y; i >= 0; i -= height) pixels[i] = pixels[i - offset_bytes];
                     for (i = y; i < offset_bytes; i += height) pixels[i] = 0;
                 } else if (kept < 0) {
@@ -578,7 +578,7 @@ int far Draw_Clipped_Picture(int x, int y, unsigned picture)
  */
 void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)
 {
-    int remap, i, full_frames, last, pos, page, handle, frame_off, frame_seg;
+    int unused_remap, i, full_frames, last, pos, page, handle, frame_off, frame_seg;
     struct Picture_Header header;
     int frame, first;
     Far_Copy(&header, 0, 0, picture, 16);
@@ -595,13 +595,13 @@ void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)
         for (i = first; i <= last; i++) {
             /* Assembly: ES saved around a far access (ASSEMBLY.md). */
             asm push es
-            /* remap = the header's byte 0x11 (read, but Decode_Frame_To_Bitmap does not take it). */
+            /* unused_remap = the header's byte 0x11 (read, but Decode_Frame_To_Bitmap does not take it). */
             asm mov ax, picture
             asm mov es, ax
             asm mov bx, 0x11
             asm mov al, es:[bx]
             asm xor ah, ah
-            asm mov remap, ax
+            asm mov unused_remap, ax
             /* DX:AX = frame i's dword at 0x12 + i * 4: its offset from the picture's start. */
             asm inc bx
             asm mov ax, i
@@ -1198,7 +1198,7 @@ void far Unused_Draw_Bitmap_Along_Line(int x1, int y1, int x2, int y2, unsigned 
     int height;
     width = Far_Peek_Word(bitmap, BMP_WIDTH);
     height = Far_Peek_Word(bitmap, BMP_HEIGHT);
-    unused_remap = Far_Peek_Word(bitmap, BMP_REMAP_FLAG);  /* read but never used */
+    unused_remap = Far_Peek_Word(bitmap, BMP_REMAP_FLAG);
     dx = x2 - x1;
     dy = y2 - y1;
     angle = Vector_Angle(dx, dy);
@@ -1641,7 +1641,7 @@ void far Draw_EMM_Animation(void)
 void far Load_EMM_Animation_Data(long skip, long max_size, int first_page)
 {
     register int page;
-    int num_pages;  /* counted but never used */
+    int unused_num_pages;
     unsigned page_frame;
     int read_size;
     long bytes_left;
@@ -1664,9 +1664,9 @@ void far Load_EMM_Animation_Data(long skip, long max_size, int first_page)
         size = max_size;
     if (LBX_Seek(offset, lbx_handle) == 0)
         Quit_With_LBX_Error(lbx_name, LBX_ERROR_CORRUPTED, emm_animation_entry);
-    num_pages = size / EMM_PAGE_SIZE;
+    unused_num_pages = size / EMM_PAGE_SIZE;
     if (size % EMM_PAGE_SIZE)
-        num_pages++;
+        unused_num_pages++;
     page_frame = EMM_Get_Page_Frame();
     page = first_page;
     bytes_left = size;
@@ -2027,7 +2027,7 @@ remap_next:
  */
 void far Unused_Draw_Rectangle_To_Bitmap(unsigned bitmap, int left, int top, int box_width, int box_height, int color)
 {
-    int height, width, unused_size;  /* size is never used */
+    int height, width, unused_size;
     char far *pixels;
     int x, y;
 
@@ -2073,7 +2073,7 @@ void far Unused_Draw_Rectangle_To_Bitmap(unsigned bitmap, int left, int top, int
  */
 void far Get_Bitmap_Solid_Bounds(unsigned bitmap, int *left, int *top, int *box_width, int *box_height)
 {
-    int height, width, max_y, max_x, unused_size, x, y, pos;  /* size is never used */
+    int height, width, max_y, max_x, unused_size, x, y, pos;
     char far *pixels;
 
     width = Far_Peek_Word(bitmap, BMP_WIDTH);

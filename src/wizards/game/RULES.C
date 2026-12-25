@@ -201,7 +201,8 @@ int far Count_Dead_Heroes(int player)
 }
 
 /* Picks a random hero the wizard can get (not hired or dead, Life/Death heroes only with such books, Fame
-   enough unless any_fame): kind 0 any but the Chosen, 1 ordinary, 2 a champion. Returns it or -1.
+   enough unless any_fame): any but the Chosen, an ordinary one or a champion, by kind, a HERO_KIND_
+   constant. Returns it or -1.
    Changed in CP 1.60 (W473FEAT, W499FIX): a hero can be picked while there are fewer than 1979
    units instead of 999. */
 int far Pick_Random_Hero(int player, int any_fame, int kind)
@@ -339,7 +340,7 @@ void far Power_Cheat(void)
 
 /* Returns a unit type's combat rating, as the AI weighs a lair's guards: the Defense_Rating of
    all its figures' hit points, twice its Ranged_Attack_Rating (rocks, missiles, magic) and
-   its Melee_Attack_Rating with any Thrown, Breath or Gaze (ranged attack type 100 and up).
+   its Melee_Attack_Rating with any Thrown, Breath or Gaze (ranged attack type RANGED_THROWN and up).
    Changed in CP 1.60 (W151AI): a unit type's rating is its defense rating times its attack ratings
    over 8192, at most 1024, instead of their sum.
    Changed in CP 1.60 (W539): the unit type's To Hit raises its melee and ranged ratings. */

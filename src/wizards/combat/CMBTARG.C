@@ -352,7 +352,7 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
    if any live battle unit is a Life or Death creature, else -1. */
 int far Pick_True_Light_Darkness_Target(int spell)
 {
-    int unused_is_true_light;  /* set but never used, in the original too */
+    int unused_is_true_light;
     int i;
     int result;
 
@@ -1073,7 +1073,7 @@ int far Pick_Holy_Word_Target(int player)
     found = 0;
     for (i = 0; i < num_battle_units && found == 0; i++) {
         /* LATENT BUG: Holy Word would be cast for an enemy fantastic unit that has died or left the
-           battle, not for one still in it. status > 0 is tested, not status 0; but found is never
+           battle, not for one still in it. status > 0 is tested, not BATTLE_ACTIVE; but found is never
            returned (below), so the test changes nothing. Fixed in CP 1.60 (W643FIX). */
         if (battle_units[i].status > BATTLE_ACTIVE && battle_units[i].owner != player
             && battle_units[i].race >= RACE_ARCANE

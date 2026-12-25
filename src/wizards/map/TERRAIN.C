@@ -477,7 +477,7 @@ void far Update_Road_Connections(void)
     int city_y;
     int x;    /* of a map square, or relative to the city's */
     int y;
-    int unused_plane_size;    /* set, never used */
+    int unused_plane_size;
     int num_others;
     int i;
     int square;
@@ -562,7 +562,7 @@ void far Update_Landmass_Road_Connections(int x, int y, int plane)
     int city_y;
     int col;    /* of a map square, or relative to the city's */
     int row;
-    int unused_plane_size;    /* set, never used */
+    int unused_plane_size;
     int num_others;
     int i;
     int square;

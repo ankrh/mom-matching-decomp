@@ -208,7 +208,7 @@ void far Show_Warning_Box(char *msg)
 {
     int text_height;
     int box_height;
-    int unused_done;    /* set and never read */
+    int unused_done;
 
     Save_Screen_Space_To_EMM();
     warning_box_picture = Load_LBX_Entry_Into_Space("RESOURCE", 38, screen_space);
@@ -605,7 +605,7 @@ void far Show_Notice(int center_x, int top, int style, char *msg, int alt_side, 
                    int picture1_y, int picture2, int picture2_x, int picture2_y, int color_cycle, int darken)
 {
     int text_width;
-    int unused_done;    /* set and never read */
+    int unused_done;
 
     Load_Notice_Pictures(style, picture1);
     /* the realm the player has most spell books of (a tie goes to the first of Life, Chaos, Death, Nature,
@@ -769,7 +769,7 @@ void far Show_Realm_Notice(int unused_x, int top, int style, char *msg, int alt_
                    int picture1_y, int picture2, int picture2_x, int picture2_y, int color_cycle, int darken)
 {
     int unused_text_width;    /* measured and never used */
-    int unused_done;    /* set and never read */
+    int unused_done;
 
     Load_Notice_Pictures(style, picture1);
     darken = 0;

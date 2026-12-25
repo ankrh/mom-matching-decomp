@@ -126,7 +126,7 @@ void far Apply_Disenchant_Area(int caster, int strength)
     city_spells = (unsigned char far *)combat_map->city_enchantments;
     /* BUG: Disenchant Area in a city with Nightshade may announce that None has been dispelled.
        Slot 25 of city_spells holds the city's count of Nightshade squares, not a spell: unless the
-       count equals side + 1, it is rolled against as spell 0, which City_Spell_To_Spell gives for
+       count equals side + 1, it is rolled against as SPELL_NONE, which City_Spell_To_Spell gives for
        it, and on a success set to 0 and announced. Fixed in CP 1.60 (W742FIX). */
     for (k = 0; k < NUM_CITY_SPELLS; k++) {
         if (city_spells[k] > 0 && city_spells[k] != side + 1) {

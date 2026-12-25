@@ -26,7 +26,7 @@ int held_item;         /* item_list index, -1 none */
    Changed in CP 1.60 (W292FEAT, W349FIX): the vault has eight slots instead of four. */
 void far Run_Hero_Items_Screen(void)
 {
-    int done, input, unused_hovered, x, y, esc_hotkey, unused_popup_space;   /* hovered, popup_space: set, never used */
+    int done, input, unused_hovered, x, y, esc_hotkey, unused_popup_space;
     int x1, y1, x2, y2;
     int i, j;
     Hero_Items_Allocate_And_Load();
@@ -192,7 +192,7 @@ void far Hero_Items_Draw(void)
     int x, y, x1, y1, x2, y2;
     struct Wizard_Hero *hero;
     char font_colors[6];
-    int unused_unit_type;   /* looked up and never used */
+    int unused_unit_type;
     int i, j;
     Set_Mouse_Regions(1, held_item > -1 ? &standard_mouse_regions[1] : standard_mouse_regions);
     Set_Draw_To_Back_Page();

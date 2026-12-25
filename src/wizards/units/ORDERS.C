@@ -38,7 +38,7 @@ int far Carry_Out_Unit_Orders(int owner)
     map_plane = plane;
 }
 
-/* Order 9, meld: unless the unit's turn is over, has its owner's units on its square meld one
+/* ORDER_MELD: unless the unit's turn is over, has its owner's units on its square meld one
    of them with the node there, and clears their orders. Falls off the end; no caller uses it. */
 int far Carry_Out_Meld_Order(int unit)
 {
@@ -62,7 +62,7 @@ int far Carry_Out_Meld_Order(int unit)
         unit_list[units[i]].order = ORDER_NONE;
 }
 
-/* Order 10, Create Outpost: unless the unit's turn is over, has its owner's units on its square
+/* ORDER_SETTLE: unless the unit's turn is over, has its owner's units on its square
    found an outpost with their first Settlers (Group_Create_Outpost), and clears their orders, founded or not.
    Falls off the end; no caller uses it. */
 int far Carry_Out_Create_Outpost_Order(int unit)
@@ -126,7 +126,7 @@ int far Group_Create_Outpost(int count, int *units)
     return 0;
 }
 
-/* Orders 3 and 16, go to and move, for a computer player's or the neutral units: unless its turn
+/* ORDER_GO_TO and ORDER_MOVE, for a computer player's or the neutral units: unless its turn
    is over, moves the unit and its owner's others ordered with it on toward dest_x, dest_y. */
 int far Continue_Unit_Move(int unit)
 {
@@ -140,7 +140,7 @@ int far Continue_Unit_Move(int unit)
     dest_y = unit_list[unit].dest_y;
     plane = unit_list[unit].plane;
     owner = unit_list[unit].owner;
-    unused_unit_x = unit_list[unit].x;  /* unit_x, unit_y and moved are never read */
+    unused_unit_x = unit_list[unit].x;
     unused_unit_y = unit_list[unit].y;
     view_x = map_view_x;
     view_y = map_view_y;
@@ -220,7 +220,7 @@ int far Land_Square_Room(int x, int y, int plane, int owner)
 /* Moves a unit its square has no room for (a group grown past 9) to the first square, row by row,
    of the 3x3 around it, not the combat's square (combat_x, combat_y, -1 outside combat), without
    a lair or its owner's city, that has room for it; with no such square the unit is lost
-   (Remove_Unit mode 1). */
+   (REMOVE_DISMISSED). */
 void far Move_Unit_Nearby_Or_Remove(int unit)
 {
     int column, top, left, size, square_x, found, room, x, y, plane, owner, nearby_x, nearby_y;
@@ -325,7 +325,7 @@ int far Square_Room_For_Unit(int x, int y, int plane, int owner, int unit)
     return room;
 }
 
-/* Order 11, the AI's wait: counts down the turns left in dest_x (AI_Order_Wait sets 10) and ends
+/* ORDER_AI_WAIT: counts down the turns left in dest_x (AI_Order_Wait sets 10) and ends
    the order when they run out or another of its owner's units joins it on its square. */
 int far Count_Down_AI_Wait(int unit)
 {
@@ -345,8 +345,8 @@ int far Count_Down_AI_Wait(int unit)
     }
 }
 
-/* Order 2, build road (set by AI_Order_Build_Road): unless its turn is over, sets the unit and its
-   owner's others on its square with that order building a road to dest_x, dest_y (order 3), the
+/* ORDER_BUILD_ROAD (set by AI_Order_Build_Road): unless its turn is over, sets the unit and its
+   owner's others on its square with that order building a road to dest_x, dest_y, the
    first path square's turns divided by their total Construction (Endurance adds 1). */
 int far Start_Road_Building(int unit)
 {
@@ -362,7 +362,7 @@ int far Start_Road_Building(int unit)
     dest_y = unit_list[unit].dest_y;
     owner = unit_list[unit].owner;
     List_Owner_Units_At(x, y, plane, owner, &count, units);
-    unused_path_length = Find_Road_Building_Path(x, y, dest_x, dest_y, plane, path_x, path_y);  /* never read */
+    unused_path_length = Find_Road_Building_Path(x, y, dest_x, dest_y, plane, path_x, path_y);
     construction_total = 0;
     for (i = 0; i < count; i++) {
         if (unit_list[units[i]].order == ORDER_BUILD_ROAD) {
@@ -393,7 +393,7 @@ int far Group_Can_Change_Planes_At(int x, int y, int plane)
 {
     int count;
     int other_count;
-    int unused;  /* set to 0 and never read */
+    int unused;
     int found;
     int unit;
     int owner;

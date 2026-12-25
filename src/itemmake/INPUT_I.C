@@ -64,7 +64,7 @@ int far Get_Mouse_Input(void)
     int y1;
     int x2;
     int y2;
-    int unused;  /* the original stores it all the same */
+    int unused;
     int control;
     char key;
 
@@ -619,7 +619,7 @@ void far Unused_Init_Recorder(int max_entries, int setting)
 void far Unused_Load_Recording(char *file_name)
 {
     int file;
-    int unused_end_offset;  /* unused; the original stores it all the same */
+    int unused_end_offset;
 
     if (recorder_ready != 0) {
         file = DOS_Open_File(file_name, "rb");
@@ -685,7 +685,7 @@ void far Clear_Help_Regions(void)
    right-click (Get_Mouse_Input). Returns 0 if it showed one, 1 if there was none. */
 int far Show_Help_At_Pointer(void)
 {
-    int unused;  /* the original stores it all the same */
+    int unused;
     int pointer_x;
     int pointer_y;
     int i;
@@ -759,7 +759,7 @@ int far Get_Keyboard_Input(void)
 {
     int i;
     int j;
-    int unused_hovered;  /* unused; the original stores it all the same */
+    int unused_hovered;
     int old_x;
     int old_y;
     int control;
@@ -1951,7 +1951,7 @@ void far Draw_Text_Entry(int control, char *text)
     int cursor_x;
     int bottom;        /* the font's last line, from the top of the box */
     int cursor_y;
-    int unused_width;         /* worked out but never used */
+    int unused_width;
     char buf[62];
     unsigned char cursor_colors[16];
     register int c;
@@ -2608,7 +2608,7 @@ int far Unused_Run_Scrolling_List(int x, int y, int width, char *title, char *li
     int page_copied;
     int hovered;
     int title_selection;  /* 0, never the title's value 1: the title never shows selected */
-    int unused_right;            /* unused */
+    int unused_right;
     int row;
     int up_button;
     int down_button;
@@ -2908,7 +2908,7 @@ int far Run_List_Menu(int x, int y, int width, char *title, char *list, int stri
     int line_height;
     int font_height;
     int entry_y;
-    int unused_right;            /* unused */
+    int unused_right;
     int title_control;
     char *entry;
     int page_copied;

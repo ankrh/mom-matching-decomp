@@ -252,7 +252,7 @@ void far Update_Units_In_Towers(void)
     }
 }
 
-/* Disbands a unit, or dismisses a hero (Remove_Unit mode 1: its items are lost and it can be
+/* Disbands a unit, or dismisses a hero (REMOVE_DISMISSED: its items are lost and it can be
    hired again): the unit view's Dismiss button, the fantastic units of a city that rebels, and
    units left at sea when the spell that carried them is turned off. */
 void far Disband_Unit(int unit)

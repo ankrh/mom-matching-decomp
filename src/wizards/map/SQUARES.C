@@ -642,7 +642,7 @@ int far Unused_Square_Has_Flag_40(int x, int y, int plane)
    and Cathedral. */
 void far Count_Nightshade_In_Cities(void)
 {
-    int unused_x;           /* x, y, plane and two: set but unused, as written */
+    int unused_x;
     int unused_y;
     int nightshade;
     int unused_two;

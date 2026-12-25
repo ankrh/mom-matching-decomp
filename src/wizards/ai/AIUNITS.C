@@ -24,7 +24,8 @@ int ai_target_group_size;             /* game_turn / 30 + 2, at most 9 */
 int unused_D490;
 char unused_D492[2];
 int unused_7114 = 0;
-int unused_ai_at_war_with_human = 0;         /* 1: treaty or hostility toward player 0 is war and no peace_turns left */
+int unused_ai_at_war_with_human = 0;         /* 1: treaty or hostility toward the human player is war and no
+                                                peace_turns left */
 /*
  * Gives computer wizard `player`'s units their orders for the turn: disbands what it cannot keep,
  * moves groups off its fortress's plane by tower or Astral Gate, sends transports out to sea; then,
@@ -372,7 +373,7 @@ int far AI_Move_Units_At_Sea(int player, int plane)
  * Changed in CP 1.60 (W319AI): a transport with settlers lands them also when the wizard has no new
  * landmass to settle.
  * Changed in CP 1.60 (W332AI, W338FIX): a transport without settlers does not land its units on a
- * landmass marked as a staging point or as having no targets (status 5 or more); one with settlers
+ * landmass marked as a staging point or as having no targets (LANDMASS_STAGING or more); one with settlers
  * still does.
  * Changed in CP 1.60 (W392AI): units landing on the target landmass land only on a square free of
  * others' units, cities and sites.
@@ -612,7 +613,7 @@ void far AI_Move_Transports_At_Sea(int player, int plane)
 /*
  * Sends each of the AI's groups in the open on `landmass` with no unit under orders to
  * attack the best target it can take (AI_Pick_Group_Target). If none went and a group of 8 or more stands
- * there, makes the landmass a staging target (status 5): its free coastal square nearest the
+ * there, makes the landmass a staging target (LANDMASS_STAGING): its free coastal square nearest the
  * middle of the coast of the player's target landmass on `plane`, to cross from.
  * Changed in CP 1.60 (IW162): a group counts as large enough to make the landmass a staging point
  * with 5 units plus the land size setting (5 to 7), not 8.
@@ -627,7 +628,7 @@ void far AI_Send_Groups_To_Targets(int landmass, int plane_arg, int player)
     int target_x;
     int target_y;
     int slot;
-    int unused_cannot_cross;   /* set and never read */
+    int unused_cannot_cross;
     int group_size;
     int unit;
     int under_orders;
@@ -805,7 +806,7 @@ void far AI_Group_Gather_And_Embark(int group, int landmass, int plane, int targ
     int col;
     int ship_x;
     int ship_y;
-    int unused;
+    int unused_landmass;
     int unused_found_x;
     int unused_found_y;
     int transport_room;
@@ -824,7 +825,7 @@ void far AI_Group_Gather_And_Embark(int group, int landmass, int plane, int targ
     register int slot;
     register int x;
 
-    unused = landmass;
+    unused_landmass = landmass;
     group_x = ai_group_x[group];
     group_y = ai_group_y[group];
     pickup_x = group_x;
@@ -851,7 +852,7 @@ void far AI_Group_Gather_And_Embark(int group, int landmass, int plane, int targ
             room--;
         }
     }
-    /* looks for water to be picked up from beside the group; what it finds goes unused */
+    /* looks for water to be picked up from beside the group; what it finds goes unused_landmass */
     for (y = group_y - 1; y < group_y + 2; y++) {
         if (y > 0 && y < MAP_HEIGHT) {
             for (col = group_x - 1; col < group_x + 2; col++) {
@@ -1393,7 +1394,7 @@ void far AI_Disband_Unaffordable_Units(int player)
     int plane;
     int landmass;
     int upkeep;
-    int unused;  /* set to 0 and never read */
+    int unused;
     int i;
 
     Wizard_Net_Income(player, &gold, &food, &mana);
@@ -1942,7 +1943,7 @@ int far AI_Send_Settlers(int player, int landmass)
 /* Finds the first corrupted square of `landmass` on `plane` free of others' units that has
    within 2 squares an unguarded site (ai_square_threats exactly AI_THREAT_SITE: one of the
    player's cities, or a node or lair, with no other's units or guards); returns 0 if there is
-   none. Else each unit with Purify in the AI's groups of type 0 (mostly lone units in the open)
+   none. Else each unit with Purify in the AI's groups of GROUP_TYPE_IDLE (mostly lone units in the open)
    purifies the corrupted square it stands on (AI_Order_Purify) or goes to the one found. Returns
    nothing then. */
 int far AI_Send_Purifiers(int landmass, int plane)
@@ -2027,7 +2028,7 @@ void far AI_Send_Engineers(int landmass)
     int j;
     int unit;
     int plane;
-    int unused_1;   /* set and never read */
+    int unused_1;
     int unused_2;
     int other;
 
@@ -2292,11 +2293,11 @@ int far AI_Send_Settlers_To_New_Landmass(int unit, int x, int y, int plane, int 
     int col;
     int ship_x;
     int ship_y;
-    int unused_landmass;         /* set and never read */
+    int unused_landmass;
     int dest_x;
     int dest_y;
-    int unused_transport_room;   /* set and never read */
-    int unused_square_room;      /* set and never read */
+    int unused_transport_room;
+    int unused_square_room;
     int can_cross;
     int new_x;
     int new_y;

@@ -63,7 +63,7 @@ int far Show_Hero_Level_Up(int unit)
                 else x += 115;
             } else x += 115;
         }
-        unused_bottom = level_up_y + ((num_abilities + 1) / 2) * 17 + 49;   /* computed but never used */
+        unused_bottom = level_up_y + ((num_abilities + 1) / 2) * 17 + 49;
         screen_control = Add_Click_Area(0, 0, 319, 199, "\033", -1);
         control = Get_Input();
         for (i = 0; i < num_abilities; i++) {
@@ -104,7 +104,7 @@ void far Draw_Hero_Level_Up_Panel(void)
     int unused_level, defense_bonus, bottom;
     int i, x;
     owner = unit_list[level_up_unit].owner;
-    unused_level = unit_list[level_up_unit].level; /* read but never used */
+    unused_level = unit_list[level_up_unit].level;
     Set_Draw_To_Back_Page();
     bottom = level_up_y + ((num_abilities + 1) / 2) * 17 + 49;
     Set_Window(level_up_x, level_up_y, level_up_x + 250, bottom);

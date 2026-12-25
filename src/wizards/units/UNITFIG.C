@@ -90,7 +90,7 @@ void far Get_Unit_Enchantment_Names(int unit, char **names, int *count)
    player's banner, as the city and build screens show what is built. */
 void far Draw_Unit_Figures(int x, int y, int unit_or_type, int is_unit)
 {
-    int figure, figures, unused, unit_type, owner, banner, figure_x, figure_y;
+    int figure, figures, unused_last_figure, unit_type, owner, banner, figure_x, figure_y;
     register int unit, i;
     unit = unit_or_type;
     if (is_unit == 0) {
@@ -106,7 +106,7 @@ void far Draw_Unit_Figures(int x, int y, int unit_or_type, int is_unit)
         if (spell_data[SPELL_HYDRA].effect.w == unit_type)
             figures = 1;
     }
-    unused = figures - 1;
+    unused_last_figure = figures - 1;
     for (figure = 0; figure < figures; figure++) {
         Set_Picture_Frame(unit_figure_picture, 2);
         Draw_Picture_To_Bitmap(unit_figure_picture, unit_picture_buf);

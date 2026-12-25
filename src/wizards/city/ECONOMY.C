@@ -40,7 +40,7 @@ void far Update_City_Economy(int city)
 void far Compute_Wizards_Power(void)
 {
     int owner;
-    int unused[6];  /* zeroed and never read */
+    int unused[6];
     int i;
     int node_power;
 
@@ -338,7 +338,7 @@ int far Unused_Units_On_Same_Square(int unit_a, int unit_b)
    Changed in CP 1.60 (W148FIX): removing a unit already removed (its owner -1) does nothing. */
 void far Remove_Unit(int unit, int mode)
 {
-    int unused_owner;  /* read and never used */
+    int unused_owner;
     int i;
 
     unused_owner = unit_list[unit].owner;
@@ -722,7 +722,7 @@ void far Make_Room_In_Group(int unit)
     int value;
     int weakest;
     int count;
-    int unused_x;      /* x, y and plane are stored but not used */
+    int unused_x;
     int unused_y;
     int unused_plane;
     int units[10];

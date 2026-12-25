@@ -48,7 +48,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
     register int i;
     int books;
     int winner;
-    int num_defenders;
+    int unused_num_defenders;
     int unit;
     int last_hit;           /* the unit hit last, while still alive; later the combat report's heading */
     int pick;
@@ -106,7 +106,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
     combat_x = x;
     combat_y = y;
     combat_plane = plane;
-    num_defenders = 0;
+    unused_num_defenders = 0;
     num_battle_units = 0;
     Allocate_Strategic_Combat_Tables();
     terrain = Get_Combat_Terrain(x, y, plane, 1);
@@ -117,7 +117,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
     for (i = unit_count - 1; i >= 0; i--) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane
             && unit_list[i].owner != unit_list[units[0]].owner) {
-            num_defenders++;
+            unused_num_defenders++;
             combat_defender = unit_list[i].owner;
             Load_Battle_Unit(i, &battle_units[num_battle_units]);
             if (battle_units[num_battle_units].owner == PLAYER_NONE) {
@@ -138,7 +138,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
     }
     if (terrain == COMBAT_TERRAIN_WATER) {
         num_attackers -= Keep_Units_Aboard_Ships(combat_attacker);
-        num_defenders -= Keep_Units_Aboard_Ships(combat_defender);
+        unused_num_defenders -= Keep_Units_Aboard_Ships(combat_defender);
     }
     attacker_start_defense = 0;
     defender_start_defense = 0;
@@ -165,7 +165,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
         }
     }
     /* BUG: on water, the winner's units left aboard ship can draw its hits, which are then lost, and
-       skew which of its other units are hit. Only the units in play (status 0) get a weight; the
+       skew which of its other units are hit. Only the units in play (BATTLE_ACTIVE) get a weight; the
        others keep stack garbage in weights, which Pick_By_Weight may pick, and
        Apply_Battle_Unit_Damage ignores a unit not in play. */
     for (i = 0; i < num_battle_units; i++) {
