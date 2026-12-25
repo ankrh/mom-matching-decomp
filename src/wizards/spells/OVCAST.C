@@ -4,13 +4,13 @@
 #include "GLOBALS.H"
 
 /* Returns the spell (spell_data index) of a city spell slot of city_spells, 0 if none: the city
-   enchantment or curse whose effect is that slot; slots 9..13, one per realm, are all Spell Ward. */
+   enchantment or curse whose effect is that slot; the slots of the five wards are all Spell Ward. */
 int far City_Spell_To_Spell(int slot)
 {
     int i, spell;
 
     spell = SPELL_NONE;
-    if (slot >= 9 && slot <= 13)
+    if (slot >= CITY_SPELL_NATURE_WARD && slot <= CITY_SPELL_DEATH_WARD)
         spell = SPELL_SPELL_WARD;
     for (i = 1; i < NUM_SPELLS && spell == SPELL_NONE; i++) {
         if ((spell_data[i].type == SPELL_TYPE_CITY_ENCHANTMENT || spell_data[i].type == SPELL_TYPE_CITY_CURSE)

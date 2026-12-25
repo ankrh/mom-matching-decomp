@@ -177,7 +177,7 @@ void far Draw_Combat_Map(void)
                        64, and adding back the 46 or 10 leaves x there. */
                     if (combat_map->structure == STRUCTURE_SORCERY_NODE && square_x == STRUCTURE_X &&
                         square_y == STRUCTURE_Y) {
-                        Combat_Square_To_Screen(6, 11, 0, 0, &x, &y);
+                        Combat_Square_To_Screen(STRUCTURE_X, STRUCTURE_Y, 0, 0, &x, &y);
                         x -= 46;
                         y -= 15;
                         Set_Picture_Frame(combat_sorcery_node_picture, node_frame);
@@ -187,7 +187,7 @@ void far Draw_Combat_Map(void)
                     }
                     if (combat_map->structure == STRUCTURE_CHAOS_NODE && square_x == STRUCTURE_X &&
                         square_y == STRUCTURE_Y) {
-                        Combat_Square_To_Screen(6, 11, 0, 0, &x, &y);
+                        Combat_Square_To_Screen(STRUCTURE_X, STRUCTURE_Y, 0, 0, &x, &y);
                         x -= 10;
                         y -= 2;
                         Draw_Picture(x, y, combat_chaos_node_pictures[node_frame % 8]);
@@ -439,7 +439,7 @@ void far Add_Combat_Structures(void)
     int i;
 
     if (combat_map->structure != STRUCTURE_NONE) {
-        Combat_Square_To_Screen(6, 11, 0, 0, &x, &y);
+        Combat_Square_To_Screen(STRUCTURE_X, STRUCTURE_Y, 0, 0, &x, &y);
         switch (combat_map->structure) {
         case STRUCTURE_OUTPOST:
             picture = combat_outpost_picture;
@@ -526,7 +526,7 @@ void far Add_Combat_City_Walls(int near_side)
 
     /* section 0, the corner square (5, 10) */
     for (section = 0; section < 1 && near_side == 0; section++) {
-        Combat_Square_To_Screen(5, section + 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(CITY_MIN_X, section + CITY_MIN_Y, 0, 0, &x, &y);
         y++;
         x++;
         if (wall_rise_kind == WALL_RISE_CITY_WALLS && wall_spell_animating == 1) {
@@ -547,7 +547,7 @@ void far Add_Combat_City_Walls(int near_side)
     }
     /* sections 1-3, squares (5, 11) to (5, 13) */
     for (section = 1; section < 4 && near_side == 0; section++) {
-        Combat_Square_To_Screen(5, section + 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(CITY_MIN_X, section + CITY_MIN_Y, 0, 0, &x, &y);
         x++;
         if (section > 0) {    /* always so here; the compiled code tests it */
             y++;
@@ -568,7 +568,7 @@ void far Add_Combat_City_Walls(int near_side)
     }
     /* sections 4-6, squares (6, 10) to (8, 10) */
     for (section = 4; section < 7 && near_side == 0; section++) {
-        Combat_Square_To_Screen(section + 2, 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(section + 2, CITY_MIN_Y, 0, 0, &x, &y);
         x++;
         if (wall_rise_kind == WALL_RISE_CITY_WALLS && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 17, 17, wall_spell_frame, DRAW_STILL,
@@ -586,7 +586,7 @@ void far Add_Combat_City_Walls(int near_side)
     }
     /* sections 7-9, squares (6, 13) to (8, 13) */
     for (section = 7; section < 10 && near_side == 1; section++) {
-        Combat_Square_To_Screen(section - 1, 13, 0, 0, &x, &y);
+        Combat_Square_To_Screen(section - 1, CITY_MAX_Y, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == WALL_RISE_CITY_WALLS && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 30, wall_spell_frame, DRAW_STILL,
@@ -604,7 +604,7 @@ void far Add_Combat_City_Walls(int near_side)
     }
     /* sections 10-11, squares (8, 11) and (8, 12) */
     for (section = 10; section < 12 && near_side == 1; section++) {
-        Combat_Square_To_Screen(8, section + 1, 0, 0, &x, &y);
+        Combat_Square_To_Screen(CITY_MAX_X, section + 1, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == WALL_RISE_CITY_WALLS && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 30, wall_spell_frame, DRAW_STILL,
@@ -633,7 +633,7 @@ void far Add_Combat_Wall_Of_Darkness(int near_side)
     /* sections 0-11 lie on the squares of Add_Combat_City_Walls's; 12 and 13 on the corner squares (5, 13)
        and (8, 10) */
     for (section = 0; section < 1 && near_side == 0; section++) {
-        Combat_Square_To_Screen(5, section + 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(CITY_MIN_X, section + CITY_MIN_Y, 0, 0, &x, &y);
         y++;
         x++;
         if (wall_rise_kind == WALL_RISE_DARKNESS && wall_spell_animating == 1) {
@@ -646,7 +646,7 @@ void far Add_Combat_Wall_Of_Darkness(int near_side)
         }
     }
     for (section = 1; section < 4 && near_side == 0; section++) {
-        Combat_Square_To_Screen(5, section + 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(CITY_MIN_X, section + CITY_MIN_Y, 0, 0, &x, &y);
         x++;
         if (section > 0) {    /* always so here; the compiled code tests it */
             y++;
@@ -660,7 +660,7 @@ void far Add_Combat_Wall_Of_Darkness(int near_side)
         }
     }
     for (section = 4; section < 7 && near_side == 0; section++) {
-        Combat_Square_To_Screen(section + 2, 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(section + 2, CITY_MIN_Y, 0, 0, &x, &y);
         x++;
         if (wall_rise_kind == WALL_RISE_DARKNESS && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 17, 17, wall_spell_frame, DRAW_STILL,
@@ -671,7 +671,7 @@ void far Add_Combat_Wall_Of_Darkness(int near_side)
         }
     }
     for (section = 7; section < 10 && near_side == 1; section++) {
-        Combat_Square_To_Screen(section - 1, 13, 0, 0, &x, &y);
+        Combat_Square_To_Screen(section - 1, CITY_MAX_Y, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == WALL_RISE_DARKNESS && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 29, wall_spell_frame, DRAW_STILL,
@@ -682,7 +682,7 @@ void far Add_Combat_Wall_Of_Darkness(int near_side)
         }
     }
     for (section = 10; section < 12 && near_side == 1; section++) {
-        Combat_Square_To_Screen(8, section + 1, 0, 0, &x, &y);
+        Combat_Square_To_Screen(CITY_MAX_X, section + 1, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == WALL_RISE_DARKNESS && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 29, wall_spell_frame, DRAW_STILL,
@@ -693,7 +693,7 @@ void far Add_Combat_Wall_Of_Darkness(int near_side)
         }
     }
     for (section = 12; section < 13 && near_side == 1; section++) {
-        Combat_Square_To_Screen(5, 13, 0, 0, &x, &y);
+        Combat_Square_To_Screen(CITY_MIN_X, CITY_MAX_Y, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == WALL_RISE_DARKNESS && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 30, wall_spell_frame, DRAW_STILL,
@@ -706,7 +706,7 @@ void far Add_Combat_Wall_Of_Darkness(int near_side)
     /* section 13's rising frame, past wall_rise_pictures' end, is hit_pictures[0], where
        Load_Wall_Rise_Pictures put it */
     for (section = 13; section < 14 && near_side == 1; section++) {
-        Combat_Square_To_Screen(8, 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(CITY_MAX_X, CITY_MIN_Y, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == WALL_RISE_DARKNESS && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 30, wall_spell_frame, DRAW_STILL,
@@ -728,7 +728,7 @@ void far Add_Combat_Wall_Of_Fire(int near_side)
 
     /* the sections lie as in Add_Combat_Wall_Of_Darkness */
     for (section = 0; section < 1 && near_side == 0; section++) {
-        Combat_Square_To_Screen(5, section + 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(CITY_MIN_X, section + CITY_MIN_Y, 0, 0, &x, &y);
         y++;
         x++;
         if (wall_rise_kind == WALL_RISE_FIRE && wall_spell_animating == 1) {
@@ -741,7 +741,7 @@ void far Add_Combat_Wall_Of_Fire(int near_side)
         }
     }
     for (section = 1; section < 4 && near_side == 0; section++) {
-        Combat_Square_To_Screen(5, section + 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(CITY_MIN_X, section + CITY_MIN_Y, 0, 0, &x, &y);
         x++;
         if (section > 0) {    /* always so here; the compiled code tests it */
             y++;
@@ -755,7 +755,7 @@ void far Add_Combat_Wall_Of_Fire(int near_side)
         }
     }
     for (section = 4; section < 7 && near_side == 0; section++) {
-        Combat_Square_To_Screen(section + 2, 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(section + 2, CITY_MIN_Y, 0, 0, &x, &y);
         x++;
         if (wall_rise_kind == WALL_RISE_FIRE && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 17, 17, wall_spell_frame, DRAW_STILL,
@@ -766,7 +766,7 @@ void far Add_Combat_Wall_Of_Fire(int near_side)
         }
     }
     for (section = 7; section < 10 && near_side == 1; section++) {
-        Combat_Square_To_Screen(section - 1, 13, 0, 0, &x, &y);
+        Combat_Square_To_Screen(section - 1, CITY_MAX_Y, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == WALL_RISE_FIRE && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 29, wall_spell_frame, DRAW_STILL,
@@ -777,7 +777,7 @@ void far Add_Combat_Wall_Of_Fire(int near_side)
         }
     }
     for (section = 10; section < 12 && near_side == 1; section++) {
-        Combat_Square_To_Screen(8, section + 1, 0, 0, &x, &y);
+        Combat_Square_To_Screen(CITY_MAX_X, section + 1, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == WALL_RISE_FIRE && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 29, wall_spell_frame, DRAW_STILL,
@@ -788,7 +788,7 @@ void far Add_Combat_Wall_Of_Fire(int near_side)
         }
     }
     for (section = 12; section < 13 && near_side == 1; section++) {
-        Combat_Square_To_Screen(5, 13, 0, 0, &x, &y);
+        Combat_Square_To_Screen(CITY_MIN_X, CITY_MAX_Y, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == WALL_RISE_FIRE && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 30, wall_spell_frame, DRAW_STILL,
@@ -800,7 +800,7 @@ void far Add_Combat_Wall_Of_Fire(int near_side)
     }
     /* section 13's rising frame, as for Wall of Darkness, is hit_pictures[0] */
     for (section = 13; section < 14 && near_side == 1; section++) {
-        Combat_Square_To_Screen(8, 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(CITY_MAX_X, CITY_MIN_Y, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == WALL_RISE_FIRE && wall_spell_animating == 1) {
             Add_Combat_Draw_Entry(x, y, wall_rise_pictures[section], 16, 30, wall_spell_frame, DRAW_STILL,

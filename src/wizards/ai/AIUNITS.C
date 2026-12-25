@@ -16,8 +16,8 @@ int ai_water_crosser_groups[MAX_STACK_UNITS];          /* ai_group_units group i
 int ai_strongest_groups[MAX_STACK_UNITS];          /* ai_group_units group index */
 int ai_water_crosser_slots[MAX_STACK_UNITS];          /* slot within the group */
 int ai_strongest_slots[MAX_STACK_UNITS];          /* slot within the group */
-int ai_water_crosser_units[9];          /* unit_list index */
-int ai_strongest_units[9];          /* unit_list index */
+int ai_water_crosser_units[MAX_STACK_UNITS];          /* unit_list index */
+int ai_strongest_units[MAX_STACK_UNITS];          /* unit_list index */
 int ai_units_at_target; /* the player's units on the landmass's target square */
 int ai_units_to_target; /* its units under orders to go there */
 int ai_target_group_size;             /* game_turn / 30 + 2, at most 9 */

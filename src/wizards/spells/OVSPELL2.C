@@ -960,7 +960,7 @@ int far Cast_Spell_Ward(int player)
     int top;
     int ok;
     int done;
-    int ward;           /* the list row picked, then the ward's index in city_spells (9 + realm) */
+    int ward;           /* the list row picked, then the ward's index in city_spells */
     char *ward_names[NUM_BOOK_REALMS];
     char *items[NUM_BOOK_REALMS];
     signed char item_realms[NUM_BOOK_REALMS];
@@ -993,47 +993,47 @@ int far Cast_Spell_Ward(int player)
                        than its names need. items has no room for the empty string that ends the
                        list, so Show_List_Box (Center_List_Box) counts on past it into this
                        routine's other locals and sizes the box to whatever they point at */
-                    for (i = 0; i < 5; i++) {
+                    for (i = 0; i < NUM_BOOK_REALMS; i++) {
                         items[i] = "";
-                        item_realms[i] = -1;
+                        item_realms[i] = REALM_NONE;
                     }
                     num_items = 0;
                     if (city_list[city].city_spells[CITY_SPELL_NATURE_WARD] == 0) {
                         items[num_items] = ward_names[REALM_NATURE];
-                        item_realms[num_items] = 0;
+                        item_realms[num_items] = REALM_NATURE;
                         num_items++;
                     }
                     if (city_list[city].city_spells[CITY_SPELL_SORCERY_WARD] == 0) {
                         items[num_items] = ward_names[REALM_SORCERY];
-                        item_realms[num_items] = 1;
+                        item_realms[num_items] = REALM_SORCERY;
                         num_items++;
                     }
                     if (city_list[city].city_spells[CITY_SPELL_CHAOS_WARD] == 0) {
                         items[num_items] = ward_names[REALM_CHAOS];
-                        item_realms[num_items] = 2;
+                        item_realms[num_items] = REALM_CHAOS;
                         num_items++;
                     }
                     if (city_list[city].city_spells[CITY_SPELL_LIFE_WARD] == 0) {
                         items[num_items] = ward_names[REALM_LIFE];
-                        item_realms[num_items] = 3;
+                        item_realms[num_items] = REALM_LIFE;
                         num_items++;
                     }
                     if (city_list[city].city_spells[CITY_SPELL_DEATH_WARD] == 0) {
                         items[num_items] = ward_names[REALM_DEATH];
-                        item_realms[num_items] = 4;
+                        item_realms[num_items] = REALM_DEATH;
                         num_items++;
                     }
                     ward = Show_List_Box(num_items, items, 0, "Select a Spell Ward To Cast");
                     if (ward != -1) {
                         done = 1;
-                        ward = item_realms[ward] + 9;
+                        ward = item_realms[ward] + CITY_SPELL_NATURE_WARD;
                     }
                 }
             }
         }
     } else {
         ok = AI_Pick_Spell_Ward_Target(&city, &ward, player);
-        ward += 9;
+        ward += CITY_SPELL_NATURE_WARD;
     }
     if (ok == 1) {
         if (player == PLAYER_HUMAN || city_list[city].owner == PLAYER_HUMAN ||

@@ -1691,21 +1691,6 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
     }
 }
 
-/*
- * Square_Is_Ocean_Or_Shore checks whether a square is ocean or shore: its map tile modulo 0x2FA in
- * 0-0xA1, 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, excluding 1. Build_Neutral_City_Roads(plane):
- * clears the plane's square_flags, then joins each two neutral cities of the plane on the same
- * landmass and less than 11 apart with a road (enchanted on Myrror) along the straight path
- * between them, unless a path square holds tile 0, 2-0xA1, 0xD9-0xE8 or 0x1C4-0x259; finally gives
- * every city's square a road (the Myrror enchantment there reuses the last path square).
- * Add_Land_Around_Island_Sites(plane): for each
- * inner square of square_terrain plane holding 0xA8-0xAA or a tower_sites site, whose 4 neighbors
- * all pass Square_Is_Ocean_Or_Shore, on a 2-in-3 roll tries 1-8 random offsets (-1..1 each way,
- * skipping sites and magic_nodes records) and turns the chosen square to 0xA2 (joining regions
- * with Set_Square_Landmass) when a 3x3 switch on dx+3*dy+1 accepts it (cases 1-9 suit offsets
- * 0..2, so only (1,0), (0,1) and, beside nonzero land, (-1,1) are ever accepted).
- */
-
 /* On both planes gives plain Grasslands, Forest, Desert, Swamp and Tundra squares one of their tiles at
    random. */
 void far Vary_Terrain_Tiles(void)

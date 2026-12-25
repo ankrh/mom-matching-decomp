@@ -1509,9 +1509,7 @@ int far AI_Pick_City_Spell(int player)
     return SPELL_NONE;
 }
 
-/* Each test below counts the asking wizard too. */
-
-/* Returns 1 if any wizard has Evil Omens, which hinders Life spells, else 0. */
+/* Returns 1 if any wizard, the asking one included, has Evil Omens, which hinders Life spells, else 0. */
 int far AI_Life_Spells_Opposed(void)
 {
     int player;
@@ -1522,7 +1520,8 @@ int far AI_Life_Spells_Opposed(void)
     return 0;
 }
 
-/* Returns 1 if any wizard has Tranquility or Nature's Wrath, which hinder Chaos spells, else 0. */
+/* Returns 1 if any wizard, the asking one included, has Tranquility or Nature's Wrath, which hinder Chaos
+   spells, else 0. */
 int far AI_Chaos_Spells_Opposed(void)
 {
     int player;
@@ -1536,7 +1535,8 @@ int far AI_Chaos_Spells_Opposed(void)
     return 0;
 }
 
-/* Returns 1 if any wizard has Life Force or Nature's Wrath, which hinder Death spells, else 0. */
+/* Returns 1 if any wizard, the asking one included, has Life Force or Nature's Wrath, which hinder Death
+   spells, else 0. */
 int far AI_Death_Spells_Opposed(void)
 {
     int player;
@@ -2073,50 +2073,50 @@ int far AI_Pick_Spell_Ward_City(int owner, int *city, int *realm)
         if (human_primary == REALM_NATURE && city_list[i].city_spells[CITY_SPELL_NATURE_WARD] == 0) {
             best_city = i;
             max_value = ai_city_own_value[i];
-            ward = 0;
+            ward = REALM_NATURE;
         } else if (human_primary == REALM_CHAOS && city_list[i].city_spells[CITY_SPELL_CHAOS_WARD] == 0) {
             best_city = i;
             max_value = ai_city_own_value[i];
-            ward = 2;
+            ward = REALM_CHAOS;
         } else if (human_primary == REALM_SORCERY && city_list[i].city_spells[CITY_SPELL_SORCERY_WARD] == 0) {
             best_city = i;
             max_value = ai_city_own_value[i];
-            ward = 1;
+            ward = REALM_SORCERY;
         } else if (human_primary == REALM_DEATH && city_list[i].city_spells[CITY_SPELL_DEATH_WARD] == 0) {
             best_city = i;
             max_value = ai_city_own_value[i];
-            ward = 4;
+            ward = REALM_DEATH;
         } else if (human_primary == REALM_LIFE && city_list[i].city_spells[CITY_SPELL_LIFE_WARD] == 0) {
             best_city = i;
             max_value = ai_city_own_value[i];
-            ward = 3;
+            ward = REALM_LIFE;
         } else if (human_secondary == REALM_NATURE && city_list[i].city_spells[CITY_SPELL_NATURE_WARD] == 0) {
             best_city = i;
             max_value = ai_city_own_value[i];
-            ward = 0;
+            ward = REALM_NATURE;
         } else if (human_secondary == REALM_CHAOS && city_list[i].city_spells[CITY_SPELL_CHAOS_WARD] == 0) {
             best_city = i;
             max_value = ai_city_own_value[i];
-            ward = 2;
+            ward = REALM_CHAOS;
         } else if (human_secondary == REALM_SORCERY && city_list[i].city_spells[CITY_SPELL_SORCERY_WARD] == 0) {
             best_city = i;
             max_value = ai_city_own_value[i];
-            ward = 1;
+            ward = REALM_SORCERY;
         } else if (human_secondary == REALM_DEATH && city_list[i].city_spells[CITY_SPELL_DEATH_WARD] == 0) {
             best_city = i;
             max_value = ai_city_own_value[i];
-            ward = 4;
+            ward = REALM_DEATH;
         } else if (human_secondary == REALM_LIFE && city_list[i].city_spells[CITY_SPELL_LIFE_WARD] == 0) {
             best_city = i;
             max_value = ai_city_own_value[i];
-            ward = 3;
+            ward = REALM_LIFE;
         } else if (Roll_Die(10) == 1) {
             /* BUG: the computer may cast Spell Ward for a ward the city already has, wasting the
                spell. The random ward, Roll_Die(5) - 1, is not checked against the city's
                city_spells. */
             best_city = i;
             max_value = ai_city_own_value[i];
-            ward = Roll_Die(5) - 1;
+            ward = Roll_Die(NUM_BOOK_REALMS) - 1;
         }
     }
     if (best_city == -1)
