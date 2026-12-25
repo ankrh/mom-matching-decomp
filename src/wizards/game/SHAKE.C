@@ -1,3 +1,7 @@
+/*
+ * A frame of a screen shake (Nature's Wrath, Earthquake); and ways of bringing the next screen onto
+ * the shown one, wipes, slides and scrolls, that the game does not use.
+ */
 #include "GLOBALS.H"
 /* One frame of a screen shake (Nature's Wrath, Earthquake): draws the screen stored in page 2
    to the back page moved shift_x pixels right and shift_y down, and blacks out the strips
@@ -30,7 +34,7 @@ void far Unused_Blinds_Wipe_To_Back_Page(void)
 }
 
 /* Wipe in squares: copies the back page onto the shown page as a grid of 20-by-20 squares,
-   each revealed from its edges in to its centre, one ring of every square at a time, then
+   each revealed from its edges in to its center, one ring of every square at a time, then
    saves the new background under the cursor. Has no caller. */
 void far Unused_Squares_Wipe_To_Back_Page(void)
 {

@@ -1,3 +1,6 @@
+/*
+ * The group list: a window of the units on a square, to look at them or pick one for a spell.
+ */
 #include "GLOBALS.H"
 int group_list_bottom;   /* screen y of the window's last row */
 int group_list_owner;   /* wizard index; 5 for neutral (monsters, raiders) */
@@ -97,7 +100,7 @@ int far Show_Group_List(int unit, int pick_unit, int square_x, int square_y)
     return chosen_unit;
 }
 
-/* Draws the group list window: the owner's title in its banner colour, then per unit its picture,
+/* Draws the group list window: the owner's title in its banner color, then per unit its picture,
    name and statistics with their icons, filling help_regions for each statistic and the window. */
 void far Draw_Group_List(void)
 {
@@ -117,7 +120,7 @@ void far Draw_Group_List(void)
     font_colors[4] = banner_colors[6][wizard_records[group_list_owner].banner];
     font_colors[5] = banner_colors[6][wizard_records[group_list_owner].banner];
     Set_Font_Colors(4, font_colors);
-    Set_Font_Style_Shadow_Down(4, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(4, COLOR_SET_CUSTOM, 0, 0);
     Set_Text_Shadow_Color(0);
     for (i = 0; i < 50; i++)
         help_regions[i].help_entry = HELP_NONE;
@@ -136,7 +139,7 @@ void far Draw_Group_List(void)
         strcpy(text_buf, wizard_records[group_list_owner].name);
         strcat(text_buf, " Units");
     }
-    Set_Font_Style_Outline(4, 15, 0, 0);
+    Set_Font_Style_Outline(4, COLOR_SET_CUSTOM, 0, 0);
     Set_Text_Shadow_Color(0xFC);
     Draw_String_Centered(group_list_left + 118, group_list_top + 7, text_buf);
     row_x = group_list_left + group_list_rows_left;
@@ -155,7 +158,7 @@ void far Draw_Group_List(void)
         font_colors[2] = 0x50;
         font_colors[3] = -1;
         Set_Font_Colors(2, font_colors);
-        Set_Font_Style_Outline(2, 15, 0, 0);
+        Set_Font_Style_Outline(2, COLOR_SET_CUSTOM, 0, 0);
         Set_Text_Shadow_Color(0xFB);
         Draw_String(row_x + 24, row_y + 5, text_buf);
         saved_unit_type = unit_list[group_list_units[i]].unit_type;
@@ -164,7 +167,7 @@ void far Draw_Group_List(void)
         font_colors[0] = 0xFA;
         font_colors[1] = 0xFC;
         Set_Font_Colors(1, font_colors);
-        Set_Font(1, 15, 0, 0);
+        Set_Font(1, COLOR_SET_CUSTOM, 0, 0);
         Set_Text_Shadow_Color(0xFC);
         stat_x = group_list_left + 140;
         stat_y = row_y + 7;

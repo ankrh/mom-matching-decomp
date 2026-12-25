@@ -1,6 +1,6 @@
-; Segment at file offset 0x12770, written in assembly (ASSEMBLY.md: files written in assembly).
 ; Screen pages of the unchained 320x200 mode: which page drawing goes to, the page flip, and
 ; whole-page copies between pages through the VGA's latches, four pixels per byte moved.
+; Written in assembly (ASSEMBLY.md: files written in assembly).
 ;
 ; Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pages 0 and 1
 ; are the screens: shown_page is the one shown, the other the back page. Pages 2 (A800h) and 3

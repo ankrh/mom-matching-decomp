@@ -1,3 +1,7 @@
+/*
+ * Finding and listing units, and the cities and nodes on a square; stacks reaching a tower or changing
+ * planes; disbanding units; and scouting.
+ */
 #include "GLOBALS.H"
 /* The city_list index of the city where wizard player's fortress stands; -1 if it has fallen,
    or for the neutral player. */

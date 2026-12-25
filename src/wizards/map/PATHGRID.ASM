@@ -1,4 +1,5 @@
-; Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: files written in assembly).
+; Path finding on the overland map: the cheapest way over the 60 x 40 squares to each of them.
+; Written in assembly (ASSEMBLY.md: files written in assembly).
 
         INCLUDE HARDWARE.INC
         INCLUDE TYPES.INC
@@ -9,7 +10,7 @@ MAP_SQUARES     EQU     MAP_WIDTH * MAP_HEIGHT
 ; A move cost (Path_Map_move_cost) of a square that cannot be entered, -1 in C
 CANNOT_ENTER    EQU     0FFh
 
-; A square's eight neighbours, as offsets from its index in any of the map's arrays of bytes
+; A square's eight neighbors, as offsets from its index in any of the map's arrays of bytes
 NB_NW           EQU     -MAP_WIDTH - 1
 NB_N            EQU     -MAP_WIDTH
 NB_NE           EQU     -MAP_WIDTH + 1
@@ -18,11 +19,11 @@ NB_E            EQU     1
 NB_SW           EQU     MAP_WIDTH - 1
 NB_S            EQU     MAP_WIDTH
 NB_SE           EQU     MAP_WIDTH + 1
-; The west neighbours of a square in column 0, which wrap round to column 59
+; The west neighbors of a square in column 0, which wrap round to column 59
 NB_NW_COL0      EQU     -1                      ; column 59 of the row above
 NB_W_COL0       EQU     MAP_WIDTH - 1           ; column 59 of the same row
 NB_SW_COL0      EQU     2 * MAP_WIDTH - 1       ; column 59 of the row below
-; The east neighbours of a square in column 59, which wrap round to column 0
+; The east neighbors of a square in column 59, which wrap round to column 0
 NB_NE_COL59     EQU     -2 * MAP_WIDTH + 1      ; column 0 of the row above
 NB_E_COL59      EQU     -MAP_WIDTH + 1          ; column 0 of the same row
 NB_SE_COL59     EQU     1                       ; column 0 of the row below
@@ -65,18 +66,18 @@ start_row LABEL WORD                            ; start_y * 60: the index of the
 ; CX, DX and the flags; saves ES, DS, SI and DI, and expects the direction flag clear. Uses
 ; pass_changed and start_row above.
 ;
-; Method: relaxes each enterable square against its eight neighbours, taking
-; total[neighbour] + move_cost[square] when it is below total[square] (a sum past 255 is never
-; taken, so an unreached neighbour's FFh never is, and a square that only a path costing more
-; than 254 reaches stays unreached) and recording the neighbour in prev_square. A pass sweeps the
+; Method: relaxes each enterable square against its eight neighbors, taking
+; total[neighbor] + move_cost[square] when it is below total[square] (a sum past 255 is never
+; taken, so an unreached neighbor's FFh never is, and a square that only a path costing more
+; than 254 reaches stays unreached) and recording the neighbor in prev_square. A pass sweeps the
 ; rows from the start row down to row 38, then from the start row up to row 1, each row from west
 ; to east; a sweep stops early after a row with no enterable square, which no path can cross.
 ; Passes repeat until one changes nothing. Rows 0 and 39 are swept only when the start is on
 ; them, so no other path passes through them. Each row's first and last squares have their own
 ; copy of the code, so that west of column 0 is column 59 and east of column 59 is column 0; the
-; middle 58 squares are done two per loop step. Each neighbour has its own block of the same
+; middle 58 squares are done two per loop step. Each neighbor has its own block of the same
 ; form, so every square's code is eight of them. SI walks move_cost, one square ahead after its
-; LODSB (so SI - 1 + NB_x is the index of neighbour NB_x), BX the total costs and DI prev_square;
+; LODSB (so SI - 1 + NB_x is the index of neighbor NB_x), BX the total costs and DI prev_square;
 ; CH counts the row's enterable squares, CL the middle squares' loop steps left, and DL holds the
 ; current square's cost.
 ;
@@ -132,7 +133,7 @@ next_pass:                                      ; a pass: first sweep the start 
         ; prev_square (words, so the row's index twice)
         ; BUG: moving a group from the map's top or bottom row, where Engineers can stand after
         ; building a road there, can give it a false path running off the map, or hang the game.
-        ; A start on row 0 or 39 has that row swept, and its neighbours north of row 0 or south of
+        ; A start on row 0 or 39 has that row swept, and its neighbors north of row 0 or south of
         ; row 39 are read from outside the total costs: row 39's move costs, or the bytes of
         ; prev_square's first 30 words (0 to 29, and 0), taken as totals, give its squares totals
         ; below any real path's and prev_square entries outside the map (-60 to -1, or 2400 to
@@ -150,7 +151,7 @@ next_pass:                                      ; a pass: first sweep the start 
 down_row:
         mov     ch, 0                           ; no enterable square in this row yet
 
-        ; Column 0, whose west neighbours wrap round to column 59: skip it if it cannot be
+        ; Column 0, whose west neighbors wrap round to column 59: skip it if it cannot be
         ; entered, else count it and hold its cost in DL
         lodsb
         cmp     al, CANNOT_ENTER
@@ -169,7 +170,7 @@ dn_c0_open:
         jae     dn_c0_n                         ; no cheaper than the total it has
         mov     byte ptr [bx], al
         mov     ax, si
-        add     ax, NB_NW_COL0 - 1              ; the neighbour's index (SI is one square ahead)
+        add     ax, NB_NW_COL0 - 1              ; the neighbor's index (SI is one square ahead)
         stosw                                   ; into this square's prev_square
         dec     di                              ; and DI back on this square
         dec     di
@@ -282,7 +283,7 @@ dn_a_open:
         inc     ch
         mov     dl, al
 
-        ; Through the northwest square, then each other neighbour, as for column 0
+        ; Through the northwest square, then each other neighbor, as for column 0
         mov     al, byte ptr [bx+NB_NW]
         add     al, dl
         jb      dn_a_n
@@ -401,7 +402,7 @@ dn_b_open:
         inc     ch
         mov     dl, al
 
-        ; Through the northwest square, then each other neighbour
+        ; Through the northwest square, then each other neighbor
         mov     al, byte ptr [bx+NB_NW]
         add     al, dl
         jb      dn_b_n
@@ -515,7 +516,7 @@ dn_b_done:                                      ; step BX and DI to the next squ
         je      dn_c59
         jmp     near ptr dn_pair
 
-        ; Column 59, whose east neighbours wrap round to column 0: skip it if it cannot be
+        ; Column 59, whose east neighbors wrap round to column 0: skip it if it cannot be
         ; entered, else count it and hold its cost in DL
 dn_c59:
         lodsb
@@ -526,7 +527,7 @@ dn_c59_open:
         inc     ch
         mov     dl, al
 
-        ; Through the northwest square, then each other neighbour
+        ; Through the northwest square, then each other neighbor
         mov     al, byte ptr [bx+NB_NW]
         add     al, dl
         jb      dn_c59_n
@@ -666,7 +667,7 @@ up_c0_open:
         inc     ch
         mov     dl, al
 
-        ; Through the northwest square, column 59, then each other neighbour
+        ; Through the northwest square, column 59, then each other neighbor
         mov     al, byte ptr [bx+NB_NW_COL0]
         add     al, dl
         jb      up_c0_n
@@ -787,7 +788,7 @@ up_a_open:
         inc     ch
         mov     dl, al
 
-        ; Through the northwest square, then each other neighbour
+        ; Through the northwest square, then each other neighbor
         mov     al, byte ptr [bx+NB_NW]
         add     al, dl
         jb      up_a_n
@@ -906,7 +907,7 @@ up_b_open:
         inc     ch
         mov     dl, al
 
-        ; Through the northwest square, then each other neighbour
+        ; Through the northwest square, then each other neighbor
         mov     al, byte ptr [bx+NB_NW]
         add     al, dl
         jb      up_b_n
@@ -1031,7 +1032,7 @@ up_c59_open:
         inc     ch
         mov     dl, al
 
-        ; Through the northwest square, then each other neighbour
+        ; Through the northwest square, then each other neighbor
         mov     al, byte ptr [bx+NB_NW]
         add     al, dl
         jb      up_c59_n

@@ -1,3 +1,7 @@
+/*
+ * The human player's aiming of combat spells; the animation of attacks; damage dealt to battle units;
+ * and the messages of a combat.
+ */
 #include "GLOBALS.H"
 int spell_target_mode; /* SPELL_AIM_ constants */
 
@@ -1104,7 +1108,7 @@ void far Draw_Combat_Message(void)
     colors[0] = 0xB6;
     colors[1] = 0xB1;
     Set_Font_Colors(0, colors);
-    Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
+    Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
     Set_Text_Background_Color(0xB6);
     Set_Text_Shadow_Color(2);
     width = Get_Wrapped_Text_Width(150, message_buffer, ALIGN_CENTER);
@@ -1161,7 +1165,7 @@ void far Draw_Spell_Cast_Message(int caster, int spell)
     colors[0] = 0xB6;
     colors[1] = 0xB1;
     Set_Font_Colors(0, colors);
-    Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
+    Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
     Set_Text_Background_Color(0xB6);
     Set_Text_Shadow_Color(2);
     width = Get_String_Width(message_buffer);

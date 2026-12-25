@@ -1,3 +1,7 @@
+/*
+ * Path finding on the combat map: the cheapest path to a square, and every square within a unit's
+ * moves.
+ */
 #include "GLOBALS.H"
 int *combat_path_reverse_cells; /* path cells from destination back to start; reuses combat_move_costs's memory */
 /* cell index offsets: 4 diagonals, then 4 straight */

@@ -1,7 +1,11 @@
+/*
+ * The city screen: its drawing, controls and buttons, the notice of a finished building, and naming
+ * the starting city.
+ */
 #include "GLOBALS.H"
 int city_resource_controls[7];    /* food eaten, food surplus, production, gold upkeep, gold surplus, power, research */
 int *townsfolk_controls;    /* one per townsperson who is not a rebel */
-int city_buy_disabled;    /* 1 when the Buy button is greyed out */
+int city_buy_disabled;    /* 1 when the Buy button is grayed out */
 int *unused_buildings_sellable;    /* per building_data index: 0 if the city has it and cannot sell it back, else 1 */
 int city_spells_down_control;
 int city_spells_up_control;
@@ -519,7 +523,7 @@ void far Draw_City_Screen_Details(void)
     font_colors[1] = 0xB3;
     Set_Font_Colors(0, font_colors);
     Set_Text_Shadow_Color(0x13);
-    Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
+    Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
     strcpy(text_buf, race_types[city_list[cur_city].race].name);
     if (random_events->plague_status == EVENT_STATUS_LASTING && random_events->plague_city == cur_city) {
         help_regions[14].help_entry = HELP_ON_PLAGUE;
@@ -565,7 +569,7 @@ void far Draw_City_Screen_Details(void)
     font_colors[1] = 0xB3;
     Set_Font_Colors(0, font_colors);
     Set_Text_Shadow_Color(0x13);
-    Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
+    Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
     if (production_turns_left > 0 && city_list[cur_city].producing != BUILDING_HOUSING &&
         city_list[cur_city].producing != BUILDING_TRADE_GOODS) {
         Draw_Number_Right(286, 140, production_turns_left);
@@ -684,7 +688,7 @@ void far Add_City_Buttons(void)
     city_escape_control = Add_Hotkey("\033");
 }
 
-/* Draws the city screen's Buy (greyed out when city_buy_disabled), Change and OK buttons, and the
+/* Draws the city screen's Buy (grayed out when city_buy_disabled), Change and OK buttons, and the
    city spell list's scroll arrows when it scrolls. */
 void far Draw_City_Buttons(void)
 {
@@ -748,7 +752,7 @@ void far Show_Building_Completed(int unused_1, int unused_2, int unused_city, in
     else
         Draw_Picture_To_Bitmap(building_pictures[building], bitmap);
     Get_Bitmap_Solid_Bounds(bitmap, &left, &top, &width, &height);
-    x = x + ((41 - width) / 2 - left);    /* centred in the backdrop's 41x43 frame */
+    x = x + ((41 - width) / 2 - left);    /* centered in the backdrop's 41x43 frame */
     y = y + ((43 - height) / 2 - top);
     Copy_Shown_Page_To_Back_Page();
     if (completed_building == BUILDING_CITY_WALLS)
@@ -883,7 +887,7 @@ void far Load_Producing_Unit_Figure(void)
 /*
  * Draws building's picture into bitmap as city shows it (Trade Goods, the city race's Housing, the
  * City Walls build picture) at its current frame, and returns in left, top, width and height the
- * solid box of its largest frame, to centre it by in the city screen's production box and the
+ * solid box of its largest frame, to center it by in the city screen's production box and the
  * build screen's panel.
  */
 void far Draw_Building_To_Bitmap(int city, int building, int *left, int *top, int *width,
@@ -934,7 +938,7 @@ void far Draw_Building_To_Bitmap(int city, int building, int *left, int *top, in
             break;
         }
         Get_Bitmap_Solid_Bounds(bitmap, &frame_left, &frame_top, &frame_width, &frame_height);
-        /* BUG: an animated building taller than wide can be centred a little off in the city
+        /* BUG: an animated building taller than wide can be centered a little off in the city
            screen's production box and the build screen's panel. The test compares frame_height
            with best_width, not best_height, so a later frame no larger than the largest takes its
            box whenever it is taller than the largest frame is wide. */
@@ -970,7 +974,7 @@ void far Draw_Building_To_Bitmap(int city, int building, int *left, int *top, in
     }
 }
 
-/* Greys out the city screen's Buy button (city_buy_disabled) when city cur_city's production ends
+/* Grays out the city screen's Buy button (city_buy_disabled) when city cur_city's production ends
    within a turn or needs nothing more, it produces Trade Goods or Housing, or the human player
    cannot pay the price. */
 void far Set_City_Buy_Disabled(void)

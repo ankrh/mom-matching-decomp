@@ -1,14 +1,14 @@
-; Segment at file offset 0x16F90, written in assembly (ASSEMBLY.md: files written in assembly).
 ; Bitmaps: decoding a picture's frames into a bitmap in memory (Prepare_Frame_Bitmap, Decode_Frame_To_Bitmap, and
 ; Decode_EMM_Frame_To_Bitmap with Map_Next_EMM_Frame_Pages for a picture in EMS), drawing a bitmap onto the
-; off-screen page of the unchained 256-colour screen (Draw_Bitmap_Part, Draw_Remap_Bitmap_Part), and work on
-; bitmaps in memory: copy and mask one onto another, mirror, recolour, clear (Far_Zero_Bytes), shrink and
-; enlarge (Shrink_Bitmap, Enlarge_Bitmap), dissolve (Dissolve_Bitmap), and grey out or tint by brightness
-; (Greyscale_Bitmap, Tint_Bitmap and its unused copy Unused_Tint_Bitmap_Copy); and Random_Number, a random
+; off-screen page of the unchained 256-color screen (Draw_Bitmap_Part, Draw_Remap_Bitmap_Part), and work on
+; bitmaps in memory: copy and mask one onto another, mirror, recolor, clear (Far_Zero_Bytes), shrink and
+; enlarge (Shrink_Bitmap, Enlarge_Bitmap), dissolve (Dissolve_Bitmap), and gray out or tint by brightness
+; (Grayscale_Bitmap, Tint_Bitmap and its unused copy Unused_Tint_Bitmap_Copy); and Random_Number, a random
 ; number generator.
+; Written in assembly (ASSEMBLY.md: files written in assembly).
 ;
 ; A bitmap is a header paragraph, then its pixels column by column from offset BMP_PIXELS, each
-; column height bytes top to bottom. Colour 0 is transparent. Frames (the format FRAME.ASM
+; column height bytes top to bottom. Color 0 is transparent. Frames (the format FRAME.ASM
 ; describes) decode into a bitmap column by column: a gap moves down the column, leaving the
 ; bitmap's pixels there as they were.
 
@@ -26,12 +26,12 @@ DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _draw_page_seg:WORD                    ; segment of the page drawn to
         EXTRN   _palette_seg:WORD                    ; segment of the shadow palette (VGAPAL.ASM)
-        EXTRN   _grey_remap_seg:WORD                    ; segment of a scratch colour table
+        EXTRN   _gray_remap_seg:WORD                    ; segment of a scratch color table
         PUBLIC  _bitmap_plane_masks
         db      0, 0                            ; two bytes before the table, unused here
 _bitmap_plane_masks db      1, 2, 4, 8                      ; SC_MAP_MASK bit of planes 0 to 3
         EXTRN   _emm_page_frame:WORD                    ; segment of the EMS page frame
-        EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
+        EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 color-remap tables, 256 bytes each
 _DATA   ENDS
 
 BITMAP_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -41,7 +41,7 @@ BITMAP_TEXT SEGMENT WORD PUBLIC 'CODE'
         PUBLIC  _Draw_Remap_Bitmap_Part, _Copy_Bitmap_Part, _Flip_Bitmap_Horizontally
         PUBLIC  _Replace_Bitmap_Color, _Get_Bitmap_Color_Brightness
         PUBLIC  _Mask_Bitmap_Columns, _Far_Zero_Bytes, _Shrink_Bitmap, _Enlarge_Bitmap, _Dissolve_Bitmap
-        PUBLIC  _Greyscale_Bitmap, _Tint_Bitmap, _Unused_Tint_Bitmap_Copy, _Random_Number
+        PUBLIC  _Grayscale_Bitmap, _Tint_Bitmap, _Unused_Tint_Bitmap_Copy, _Random_Number
 
 ; The variables in the code segment (the words between the routines, each named cs_ and reached
 ; through CS) hold what the routines need while DS points elsewhere.
@@ -217,7 +217,7 @@ frame_repeat_pixel:
         pop     bp
         ret
 
-        ; Repeat code: store the next byte (code AND 1Fh) + 1 times; the code and colour
+        ; Repeat code: store the next byte (code AND 1Fh) + 1 times; the code and color
         ; bytes both count in the run (CX kept in BX meanwhile)
 frame_repeat_code:
         and     al, PIC_REPEAT_COUNT
@@ -442,7 +442,7 @@ emm_repeat_pixel:
         pop     bp
         ret
 
-        ; Repeat code: store the next byte (code AND 1Fh) + 1 times; the code and colour
+        ; Repeat code: store the next byte (code AND 1Fh) + 1 times; the code and color
         ; bytes both count in the run (CX kept in BX meanwhile)
 emm_repeat_code:
         and     al, PIC_REPEAT_COUNT
@@ -520,8 +520,8 @@ _Map_Next_EMM_Frame_Pages ENDP
 ; Hardware (VGA sequencer). Draws a bitmap (segment bitmap) at screen column x, row y of the page
 ; at segment draw_page_seg: columns columns of rows pixels, from offset start in the bitmap,
 ; skipping skip bitmap bytes (from a column's last row drawn to the next column's first) after
-; each column, so that a clipped part of the bitmap can be drawn. Colour 0 is transparent. A
-; bitmap with the remap flag goes to Draw_Remap_Bitmap_Part, which also draws colours PIC_REMAP
+; each column, so that a clipped part of the bitmap can be drawn. Color 0 is transparent. A
+; bitmap with the remap flag goes to Draw_Remap_Bitmap_Part, which also draws colors PIC_REMAP
 ; and up as remaps. Draw_Bitmap calls it for a whole bitmap, Draw_Bitmap_Clipped clips one and
 ; calls it.
 ;
@@ -604,7 +604,7 @@ draw_next_column:
         mov     al, ah
         out     dx, al
 
-        ; Copy the column's pixels down the page, skipping colour 0
+        ; Copy the column's pixels down the page, skipping color 0
         mov     cx, cs:cs_rows
 draw_next_pixel:
         lodsb
@@ -633,7 +633,7 @@ draw_plane_set:
         pop     bp
         ret
 
-        ; Colour 0: leave the page's pixel, down a row
+        ; Color 0: leave the page's pixel, down a row
 draw_transparent:
         add     di, VGA_ROW_BYTES
         loop    draw_next_pixel
@@ -659,14 +659,14 @@ _Draw_Bitmap_Part ENDP
 
 ; Draw_Remap_Bitmap_Part (near; registers set by Draw_Bitmap_Part)
 ;
-; Draws part of a bitmap whose colours E8h and up recolour, through a remap table, what is
+; Draws part of a bitmap whose colors E8h and up recolor, through a remap table, what is
 ; already on the page; Draw_Bitmap_Part's path for a bitmap with the remap flag.
 ;
 ; Hardware (VGA sequencer and graphics controller). Draws from DS:SI onto the page at ES:DI, BX
 ; columns of cs_rows pixels, skipping cs_skip bitmap bytes after each column, AH holding the
 ; first column's plane in its high nibble and that plane's map mask bit in its low nibble. As
-; Draw_Bitmap_Part does, except that a pixel of colour PIC_REMAP (E8h) or more recolours the pixel
-; already on the page through colour-remap table (colour - E8h), at segment remap_tables_seg +
+; Draw_Bitmap_Part does, except that a pixel of color PIC_REMAP (E8h) or more recolors the pixel
+; already on the page through color-remap table (color - E8h), at segment remap_tables_seg +
 ; 16 * that number; to read that pixel it sets the graphics controller's read map to each
 ; column's plane.
 ; It starts each column from its own top, jumping back to itself.
@@ -697,14 +697,14 @@ _Draw_Remap_Bitmap_Part PROC NEAR
         and     al, SC_MAP_ALL
         out     dx, al
 
-        ; Copy the column's pixels down the page, skipping colour 0 and remapping E8h-FFh
+        ; Copy the column's pixels down the page, skipping color 0 and remapping E8h-FFh
         mov     cx, cs:cs_rows
 remap_next_pixel:
         lodsb
         cmp     al, 0
         je      remap_transparent
         cmp     al, PIC_REMAP
-        jae     remap_colour
+        jae     remap_color
         stosb
         add     di, VGA_ROW_BYTES - 1           ; down a row (stosb moved DI on by one)
         loop    remap_next_pixel
@@ -734,7 +734,7 @@ remap_plane_set:
 remap_done:
         ret
 
-        ; Colour 0: leave the page's pixel, down a row; at the column's end, as above
+        ; Color 0: leave the page's pixel, down a row; at the column's end, as above
 remap_transparent:
         add     di, VGA_ROW_BYTES
         loop    remap_next_pixel
@@ -744,9 +744,9 @@ remap_transparent:
         jne     remap_next_plane
         ret
 
-        ; Remap colour: DS = table (AL - E8h), at remap_tables_seg + 16 * its number, read from DGROUP;
+        ; Remap color: DS = table (AL - E8h), at remap_tables_seg + 16 * its number, read from DGROUP;
         ; replace the page's pixel by its entry in the table
-remap_colour:
+remap_color:
         sub     al, PIC_REMAP
         push    si
         push    ds
@@ -795,7 +795,7 @@ _Draw_Remap_Bitmap_Part ENDP
 ;
 ; Copies the solid (nonzero) pixels of part of one bitmap onto another.
 ;
-; Copies part of bitmap src (a segment) onto bitmap dst (a segment), colour 0 transparent:
+; Copies part of bitmap src (a segment) onto bitmap dst (a segment), color 0 transparent:
 ; columns columns of rows pixels, from offset src_off to offset dst_off, then skipping src_skip
 ; and dst_skip bytes to the next column of each. Draw_Bitmap_To_Bitmap clips and calls it.
 ;
@@ -825,7 +825,7 @@ _Copy_Bitmap_Part PROC FAR
         mov     ax, src
         mov     ds, ax
 
-        ; Next column: copy each solid pixel, step past each colour 0 one
+        ; Next column: copy each solid pixel, step past each color 0 one
 copy_next_column:
         mov     cx, cs:cs_rows
 copy_next_pixel:
@@ -918,9 +918,9 @@ _Flip_Bitmap_Horizontally ENDP
 
 ; void far Replace_Bitmap_Color(unsigned bitmap, int from, int to)
 ;
-; Recolours a bitmap: every pixel of colour from becomes colour to, as for a wizard's banner.
+; Recolors a bitmap: every pixel of color from becomes color to, as for a wizard's banner.
 ;
-; Bitmap is a segment; from and to are colours, their low bytes taken.
+; Bitmap is a segment; from and to are colors, their low bytes taken.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear.
@@ -947,10 +947,10 @@ _Replace_Bitmap_Color PROC FAR
         mov     si, BMP_PIXELS
         mov     di, BMP_PIXELS
 
-        ; Each pixel: colour from becomes to, any other is stepped over
+        ; Each pixel: color from becomes to, any other is stepped over
 replace_next_pixel:
         lodsb
-        inc     di                              ; past the pixel, undone below for one of colour from
+        inc     di                              ; past the pixel, undone below for one of color from
         cmp     al, bl
         jne     replace_pixel_done
         dec     di
@@ -968,11 +968,11 @@ _Replace_Bitmap_Color ENDP
 
 ; void far Get_Bitmap_Color_Brightness(unsigned bitmap, unsigned char *brightness)
 ;
-; Gets the brightness of each colour a bitmap uses, into a 256-byte table (FFh: not used).
+; Gets the brightness of each color a bitmap uses, into a 256-byte table (FFh: not used).
 ;
-; Fills the 256 bytes at brightness (near, in DGROUP) with the brightness of each colour that
+; Fills the 256 bytes at brightness (near, in DGROUP) with the brightness of each color that
 ; bitmap (a segment) uses: red + green + blue / 2 of its entry in the shadow palette
-; (palette_seg), 0 to 157; BRIGHT_UNUSED (FFh) for colours it does not use, and for colour 0
+; (palette_seg), 0 to 157; BRIGHT_UNUSED (FFh) for colors it does not use, and for color 0
 ; always. Recolor_Bitmap_Brightness_Steps calls it.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
@@ -986,7 +986,7 @@ _Get_Bitmap_Color_Brightness PROC FAR
         push    es
         push    ds
 
-        ; ES:BX = the table, every colour unused to begin with
+        ; ES:BX = the table, every color unused to begin with
         mov     ax, ds
         mov     es, ax
         mov     di, brightness
@@ -1005,7 +1005,7 @@ _Get_Bitmap_Color_Brightness PROC FAR
         mov     cx, ax
         xor     ah, ah
 
-        ; Mark each colour a pixel has, but colour 0, used (0 for now)
+        ; Mark each color a pixel has, but color 0, used (0 for now)
 mark_next_pixel:
         lodsb
         cmp     al, 0
@@ -1026,8 +1026,8 @@ mark_pixel_done:
         mov     cx, DAC_ENTRIES
         mov     di, bx
 
-        ; Each used colour: red + green + blue / 2
-brightness_next_colour:
+        ; Each used color: red + green + blue / 2
+brightness_next_color:
         mov     al, byte ptr es:[di]
         cmp     al, BRIGHT_UNUSED
         je      brightness_unused
@@ -1040,7 +1040,7 @@ brightness_next_colour:
         add     ah, al
         mov     byte ptr es:[di], ah
         inc     di
-        loop    brightness_next_colour
+        loop    brightness_next_color
         pop     ds
         pop     es
         pop     di
@@ -1048,11 +1048,11 @@ brightness_next_colour:
         pop     bp
         ret
 
-        ; An unused colour keeps FFh; step past its palette entry
+        ; An unused color keeps FFh; step past its palette entry
 brightness_unused:
         inc     di
         add     si, DAC_BYTES / DAC_ENTRIES
-        loop    brightness_next_colour
+        loop    brightness_next_color
         pop     ds
         pop     es
         pop     di
@@ -1097,7 +1097,7 @@ _Mask_Bitmap_Columns PROC FAR
         mov     ax, src
         mov     ds, ax
 
-        ; Next column: clear each pixel of dst under a colour 0 one of src
+        ; Next column: clear each pixel of dst under a color 0 one of src
 mask_next_column:
         mov     cx, cs:cs_rows
 mask_next_pixel:
@@ -1487,19 +1487,19 @@ dissolve_pixel_done:
         ret
 _Dissolve_Bitmap ENDP
 
-; void far Greyscale_Bitmap(unsigned bitmap, int base)
+; void far Grayscale_Bitmap(unsigned bitmap, int base)
 ;
-; Greys out a bitmap: recolours each pixel to one of the 16 colours from base up, by its
-; colour's brightness. Draw_Unit_Picture greys a unit's figure with it, Apply_Picture_Effect a picture; both with
+; Grays out a bitmap: recolors each pixel to one of the 16 colors from base up, by its
+; color's brightness. Draw_Unit_Picture grays a unit's figure with it, Apply_Picture_Effect a picture; both with
 ; base 1.
 ;
-; Bitmap is a segment. Builds in the first 256 bytes at segment grey_remap_seg, for each colour,
+; Bitmap is a segment. Builds in the first 256 bytes at segment gray_remap_seg, for each color,
 ; base plus its brightness (1.5 * red + 1.5 * green + blue of its shadow palette (palette_seg)
-; entry) / 16, 0 to 15; then replaces each pixel but colour 0 by its byte there.
+; entry) / 16, 0 to 15; then replaces each pixel but color 0 by its byte there.
 ;
-; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at grey_remap_seg; saves SI, DI, ES
+; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at gray_remap_seg; saves SI, DI, ES
 ; and DS. Expects the direction flag clear and DS = DGROUP.
-_Greyscale_Bitmap PROC FAR
+_Grayscale_Bitmap PROC FAR
         ARG     bitmap:WORD, base:WORD
         push    bp
         mov     bp, sp
@@ -1512,7 +1512,7 @@ _Greyscale_Bitmap PROC FAR
         ; DX = base; DS:SI = the shadow palette, ES:DI = the table
         mov     dx, base
         mov     si, 0
-        mov     ax, word ptr _grey_remap_seg
+        mov     ax, word ptr _gray_remap_seg
         mov     es, ax
         mov     ax, word ptr _palette_seg
         mov     ds, ax
@@ -1520,8 +1520,8 @@ _Greyscale_Bitmap PROC FAR
         mov     cx, DAC_ENTRIES
         xor     ah, ah
 
-        ; Each colour: base + (red + red / 2 + green + green / 2 + blue) / 16
-grey_next_colour:
+        ; Each color: base + (red + red / 2 + green + green / 2 + blue) / 16
+gray_next_color:
         xor     bx, bx
         lodsb
         add     bx, ax
@@ -1540,57 +1540,57 @@ grey_next_colour:
         add     bx, dx
         mov     al, bl
         stosb
-        loop    grey_next_colour
+        loop    gray_next_color
 
         ; DS = the table, ES = the bitmap, CX = its width * height; nothing to do for none
         pop     ds
         mov     ax, bitmap
         mov     es, ax
-        mov     bx, word ptr _grey_remap_seg
+        mov     bx, word ptr _gray_remap_seg
         mov     ds, bx
         mov     ax, word ptr es:[BMP_WIDTH]
         mov     bx, word ptr es:[BMP_HEIGHT]
         mul     bx
         mov     cx, ax
         cmp     cx, 0
-        je      grey_done
+        je      gray_done
         xor     bh, bh
         mov     di, BMP_PIXELS
         mov     si, di
 
-        ; Each pixel but colour 0 becomes its colour's byte in the table
-grey_next_pixel:
+        ; Each pixel but color 0 becomes its color's byte in the table
+gray_next_pixel:
         mov     bl, byte ptr es:[si]
         cmp     bl, 0
-        je      grey_transparent
+        je      gray_transparent
         mov     al, byte ptr [bx]
         stosb
         inc     si
-        loop    grey_next_pixel
-        jmp     short grey_done
+        loop    gray_next_pixel
+        jmp     short gray_done
         db      90h                             ; nop: TASM's one pass sized the jump near first
-grey_transparent:
+gray_transparent:
         inc     si
         inc     di
-        loop    grey_next_pixel
-grey_done:
+        loop    gray_next_pixel
+gray_done:
         pop     es
         pop     si
         pop     di
         pop     ds
         pop     bp
         ret
-_Greyscale_Bitmap ENDP
+_Grayscale_Bitmap ENDP
 
 ; void far Tint_Bitmap(unsigned bitmap, int base)
 ;
-; Tints a bitmap: recolours each pixel to one of the 8 colours from base - 7 to base, by its
-; colour's brightness, the brighter the lower. Apply_Picture_Effect calls it with base 68h and 28h.
+; Tints a bitmap: recolors each pixel to one of the 8 colors from base - 7 to base, by its
+; color's brightness, the brighter the lower. Apply_Picture_Effect calls it with base 68h and 28h.
 ;
-; As Greyscale_Bitmap (bitmap a segment), but each colour's byte is base less its brightness / 32
+; As Grayscale_Bitmap (bitmap a segment), but each color's byte is base less its brightness / 32
 ; (0 to 7).
 ;
-; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at grey_remap_seg; saves SI, DI, ES
+; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at gray_remap_seg; saves SI, DI, ES
 ; and DS. Expects the direction flag clear and DS = DGROUP.
 _Tint_Bitmap PROC FAR
         ARG     bitmap:WORD, base:WORD
@@ -1605,7 +1605,7 @@ _Tint_Bitmap PROC FAR
         ; DL = base; DS:SI = the shadow palette, ES:DI = the table
         mov     dx, base
         mov     si, 0
-        mov     ax, word ptr _grey_remap_seg
+        mov     ax, word ptr _gray_remap_seg
         mov     es, ax
         mov     ax, word ptr _palette_seg
         mov     ds, ax
@@ -1613,8 +1613,8 @@ _Tint_Bitmap PROC FAR
         mov     cx, DAC_ENTRIES
         xor     ah, ah
 
-        ; Each colour: base - (red + red / 2 + green + green / 2 + blue) / 32
-tint_next_colour:
+        ; Each color: base - (red + red / 2 + green + green / 2 + blue) / 32
+tint_next_color:
         xor     bx, bx
         lodsb
         add     bx, ax
@@ -1635,13 +1635,13 @@ tint_next_colour:
         sub     dh, bl
         mov     al, dh
         stosb
-        loop    tint_next_colour
+        loop    tint_next_color
 
         ; DS = the table, ES = the bitmap, CX = its width * height; nothing to do for none
         pop     ds
         mov     ax, bitmap
         mov     es, ax
-        mov     bx, word ptr _grey_remap_seg
+        mov     bx, word ptr _gray_remap_seg
         mov     ds, bx
         mov     ax, word ptr es:[BMP_WIDTH]
         mov     bx, word ptr es:[BMP_HEIGHT]
@@ -1653,7 +1653,7 @@ tint_next_colour:
         mov     di, BMP_PIXELS
         mov     si, di
 
-        ; Each pixel but colour 0 becomes its colour's byte in the table
+        ; Each pixel but color 0 becomes its color's byte in the table
 tint_next_pixel:
         mov     bl, byte ptr es:[si]
         cmp     bl, 0
@@ -1682,9 +1682,9 @@ _Tint_Bitmap ENDP
 ; Tints a bitmap: a copy of Tint_Bitmap, the same instruction for instruction. No routine in the
 ; source calls it.
 ;
-; Bitmap is a segment; base the brightest pixels' colour, as for Tint_Bitmap.
+; Bitmap is a segment; base the brightest pixels' color, as for Tint_Bitmap.
 ;
-; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at grey_remap_seg; saves SI, DI, ES
+; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at gray_remap_seg; saves SI, DI, ES
 ; and DS. Expects the direction flag clear and DS = DGROUP.
 _Unused_Tint_Bitmap_Copy PROC FAR
         ARG     bitmap:WORD, base:WORD
@@ -1699,7 +1699,7 @@ _Unused_Tint_Bitmap_Copy PROC FAR
         ; DL = base; DS:SI = the shadow palette, ES:DI = the table
         mov     dx, base
         mov     si, 0
-        mov     ax, word ptr _grey_remap_seg
+        mov     ax, word ptr _gray_remap_seg
         mov     es, ax
         mov     ax, word ptr _palette_seg
         mov     ds, ax
@@ -1707,8 +1707,8 @@ _Unused_Tint_Bitmap_Copy PROC FAR
         mov     cx, DAC_ENTRIES
         xor     ah, ah
 
-        ; Each colour: base - (red + red / 2 + green + green / 2 + blue) / 32
-tint2_next_colour:
+        ; Each color: base - (red + red / 2 + green + green / 2 + blue) / 32
+tint2_next_color:
         xor     bx, bx
         lodsb
         add     bx, ax
@@ -1729,13 +1729,13 @@ tint2_next_colour:
         sub     dh, bl
         mov     al, dh
         stosb
-        loop    tint2_next_colour
+        loop    tint2_next_color
 
         ; DS = the table, ES = the bitmap, CX = its width * height; nothing to do for none
         pop     ds
         mov     ax, bitmap
         mov     es, ax
-        mov     bx, word ptr _grey_remap_seg
+        mov     bx, word ptr _gray_remap_seg
         mov     ds, bx
         mov     ax, word ptr es:[BMP_WIDTH]
         mov     bx, word ptr es:[BMP_HEIGHT]
@@ -1747,7 +1747,7 @@ tint2_next_colour:
         mov     di, BMP_PIXELS
         mov     si, di
 
-        ; Each pixel but colour 0 becomes its colour's byte in the table
+        ; Each pixel but color 0 becomes its color's byte in the table
 tint2_next_pixel:
         mov     bl, byte ptr es:[si]
         cmp     bl, 0

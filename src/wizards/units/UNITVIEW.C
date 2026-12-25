@@ -1,3 +1,7 @@
+/*
+ * The unit view: its panel of a unit's picture, stats, upkeep and abilities, in combat, overland, on
+ * the build screen and for a hero or mercenaries on offer.
+ */
 #include "GLOBALS.H"
 int unit_view_no_zoom;     /* 1 opened in place (combat); 0 zoomed out from a rectangle, its hatching redrawn */
 int unit_view_is_hero;     /* 1 for a hero: the first page holds 4 abilities beside the item slots */
@@ -353,7 +357,7 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
     colors[0] = 0xC5;
     colors[1] = 0xFF;
     Set_Font_Colors(1, colors);
-    Set_Font_Style_Outline(1, 0xF, 0, 0);
+    Set_Font_Style_Outline(1, COLOR_SET_CUSTOM, 0, 0);
     Set_Text_Shadow_Color(0xFB);
     indent = 0;
     if (mode == UNIT_VIEW_BUILD) {
@@ -382,7 +386,7 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
         colors[3] = 0x50;
         colors[4] = 0xFF;
         Set_Font_Colors(4, colors);
-        Set_Font_Style_Outline(4, 0xF, 0, 0);
+        Set_Font_Style_Outline(4, COLOR_SET_CUSTOM, 0, 0);
         Set_Text_Shadow_Color(0xFB);
         if (mode != UNIT_VIEW_BUILD && unit_list[who].hero_idx != -1) {
             owner = unit_list[who].owner;
@@ -425,7 +429,7 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
         colors[0] = 0xC5;
         colors[1] = 0xFF;
         Set_Font_Colors(1, colors);
-        Set_Font_Style_Outline(1, 0xF, 0, 0);
+        Set_Font_Style_Outline(1, COLOR_SET_CUSTOM, 0, 0);
         Set_Text_Shadow_Color(0xFB);
         dy = 0;
         if (mode == UNIT_VIEW_BUILD)
@@ -468,7 +472,7 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
         colors[3] = 0x50;
         colors[4] = 0xFF;
         Set_Font_Colors(4, colors);
-        Set_Font_Style_Outline(4, 0xF, 0, 0);
+        Set_Font_Style_Outline(4, COLOR_SET_CUSTOM, 0, 0);
         Set_Text_Shadow_Color(0xFB);
         Draw_String(indent + unit_view_x + 8, unit_view_y + 47, "Melee");
         Get_Melee_Icon(battle_unit->weapon_quality, &icon);
@@ -501,7 +505,7 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
             item_picture_buf);
         break;
     case 0:
-        /* the building's picture, centred in the 44 by 36 picture box */
+        /* the building's picture, centered in the 44 by 36 picture box */
         picture_x = unit_view_x + 6;
         picture_y = unit_view_y + 4;
         Mark_Space(screen_space);
@@ -518,7 +522,7 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
         colors[3] = 0x50;
         colors[4] = 0xFF;
         Set_Font_Colors(4, colors);
-        Set_Font_Style_Outline(4, 0xF, 0, 0);
+        Set_Font_Style_Outline(4, COLOR_SET_CUSTOM, 0, 0);
         Set_Text_Shadow_Color(0xFB);
         Set_Font_Space_Width(1);
         Far_String_Copy(message_buffer, 0, building_data[building].name);
@@ -530,7 +534,7 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
         colors[0] = 0xC5;
         colors[1] = 0xFF;
         Set_Font_Colors(2, colors);
-        Set_Font_Style_Outline(2, 0xF, 0, 0);
+        Set_Font_Style_Outline(2, COLOR_SET_CUSTOM, 0, 0);
         Set_Text_Shadow_Color(0xFB);
         if (building_data[building].maintenance == 0)
             Draw_Number_Right(indent + unit_view_x + 92, unit_view_y + 48, building_data[building].maintenance);
@@ -546,7 +550,7 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
         colors[3] = 0x50;
         colors[4] = 0xFF;
         Set_Font_Colors(4, colors);
-        Set_Font_Style_Outline(4, 0xF, 0, 0);
+        Set_Font_Style_Outline(4, COLOR_SET_CUSTOM, 0, 0);
         Set_Text_Shadow_Color(0xFB);
         Draw_String(indent + unit_view_x + 8, unit_view_y + 58, "Allows");
         allows_x = indent + unit_view_x + 60;
@@ -554,7 +558,7 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
         colors[0] = 0xC5;
         colors[1] = 0xFF;
         Set_Font_Colors(2, colors);
-        Set_Font_Style_Outline(2, 0xF, 0, 0);
+        Set_Font_Style_Outline(2, COLOR_SET_CUSTOM, 0, 0);
         Set_Font_Space_Width(1);
         Set_Font_Line_Spacing(1);
         /* the buildings and unit types (100 + type) it allows, as one sentence */
@@ -577,7 +581,7 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
         colors[3] = 0x50;
         colors[4] = 0xFF;
         Set_Font_Colors(4, colors);
-        Set_Font_Style_Outline(4, 0xF, 0, 0);
+        Set_Font_Style_Outline(4, COLOR_SET_CUSTOM, 0, 0);
         Set_Text_Shadow_Color(0xFB);
         Set_Font_Space_Width(2);
         Draw_Wrapped_Text(indent + unit_view_x + 9, unit_view_y + 107, 147, building_description, ALIGN_LEFT);
@@ -832,7 +836,7 @@ void far Draw_Unit_Abilities(int x, int y, struct Ability_List *list, int count,
     colors[2] = 0x50;
     colors[3] = 0xFF;
     Set_Font_Colors(2, colors);
-    Set_Font_Style_Outline(2, 0xF, 0, 0);
+    Set_Font_Style_Outline(2, COLOR_SET_CUSTOM, 0, 0);
     Set_Text_Shadow_Color(0xFB);
     Set_Font_Space_Width(1);
     entry_y = y;

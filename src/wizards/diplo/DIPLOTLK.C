@@ -1,3 +1,7 @@
+/*
+ * Talks the computer wizards open: a wizard's proposal to the human player at a turn's end, and the
+ * diplomacy of the computer wizards among themselves.
+ */
 #include "GLOBALS.H"
 int war_target;
 int reply_gold;

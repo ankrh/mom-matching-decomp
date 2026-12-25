@@ -1,7 +1,7 @@
-; Segment at file offset 0xB9C0, written in assembly (ASSEMBLY.md: files written in assembly).
-; Drawing primitives for unchained 320x200 256-colour mode: a filled rectangle, a pixel, solid
-; and patterned lines, rectangles remapped through a colour table (shaded or greyed), and
-; rectangles filled with a dithered colour cycle or with two-colour noise.
+; Drawing primitives for unchained 320x200 256-color mode: a filled rectangle, a pixel, solid
+; and patterned lines, rectangles remapped through a color table (shaded or grayed), and
+; rectangles filled with a dithered color cycle or with two-color noise.
+; Written in assembly (ASSEMBLY.md: files written in assembly).
 ;
 ; Video memory is addressed as in FONT.ASM: row y of the page that draw_page_seg points at starts at
 ; segment draw_page_seg + y * VGA_ROW_PARAS, and pixel x of it is at byte x / 4 in plane x mod 4. The
@@ -14,11 +14,11 @@
 
         INCLUDE HARDWARE.INC
 
-; 8.8 fixed point, which the lines and the colour-cycle fills step in
+; 8.8 fixed point, which the lines and the color-cycle fills step in
 FIX_ONE         EQU     100h                    ; 1.0
 FIX_HALF        EQU     80h                     ; 0.5
 
-; Positions in the colour cycle: the bits of a position's whole part that are kept before it is
+; Positions in the color cycle: the bits of a position's whole part that are kept before it is
 ; reduced below the cycle's length (color_cycle holds 64 bytes)
 CYCLE_MASK      EQU     3Fh
 
@@ -29,24 +29,24 @@ LFSR_RESTART    EQU     35C8h
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _draw_page_seg:WORD                    ; segment the drawing routines write to
-        EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
+        EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 color-remap tables, 256 bytes each
         EXTRN   _palette_seg:WORD                    ; segment of the shadow palette, DAC_BYTES bytes
-        EXTRN   _grey_remap_seg:WORD                    ; segment of Greyscale_Rectangle's grey remap table, 256 bytes
+        EXTRN   _gray_remap_seg:WORD                    ; segment of Grayscale_Rectangle's gray remap table, 256 bytes
         EXTRN   _left_plane_masks:WORD                    ; map-mask bits of planes n to 3: a span's left byte
         EXTRN   _right_plane_masks:WORD                    ; map-mask bits of planes 0 to n: a span's right byte
         EXTRN   _plane_masks:WORD                    ; map-mask bit of plane n
-        EXTRN   _color_cycle:WORD                    ; the colour cycle Build_Color_Cycle builds, 64 bytes
+        EXTRN   _color_cycle:WORD                    ; the color cycle Build_Color_Cycle builds, 64 bytes
         EXTRN   _random_table:WORD                    ; 256 random bytes: dither offsets, noise masks
 _DATA   ENDS
 
 VGADRAW_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:VGADRAW_TEXT, DS:DGROUP
         PUBLIC  _VGA_Fill_Rectangle, _VGA_Draw_Pixel, _VGA_Draw_Line, _VGA_Draw_Pattern_Line, _Build_Color_Cycle
-        PUBLIC  _Fill_Diagonal_Color_Cycle, _Next_Random_Register, _Remap_Rect_Colors, _Greyscale_Rectangle
+        PUBLIC  _Fill_Diagonal_Color_Cycle, _Next_Random_Register, _Remap_Rect_Colors, _Grayscale_Rectangle
         PUBLIC  _Fill_Vertical_Color_Bands
         PUBLIC  _Fill_Two_Color_Noise
 
-; Variables in the code segment, which Remap_Rect_Colors and Greyscale_Rectangle reach through CS while DS points
+; Variables in the code segment, which Remap_Rect_Colors and Grayscale_Rectangle reach through CS while DS points
 ; at their remap table: the rectangle's rows, and for each plane the first byte of its pixels in
 ; a row and how many bytes of it the row has
 cs_rows LABEL WORD                              ; rows of the rectangle
@@ -70,10 +70,10 @@ cs_plane3_bytes LABEL WORD                      ; plane 3: bytes per row
 cs_rows_left LABEL WORD                         ; rows left to remap in the current plane
         db      0, 0
 
-; void far VGA_Fill_Rectangle(int x1, int y1, int x2, int y2, int colour)
+; void far VGA_Fill_Rectangle(int x1, int y1, int x2, int y2, int color)
 ;
 ; Fills the rectangle from (x1, y1) to (x2, y2), both included, on the page that draw_page_seg
-; points at with colour (its low byte).
+; points at with color (its low byte).
 ;
 ; It goes a byte column at a time: the left and right edge bytes with the planes of their pixels
 ; selected, and the bytes between with all four, a row at a time. A rectangle within one byte
@@ -83,7 +83,7 @@ cs_rows_left LABEL WORD                         ; rows left to remap in the curr
 ; and ES. Leaves the sequencer's index at SC_MAP_MASK. Local rows holds the rows; the slot above
 ; it is unused.
 _VGA_Fill_Rectangle PROC FAR
-        ARG     x1:WORD, y1:WORD, x2:WORD, y2:WORD, colour:WORD
+        ARG     x1:WORD, y1:WORD, x2:WORD, y2:WORD, color:WORD
         LOCAL   unused_slot:WORD, rows:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
@@ -139,7 +139,7 @@ _VGA_Fill_Rectangle PROC FAR
         mov     es, ax
 
         ; Fill the byte down the rows
-        mov     al, byte ptr colour
+        mov     al, byte ptr color
 fill_one_column_row:
         stosb
         add     di, VGA_ROW_BYTES - 1
@@ -177,7 +177,7 @@ fill_columns:
         mov     dx, SC_DATA
         out     dx, al
         mov     cx, word ptr rows
-        mov     al, byte ptr colour
+        mov     al, byte ptr color
 fill_left_edge_row:
         stosb
         add     di, VGA_ROW_BYTES - 1
@@ -194,7 +194,7 @@ fill_left_edge_row:
         mov     dx, SC_DATA
         out     dx, al
         mov     cx, word ptr rows
-        mov     al, byte ptr colour
+        mov     al, byte ptr color
 fill_right_edge_row:
         stosb
         add     di, VGA_ROW_BYTES - 1
@@ -223,7 +223,7 @@ fill_right_edge_row:
         mov     dx, VGA_ROW_BYTES
         sub     dx, bx
         mov     si, word ptr rows
-        mov     al, byte ptr colour
+        mov     al, byte ptr color
 fill_inner_row:
         ; Fill a row of them, four pixels a byte
         mov     cx, bx
@@ -241,14 +241,14 @@ fill_done:
         ret
 _VGA_Fill_Rectangle ENDP
 
-; void far VGA_Draw_Pixel(int x, int y, int colour)
+; void far VGA_Draw_Pixel(int x, int y, int color)
 ;
-; Sets pixel (x, y) of the page that draw_page_seg points at to colour (its low byte).
+; Sets pixel (x, y) of the page that draw_page_seg points at to color (its low byte).
 ;
 ; Returns nothing. Assumes the direction flag clear. Changes AX, BX and DX; saves DI and ES.
 ; Leaves the sequencer's index at SC_MAP_MASK and the pixel's plane selected.
 _VGA_Draw_Pixel PROC FAR
-        ARG     x:WORD, y:WORD, colour:WORD
+        ARG     x:WORD, y:WORD, color:WORD
         push    bp
         mov     bp, sp
         push    di
@@ -281,7 +281,7 @@ _VGA_Draw_Pixel PROC FAR
         mov     es, ax
 
         ; Write the pixel
-        mov     al, byte ptr colour
+        mov     al, byte ptr color
         stosb
         pop     es
         pop     di
@@ -289,9 +289,9 @@ _VGA_Draw_Pixel PROC FAR
         ret
 _VGA_Draw_Pixel ENDP
 
-; void far VGA_Draw_Line(int x1, int y1, int x2, int y2, int colour)
+; void far VGA_Draw_Line(int x1, int y1, int x2, int y2, int color)
 ;
-; Draws a line of colour (its low byte) from (x1, y1) to (x2, y2), both ends included, on the page
+; Draws a line of color (its low byte) from (x1, y1) to (x2, y2), both ends included, on the page
 ; that draw_page_seg points at.
 ;
 ; It swaps the ends in its own argument slots so that it runs left to right, then steps a pixel
@@ -302,7 +302,7 @@ _VGA_Draw_Pixel ENDP
 ; index at SC_MAP_MASK. Locals: y_step and x_step, the steps per pixel in 8.8 fixed point;
 ; pixels_left; row_step, the segment step a row down or up; the fifth slot is unused.
 _VGA_Draw_Line PROC FAR
-        ARG     x1:WORD, y1:WORD, x2:WORD, y2:WORD, colour:WORD
+        ARG     x1:WORD, y1:WORD, x2:WORD, y2:WORD, color:WORD
         LOCAL   y_step:WORD, pixels_left:WORD, x_step:WORD, row_step:WORD, unused_slot:WORD = LOCAL_SIZE
         push    bp
         mov     bp, sp
@@ -384,7 +384,7 @@ line_start:
         add     ax, word ptr _draw_page_seg
         mov     es, ax
 
-        ; DI = byte x1 / 4; AH = map-mask bit of plane x1 mod 4; AL = the colour
+        ; DI = byte x1 / 4; AH = map-mask bit of plane x1 mod 4; AL = the color
         mov     cx, word ptr x1
         mov     ax, cx
         shr     ax, 1
@@ -394,7 +394,7 @@ line_start:
         mov     ax, SC_MAP_PLANE0
         shl     ax, cl
         mov     ah, al
-        mov     al, byte ptr colour
+        mov     al, byte ptr color
 
         ; BX, CX = the fractions of x and y
         mov     bx, FIX_HALF
@@ -455,10 +455,10 @@ _VGA_Draw_Line ENDP
 ; void far VGA_Draw_Pattern_Line(int x1, int y1, int x2, int y2, char *pattern, int len, int phase)
 ;
 ; Draws the line from (x1, y1) to (x2, y2) on the page that draw_page_seg points at in the len
-; colours of pattern, a colour a pixel from colour phase on, leaving a pixel of colour 0 as it is.
+; colors of pattern, a color a pixel from color phase on, leaving a pixel of color 0 as it is.
 ;
 ; It steps as VGA_Draw_Line does. Pattern is a near pointer into DS; phase must be below len. After
-; the pattern's last colour it starts again from its first. When x2 < x1 the ends are swapped, so
+; the pattern's last color it starts again from its first. When x2 < x1 the ends are swapped, so
 ; that the pattern starts at (x2, y2).
 ;
 ; Returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and DX; saves ES, DS, SI
@@ -539,7 +539,7 @@ pline_flat:
         div     cx
         mov     word ptr y_step, ax
 pline_start:
-        ; SI = the pattern's colour at phase; its end
+        ; SI = the pattern's color at phase; its end
         mov     ax, word ptr pattern
         mov     si, ax
         add     si, word ptr phase
@@ -602,12 +602,12 @@ pline_step_y:
         add     dx, word ptr row_step
         mov     es, dx
 pline_plot:
-        ; Plot the pattern's next colour, unless it is 0
+        ; Plot the pattern's next color, unless it is 0
         lodsb
         cmp     al, 0
-        je      pline_next_colour
+        je      pline_next_color
         mov     byte ptr es:[di], al
-pline_next_colour:
+pline_next_color:
         ; Past the pattern's end: from its start again (pline_wrap); until the last pixel
         cmp     si, word ptr pattern_end
         je      pline_wrap
@@ -633,13 +633,13 @@ pline_wrap:
         ret
 _VGA_Draw_Pattern_Line ENDP
 
-; void far Build_Color_Cycle(/* DX = colours, BX = count */)
+; void far Build_Color_Cycle(/* DX = colors, BX = count */)
 ;
-; Builds in color_cycle the colour cycle that Fill_Diagonal_Color_Cycle and Fill_Vertical_Color_Bands
-; draw: a run of count colours and then the same run backwards, 2 * count bytes.
+; Builds in color_cycle the color cycle that Fill_Diagonal_Color_Cycle and Fill_Vertical_Color_Bands
+; draw: a run of count colors and then the same run backwards, 2 * count bytes.
 ;
 ; Takes its arguments in registers, not on the stack. A DX of 100h or more is the near offset in
-; DS of the run's colours; a DX below 100h makes the run the colours DX, DX + 1, ..., DX + BX - 1.
+; DS of the run's colors; a DX below 100h makes the run the colors DX, DX + 1, ..., DX + BX - 1.
 ; BX, the count, must be 1 to 32, since color_cycle holds 64 bytes, and DS must be DGROUP.
 ;
 ; Returns nothing. Assumes the direction flag clear. Changes AX, CX, SI and DI; saves BX, DX
@@ -651,9 +651,9 @@ _Build_Color_Cycle PROC FAR
         mov     es, ax
         mov     di, offset DGROUP:_color_cycle
         cmp     dx, 100h
-        jb      cycle_from_colour
+        jb      cycle_from_color
 
-        ; DX an offset: copy the run, then from its last colour back to its first
+        ; DX an offset: copy the run, then from its last color back to its first
         mov     si, dx
         mov     cx, bx
         rep movsb
@@ -666,8 +666,8 @@ cycle_copy_back:
         pop     es
         ret
 
-cycle_from_colour:
-        ; DX a colour: the colours from it up, a byte each
+cycle_from_color:
+        ; DX a color: the colors from it up, a byte each
         mov     al, dl
         mov     cx, bx
 cycle_count_up:
@@ -689,13 +689,13 @@ cycle_count_down:
         ret
 _Build_Color_Cycle ENDP
 
-; void far Fill_Diagonal_Color_Cycle(int x1, int y1, int x2, int y2, int colours, int count, int scale,
+; void far Fill_Diagonal_Color_Cycle(int x1, int y1, int x2, int y2, int colors, int count, int scale,
 ;                    int seed)
 ;
 ; Fills the rectangle from (x1, y1) to (x2, y2) on the page that draw_page_seg points at with
-; diagonal bands of a colour cycle, dithered (mode 7 of Draw_Rectangle_Effect).
+; diagonal bands of a color cycle, dithered (mode 7 of Draw_Rectangle_Effect).
 ;
-; Build_Color_Cycle builds the cycle in color_cycle from colours and count: 2 * count entries. A
+; Build_Color_Cycle builds the cycle in color_cycle from colors and count: 2 * count entries. A
 ; pixel's position in it, in 8.8 fixed point, moves on by count * scale / 2 entries across the
 ; width and as much down the height, plus twice a byte of the random table random_table, read in
 ; turn from byte seed (its low byte) on. Its whole part, masked to 0-3Fh and then reduced below
@@ -708,7 +708,7 @@ _Build_Color_Cycle ENDP
 ; plane; col_byte, the column's byte in a row; rand_index, the next byte of random_table (0-255);
 ; cycle_len, the entries in the cycle.
 _Fill_Diagonal_Color_Cycle PROC FAR
-        ARG     x1:WORD, y1:WORD, x2:WORD, y2:WORD, colours:WORD, count:WORD, scale:WORD, seed:WORD
+        ARG     x1:WORD, y1:WORD, x2:WORD, y2:WORD, colors:WORD, count:WORD, scale:WORD, seed:WORD
         LOCAL   col_step:WORD, row_step:WORD, col_pos:WORD, pos:WORD, rows:WORD, cols_left:WORD, \
                 plane_mask:WORD, col_byte:WORD, rand_index:WORD, cycle_len:WORD = LOCAL_SIZE
         push    bp
@@ -729,7 +729,7 @@ _Fill_Diagonal_Color_Cycle PROC FAR
 
         ; Build the cycle in color_cycle
         mov     bx, word ptr count
-        mov     dx, word ptr colours
+        mov     dx, word ptr colors
         call    _Build_Color_Cycle
 
         ; Point the sequencer's index at the map mask
@@ -913,7 +913,7 @@ _Next_Random_Register ENDP
 ; void far Remap_Rect_Colors(int x1, int y1, int x2, int y2, int remap_table)
 ;
 ; Remaps the rectangle from (x1, y1) to (x2, y2) on the page that draw_page_seg points at through
-; colour-remap table remap_table (0-23) of remap_tables_seg: a pixel of colour c becomes byte c of
+; color-remap table remap_table (0-23) of remap_tables_seg: a pixel of color c becomes byte c of
 ; the table (modes 3 and 15 of Draw_Rectangle_Effect, which shade and tint).
 ;
 ; It works a plane at a time, selecting it for both reading (the read map) and writing (the map
@@ -1044,7 +1044,7 @@ remap_rows:
 remap_plane0_row:
         mov     cx, dx
 remap_plane0_byte:
-        ; Read a pixel, write back its colour from the table
+        ; Read a pixel, write back its color from the table
         mov     bl, byte ptr es:[si]
         mov     al, byte ptr [bx]
         stosb
@@ -1176,12 +1176,12 @@ remap_done:
         ret
 _Remap_Rect_Colors ENDP
 
-; void far Greyscale_Rectangle(int x1, int y1, int x2, int y2, int base_colour)
+; void far Grayscale_Rectangle(int x1, int y1, int x2, int y2, int base_color)
 ;
 ; Turns the rectangle from (x1, y1) to (x2, y2) on the page that draw_page_seg points at into
-; shades of grey, the 16 colours from base_colour on (mode 16 of Draw_Rectangle_Effect).
+; shades of gray, the 16 colors from base_color on (mode 16 of Draw_Rectangle_Effect).
 ;
-; It first builds in segment grey_remap_seg a remap table that sends each colour to base_colour
+; It first builds in segment gray_remap_seg a remap table that sends each color to base_color
 ; plus its brightness in the shadow palette (palette_seg), (red * 1.5 + green * 1.5 + blue) / 16,
 ; 0-15, each half rounded down; then it remaps the rectangle through the table a plane at a time,
 ; as Remap_Rect_Colors does, with the planes' spans in cs_rows to cs_rows_left.
@@ -1189,8 +1189,8 @@ _Remap_Rect_Colors ENDP
 ; Returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and DX; saves DS, DI, SI
 ; and ES. Leaves the sequencer's index at SC_MAP_MASK and the graphics controller's at
 ; GC_READ_MAP, both with plane 3 selected.
-_Greyscale_Rectangle PROC FAR
-        ARG     x1:WORD, y1:WORD, x2:WORD, y2:WORD, base_colour:WORD
+_Grayscale_Rectangle PROC FAR
+        ARG     x1:WORD, y1:WORD, x2:WORD, y2:WORD, base_color:WORD
         push    bp
         mov     bp, sp
         push    ds
@@ -1199,17 +1199,17 @@ _Greyscale_Rectangle PROC FAR
         push    es
         push    ds                              ; DS again, for the palette's segment below
 
-        ; DX = base_colour; DS:SI = the shadow palette, ES:DI = the grey table, a byte per colour
-        mov     dx, word ptr base_colour
+        ; DX = base_color; DS:SI = the shadow palette, ES:DI = the gray table, a byte per color
+        mov     dx, word ptr base_color
         mov     si, 0
-        mov     ax, word ptr _grey_remap_seg
+        mov     ax, word ptr _gray_remap_seg
         mov     es, ax
         mov     ax, word ptr _palette_seg
         mov     ds, ax
         mov     di, 0
         mov     cx, DAC_ENTRIES
         xor     ah, ah
-grey_next_colour:
+gray_next_color:
         ; BX = red * 1.5 + green * 1.5 + blue, 0-251
         xor     bx, bx
         lodsb
@@ -1223,7 +1223,7 @@ grey_next_colour:
         lodsb
         add     bx, ax
 
-        ; The colour's grey: base_colour + BX / 16
+        ; The color's gray: base_color + BX / 16
         shr     bx, 1
         shr     bx, 1
         shr     bx, 1
@@ -1231,7 +1231,7 @@ grey_next_colour:
         add     bx, dx
         mov     al, bl
         stosb
-        loop    grey_next_colour
+        loop    gray_next_color
         pop     ds
 
         ; Each plane's bytes per row = x2 / 4 - x1 / 4 + 1, trimmed at the edges below
@@ -1262,36 +1262,36 @@ grey_next_colour:
         ; falls through to the lower planes)
         and     bx, VGA_PLANES - 1
         cmp     bx, 0
-        je      grey_right_edge
+        je      gray_right_edge
         cmp     bx, 1
-        je      grey_left_plane0
+        je      gray_left_plane0
         cmp     bx, 2
-        je      grey_left_plane1
+        je      gray_left_plane1
         inc     word ptr cs:cs_plane2_first
         dec     word ptr cs:cs_plane2_bytes
-grey_left_plane1:
+gray_left_plane1:
         inc     word ptr cs:cs_plane1_first
         dec     word ptr cs:cs_plane1_bytes
-grey_left_plane0:
+gray_left_plane0:
         inc     word ptr cs:cs_plane0_first
         dec     word ptr cs:cs_plane0_bytes
-grey_right_edge:
+gray_right_edge:
         ; Right edge: the planes above x2 mod 4 have a byte fewer (each case falls through to
         ; the higher planes)
         mov     bx, word ptr x2
         and     bx, VGA_PLANES - 1
         cmp     bx, 3
-        je      grey_rows
+        je      gray_rows
         cmp     bx, 2
-        je      grey_right_plane3
+        je      gray_right_plane3
         cmp     bx, 1
-        je      grey_right_plane2
+        je      gray_right_plane2
         dec     word ptr cs:cs_plane1_bytes
-grey_right_plane2:
+gray_right_plane2:
         dec     word ptr cs:cs_plane2_bytes
-grey_right_plane3:
+gray_right_plane3:
         dec     word ptr cs:cs_plane3_bytes
-grey_rows:
+gray_rows:
         ; ES = segment of row y1: draw_page_seg + y1 * VGA_ROW_PARAS (CX, the rows, goes unused)
         mov     ax, word ptr y1
         mov     dx, ax
@@ -1311,8 +1311,8 @@ grey_rows:
         inc     dx
         mov     word ptr cs:cs_rows, dx
 
-        ; DS = the grey table's segment
-        mov     ax, word ptr _grey_remap_seg
+        ; DS = the gray table's segment
+        mov     ax, word ptr _gray_remap_seg
         mov     ds, ax
 
         ; Plane 0: select it for writing and for reading
@@ -1334,19 +1334,19 @@ grey_rows:
         mov     si, di
         mov     dx, word ptr cs:cs_plane0_bytes
         cmp     dx, 0
-        jbe     grey_plane1
+        jbe     gray_plane1
         xor     bh, bh
         mov     ax, word ptr cs:cs_rows
         mov     word ptr cs:cs_rows_left, ax
-grey_plane0_row:
+gray_plane0_row:
         mov     cx, dx
-grey_plane0_byte:
-        ; Read a pixel, write back its colour from the table
+gray_plane0_byte:
+        ; Read a pixel, write back its color from the table
         mov     bl, byte ptr es:[si]
         mov     al, byte ptr [bx]
         stosb
         inc     si
-        loop    grey_plane0_byte
+        loop    gray_plane0_byte
 
         ; On to the row below
         mov     ax, VGA_ROW_BYTES
@@ -1354,8 +1354,8 @@ grey_plane0_byte:
         add     si, ax
         add     di, ax
         dec     word ptr cs:cs_rows_left
-        jne     grey_plane0_row
-grey_plane1:
+        jne     gray_plane0_row
+gray_plane1:
         ; Plane 1, as plane 0 (the load into AX goes unused)
         mov     ax, word ptr cs:cs_plane1_bytes
         mov     dx, SC_INDEX
@@ -1374,25 +1374,25 @@ grey_plane1:
         mov     si, di
         mov     dx, word ptr cs:cs_plane1_bytes
         cmp     dx, 0
-        jbe     grey_plane2
+        jbe     gray_plane2
         xor     bh, bh
         mov     ax, word ptr cs:cs_rows
         mov     word ptr cs:cs_rows_left, ax
-grey_plane1_row:
+gray_plane1_row:
         mov     cx, dx
-grey_plane1_byte:
+gray_plane1_byte:
         mov     bl, byte ptr es:[si]
         mov     al, byte ptr [bx]
         stosb
         inc     si
-        loop    grey_plane1_byte
+        loop    gray_plane1_byte
         mov     ax, VGA_ROW_BYTES
         sub     ax, dx
         add     si, ax
         add     di, ax
         dec     word ptr cs:cs_rows_left
-        jne     grey_plane1_row
-grey_plane2:
+        jne     gray_plane1_row
+gray_plane2:
         ; Plane 2, as plane 0
         mov     dx, SC_INDEX
         mov     al, SC_MAP_MASK
@@ -1410,25 +1410,25 @@ grey_plane2:
         mov     si, di
         mov     dx, word ptr cs:cs_plane2_bytes
         cmp     dx, 0
-        jbe     grey_plane3
+        jbe     gray_plane3
         xor     bh, bh
         mov     ax, word ptr cs:cs_rows
         mov     word ptr cs:cs_rows_left, ax
-grey_plane2_row:
+gray_plane2_row:
         mov     cx, dx
-grey_plane2_byte:
+gray_plane2_byte:
         mov     bl, byte ptr es:[si]
         mov     al, byte ptr [bx]
         stosb
         inc     si
-        loop    grey_plane2_byte
+        loop    gray_plane2_byte
         mov     ax, VGA_ROW_BYTES
         sub     ax, dx
         add     si, ax
         add     di, ax
         dec     word ptr cs:cs_rows_left
-        jne     grey_plane2_row
-grey_plane3:
+        jne     gray_plane2_row
+gray_plane3:
         ; Plane 3, as plane 0
         mov     dx, SC_INDEX
         mov     al, SC_MAP_MASK
@@ -1446,41 +1446,41 @@ grey_plane3:
         mov     si, di
         mov     dx, word ptr cs:cs_plane3_bytes
         cmp     dx, 0
-        jbe     grey_done
+        jbe     gray_done
         xor     bh, bh
         mov     ax, word ptr cs:cs_rows
         mov     word ptr cs:cs_rows_left, ax
-grey_plane3_row:
+gray_plane3_row:
         mov     cx, dx
-grey_plane3_byte:
+gray_plane3_byte:
         mov     bl, byte ptr es:[si]
         mov     al, byte ptr [bx]
         stosb
         inc     si
-        loop    grey_plane3_byte
+        loop    gray_plane3_byte
         mov     ax, VGA_ROW_BYTES
         sub     ax, dx
         add     si, ax
         add     di, ax
         dec     word ptr cs:cs_rows_left
-        jne     grey_plane3_row
-grey_done:
+        jne     gray_plane3_row
+gray_done:
         pop     es
         pop     si
         pop     di
         pop     ds
         pop     bp
         ret
-_Greyscale_Rectangle ENDP
+_Grayscale_Rectangle ENDP
 
-; void far Fill_Vertical_Color_Bands(int x1, int y1, int x2, int y2, int colours, int count, int scale,
+; void far Fill_Vertical_Color_Bands(int x1, int y1, int x2, int y2, int colors, int count, int scale,
 ;                    int seed)
 ;
 ; Fills the rectangle from (x1, y1) to (x2, y2) on the page that draw_page_seg points at with
-; vertical bands of a colour cycle, dithered (mode 5 of Draw_Rectangle_Effect).
+; vertical bands of a color cycle, dithered (mode 5 of Draw_Rectangle_Effect).
 ;
 ; As Fill_Diagonal_Color_Cycle, with the cycle that Build_Color_Cycle builds in color_cycle from
-; colours and count, but a pixel's position in it moves on by count * scale entries across the
+; colors and count, but a pixel's position in it moves on by count * scale entries across the
 ; width and not at all down a column, plus twice a byte of the random table random_table, read in
 ; turn from byte seed (its low byte) on. Its whole part, masked to 0-3Fh and then reduced below
 ; 2 * count, picks the entry.
@@ -1489,7 +1489,7 @@ _Greyscale_Rectangle ENDP
 ; and DI. Leaves the sequencer's index at SC_MAP_MASK. Locals as Fill_Diagonal_Color_Cycle's,
 ; without row_step and pos; three slots are unused.
 _Fill_Vertical_Color_Bands PROC FAR
-        ARG     x1:WORD, y1:WORD, x2:WORD, y2:WORD, colours:WORD, count:WORD, scale:WORD, seed:WORD
+        ARG     x1:WORD, y1:WORD, x2:WORD, y2:WORD, colors:WORD, count:WORD, scale:WORD, seed:WORD
         LOCAL   col_step:WORD, unused_slot:WORD, col_pos:WORD, unused_slot2:WORD, rows:WORD, \
                 cols_left:WORD, plane_mask:WORD, col_byte:WORD, rand_index:WORD, \
                 unused_slot3:WORD, cycle_len:WORD = LOCAL_SIZE
@@ -1511,7 +1511,7 @@ _Fill_Vertical_Color_Bands PROC FAR
 
         ; Build the cycle in color_cycle
         mov     bx, word ptr count
-        mov     dx, word ptr colours
+        mov     dx, word ptr colors
         call    _Build_Color_Cycle
 
         ; Point the sequencer's index at the map mask
@@ -1625,17 +1625,17 @@ bands_copy:
         ret
 _Fill_Vertical_Color_Bands ENDP
 
-; void far Fill_Two_Color_Noise(int x1, int y1, int x2, int y2, int colour_a, int colour_b,
+; void far Fill_Two_Color_Noise(int x1, int y1, int x2, int y2, int color_a, int color_b,
 ;                    int unused_arg3, int seed)
 ;
 ; Fills the rectangle from (x1, y1) to (x2, y2) on the page that draw_page_seg points at with
-; random noise of colour_a and colour_b (their low bytes; mode 13 of Draw_Rectangle_Effect).
+; random noise of color_a and color_b (their low bytes; mode 13 of Draw_Rectangle_Effect).
 ;
-; It writes each byte twice: all its pixels in colour_a, then in colour_b those whose plane bit is
+; It writes each byte twice: all its pixels in color_a, then in color_b those whose plane bit is
 ; set in a byte of the random table random_table. The table is read in turn down the left edge's
 ; byte column, down the right edge's, and along each row of the bytes between, each from a start
 ; that the generator Next_Random_Register gives, seeded with seed. A rectangle within one byte
-; column is filled with colour_a alone, with no noise. Unused_arg3, Draw_Rectangle_Effect's arg3,
+; column is filled with color_a alone, with no noise. Unused_arg3, Draw_Rectangle_Effect's arg3,
 ; is not read.
 ;
 ; Returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and DX; saves DS, DI, SI
@@ -1643,7 +1643,7 @@ _Fill_Vertical_Color_Bands ENDP
 ; state, whose low byte is a start in random_table; row_skip, from past a row's last inner byte to
 ; the next row's first; inner_bytes, the bytes between the edges; two slots are unused.
 _Fill_Two_Color_Noise PROC FAR
-        ARG     x1:WORD, y1:WORD, x2:WORD, y2:WORD, colour_a:WORD, colour_b:WORD, unused_arg3:WORD, \
+        ARG     x1:WORD, y1:WORD, x2:WORD, y2:WORD, color_a:WORD, color_b:WORD, unused_arg3:WORD, \
                 seed:WORD
         LOCAL   unused_slot:WORD, rows:WORD, rand_state:WORD, unused_slot2:WORD, row_skip:WORD, \
                 inner_bytes:WORD = LOCAL_SIZE
@@ -1705,8 +1705,8 @@ _Fill_Two_Color_Noise PROC FAR
         add     ax, word ptr _draw_page_seg
         mov     es, ax
 
-        ; Fill the byte down the rows in colour_a alone
-        mov     al, byte ptr colour_a
+        ; Fill the byte down the rows in color_a alone
+        mov     al, byte ptr color_a
 noise_one_column_row:
         stosb
         add     di, VGA_ROW_BYTES - 1
@@ -1746,16 +1746,16 @@ noise_columns:
         mov     cx, word ptr rows
         mov     dx, SC_DATA
 noise_left_row:
-        ; Colour_a to the edge's planes, then colour_b to those of them in the random byte
+        ; Color_a to the edge's planes, then color_b to those of them in the random byte
         mov     al, ah
         out     dx, al
-        mov     al, byte ptr colour_a
+        mov     al, byte ptr color_a
         stosb
         dec     di
         mov     al, byte ptr _random_table[bx]
         and     al, ah
         out     dx, al
-        mov     al, byte ptr colour_b
+        mov     al, byte ptr color_b
         stosb
 
         ; A row down, the next random byte
@@ -1781,16 +1781,16 @@ noise_left_row:
         mov     cx, word ptr rows
         mov     dx, SC_DATA
 noise_right_row:
-        ; Colour_a to the edge's planes, then colour_b to those of them in the random byte
+        ; Color_a to the edge's planes, then color_b to those of them in the random byte
         mov     al, ah
         out     dx, al
-        mov     al, byte ptr colour_a
+        mov     al, byte ptr color_a
         stosb
         dec     di
         mov     al, byte ptr _random_table[bx]
         and     al, ah
         out     dx, al
-        mov     al, byte ptr colour_b
+        mov     al, byte ptr color_b
         stosb
 
         ; A row down, the next random byte
@@ -1829,16 +1829,16 @@ noise_right_row:
 noise_inner_row:
         mov     cx, word ptr inner_bytes
 noise_inner_byte:
-        ; Colour_a to all four planes, then colour_b to those in the random byte; the next byte
+        ; Color_a to all four planes, then color_b to those in the random byte; the next byte
         mov     al, SC_MAP_ALL
         out     dx, al
-        mov     al, byte ptr colour_a
+        mov     al, byte ptr color_a
         stosb
         dec     di
         mov     al, byte ptr _random_table[bx]
         and     al, SC_MAP_ALL
         out     dx, al
-        mov     al, byte ptr colour_b
+        mov     al, byte ptr color_b
         stosb
         inc     bl
         loop    noise_inner_byte

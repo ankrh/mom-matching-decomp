@@ -20,7 +20,7 @@ int dialog_font = 0;
 void far Unused_Beep(void)
 {
     /* Assembly: BIOS interrupt and inline assembler's xor encoding (ASSEMBLY.md). */
-    /* BIOS teletype output of BEL, page BH = 0 (colour BL = 0). */
+    /* BIOS teletype output of BEL, page BH = 0 (color BL = 0). */
     asm xor bx, bx
     asm mov ax, VIDEO_TELETYPE * 256 + ASCII_BEL
     asm int INT_VIDEO
@@ -49,7 +49,7 @@ void far Unused_Short_Pause(void)
     Wait_Ticks_After_Mark(30);
 }
 
-/* Clears the whole 320x200 screen to colour 0 on the shown page and on the back page, where drawing is left. */
+/* Clears the whole 320x200 screen to color 0 on the shown page and on the back page, where drawing is left. */
 void far Clear_Both_Pages(void)
 {
     Set_Draw_To_Shown_Page();
@@ -111,7 +111,7 @@ int far Roll_Die(int faces)
     bits = 0;
     /* Assembly: the 32-bit shift register (ASSEMBLY.md). Nine steps of the linear feedback shift
        register random_seed_high:random_seed_low (feedback = state bits 0, 1, 2, 4, 6 and 31 xored, shifted
-       in at bit 31), the nine feedback bits collected into bits, first highest; a state of 0 is reset to 30BEh. */
+       in at bit 31), the nine feedback bits collected into bits, first highest; a state of 0 is reset to 0x30BE. */
     asm push si
     asm push di
     asm mov si, random_seed_low
@@ -505,7 +505,7 @@ void far Swap_Ints(int *a, int *b)
 }
 
 /*
- * Swaps n bytes (at least 1) between a and b in DS, as two neighbouring records of a list.
+ * Swaps n bytes (at least 1) between a and b in DS, as two neighboring records of a list.
  * Returns 0 if a and b are the same, otherwise nothing useful.
  */
 int far Near_Swap(void *a, void *b, int n)
@@ -708,7 +708,7 @@ done:
 }
 
 /*
- * Sets the look of Unused_Three_Button_Dialog's dialog: the boxes' colour, its font and the colour set given to
+ * Sets the look of Unused_Three_Button_Dialog's dialog: the boxes' color, its font and the color set given to
  * Set_Font; nothing in the game calls it. unused_setting goes to unused_dialog_style_setting, which nothing reads.
  */
 void far Unused_Set_Dialog_Style(int box_color, int unused_setting, int font, int color_set)

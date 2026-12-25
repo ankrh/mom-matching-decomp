@@ -1,3 +1,7 @@
+/*
+ * The city view: laying out a city's buildings, houses, trees and roads on its grid, and drawing them
+ * with the backdrop and the city's spells; and the small view of an outpost.
+ */
 #include "GLOBALS.H"
 int new_building; /* building_data index, or a FEATURE_ constant, that dissolves in; -1 none */
 int (far *city_view_grid)[CITY_VIEW_COLUMNS]; /* [row][column]: CITY_VIEW_ constants, 3 to 34 a
@@ -14,13 +18,14 @@ int city_wall_spell_frame = 0; /* 0 .. 3 */
 int new_building_percent = 100; /* percent of new_building shown, rising by 10 each draw */
 int road_columns[4] = {4, 9, 13, 18};
 int road_rows[4] = {0, 5, 9, 14};
-int city_view_area_boxes[5][3][4] =
-    /* per building_data shape (4 the fortress): three boxes x1, y1, x2, y2 from the lot's spot */ {{{0,
-    -12, 18, 0}, {5, -20, 24, -13}, {19, -13, 24, -7}},
+/* per building_data shape (4 the fortress): three boxes x1, y1, x2, y2 from the lot's spot */
+int city_view_area_boxes[5][3][4] = {
+    {{0, -12, 18, 0}, {5, -20, 24, -13}, {19, -13, 24, -7}},
     {{0, -14, 29, 0}, {4, -17, 31, -4}, {7, -21, 35, -6}},
     {{0, -15, 19, 0}, {6, -20, 23, -6}, {10, -25, 30, -11}},
     {{0, -14, 29, 0}, {6, -19, 34, -5}, {11, -25, 39, -11}},
-    {{6, -41, 30, -3}, {11, -47, 30, -42}, {25, -41, 30, -9}}};
+    {{6, -41, 30, -3}, {11, -47, 30, -42}, {25, -41, 30, -9}}
+};
 
 /* Starts new_building dissolving into the city view: each draw shows 10 percent more of it. */
 void far Start_Building_Dissolve(void)
@@ -103,7 +108,7 @@ void far Draw_City_View(int city, int x, int y, int reserved_building, int disso
 }
 /*
  * Keeps the roads (grid cells -5) that run beside a taken cell (lot, house, building or feature),
- * joins kept roads that meet at neighbouring crossings, then draws the city ground with every
+ * joins kept roads that meet at neighboring crossings, then draws the city ground with every
  * other road erased at (x, y).
  */
 void far Draw_City_Ground_And_Roads(int x, int y)
@@ -144,7 +149,7 @@ void far Draw_City_Ground_And_Roads(int x, int y)
                houses or buildings stand along it, and the stretch of the second road below it is
                kept or erased by what stands along the back road, not along itself. This loop tests
                row 1's cells under row 0's road from column 14 to 17 but marks row 5's stretch
-               there as kept (-5), not row 0's, and no loop tests row 5's own neighbours there. */
+               there as kept (-5), not row 0's, and no loop tests row 5's own neighbors there. */
             for (j = 14; j < 18; j++) city_view_grid[5][j] = CITY_VIEW_KEPT_ROAD;
             col = 1000;
         }
@@ -265,7 +270,7 @@ void far Draw_City_Ground_And_Roads(int x, int y)
         }
     }
 
-    /* A crossing with a kept road beside it is joined to each neighbouring crossing, along its
+    /* A crossing with a kept road beside it is joined to each neighboring crossing, along its
        row or column, that also has one. */
     for (k = 0; k < 4; k++) {
         for (j = 0; j < 4; j++) {
@@ -1407,7 +1412,7 @@ void far Draw_City_Backdrop(int city, int x, int y, int map_x, int map_y, int pl
     }
 }
 /* Adds the three clickable areas of building (a building_data index, or a FEATURE_ constant)
-   drawn at (x, y) to city_view_areas, from its shape's boxes, its name label centred under them. */
+   drawn at (x, y) to city_view_areas, from its shape's boxes, its name label centered under them. */
 void far Add_City_View_Areas(int x, int y, int building, int shape)
 {
     int right;

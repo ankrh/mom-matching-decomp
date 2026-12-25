@@ -30,8 +30,8 @@ struct Terrain_Move_Cost {
 #define AI_THREAT_AT_PEACE 0x4000  /* a unit there is of a wizard the player is not hostile to */
 #define AI_THREAT_SITE     0x8000  /* a city, lair or node stands on the square */
 /* Bits of a 5 x 5 block's byte in a 12 x 8 block-exit map (walking_block_exits, sailing_block_exits):
-   an exit lets a path cross from the block into its neighbour; an open edge has a passable square
-   beside one of the neighbour's. */
+   an exit lets a path cross from the block into its neighbor; an open edge has a passable square
+   beside one of the neighbor's. */
 #define BLOCK_EXIT_NORTH 0x01
 #define BLOCK_EXIT_EAST  0x02
 #define BLOCK_EXIT_SOUTH 0x04
@@ -84,7 +84,7 @@ struct Preset_Wizard {
     int retort;          /* a RETORT_ constant; -1 none */
 };
 /* Terrain: square_terrain's tiles, the pictures of TERRAIN.LBX. Myrror's tiles follow Arcanus's NUM_TERRAINS
-   in the pictures and colours; square_terrain numbers both planes' alike. The numbered names are more
+   in the pictures and colors; square_terrain numbers both planes' alike. The numbered names are more
    pictures of the same terrain. */
 #define TERRAIN_OCEAN            0
 #define TERRAIN_OCEAN_2          0x259
@@ -201,7 +201,7 @@ struct Preset_Wizard {
 #define SPECIAL_QUORK_CRYSTALS 8
 #define SPECIAL_CRYSX_CRYSTALS 9
 #define SPECIAL_MINERAL_MASK   0x0F
-/* The classes Terrain_Class sorts terrain into, to fit a square's tile to its neighbours. */
+/* The classes Terrain_Class sorts terrain into, to fit a square's tile to its neighbors. */
 #define TERRAIN_CLASS_NONE     0  /* a node, a volcano or off the map */
 #define TERRAIN_CLASS_WATER    1  /* ocean or shore */
 #define TERRAIN_CLASS_LAND     2  /* any other land, rivers too */
@@ -445,7 +445,7 @@ struct Preset_Wizard {
 
 /* What is done to a battle unit's picture as it is drawn. */
 #define PICTURE_EFFECT_NONE        0
-#define PICTURE_EFFECT_GREY        1  /* Black Sleep */
+#define PICTURE_EFFECT_GRAY        1  /* Black Sleep */
 #define PICTURE_EFFECT_UNUSED_TINT 2
 #define PICTURE_EFFECT_WARPED      3  /* a red tint: Warp Creature */
 #define PICTURE_EFFECT_SILHOUETTE  4  /* an invisible unit the player can see */
@@ -1292,14 +1292,14 @@ struct Preset_Wizard {
                                     for repeat codes */
 #define PIC_REPEAT       0xE0    /* in a column with repeat codes, this byte and up is one */
 #define PIC_REPEAT_COUNT 0x1F    /* a repeat code's repeats less one */
-#define PIC_REMAP        0xE8    /* this colour and up remaps the pixel beneath, by table color - PIC_REMAP */
-#define BRIGHT_UNUSED    0xFF    /* Get_Bitmap_Color_Brightness: a colour the bitmap does not use */
+#define PIC_REMAP        0xE8    /* this color and up remaps the pixel beneath, by table color - PIC_REMAP */
+#define BRIGHT_UNUSED    0xFF    /* Get_Bitmap_Color_Brightness: a color the bitmap does not use */
 /* The current font, at the start of fonts_seg (FONT.ASM). */
-#define FONT_COLORS         0x00  /* the current colours, a colour set */
+#define FONT_COLORS         0x00  /* the current colors, a color set */
 #define FONT_HEIGHT         0x10
 #define FONT_STYLE          0x12
-#define FONT_COLOR_BLOCK    0x13  /* the colour block in use */
-#define FONT_COLOR_BLOCKS   0x14  /* colour blocks 0-2, a colour set each */
+#define FONT_COLOR_BLOCK    0x13  /* the color block in use */
+#define FONT_COLOR_BLOCKS   0x14  /* color blocks 0-2, a color set each */
 #define FONT_LINE_ADVANCE   0x44  /* height + line gap */
 #define FONT_LINE_GAP       0x46
 #define FONT_CHAR_GAP       0x48
@@ -1314,9 +1314,10 @@ struct Preset_Wizard {
 #define FONT_FIRST_CHAR     0x20  /* the first character a font holds */
 #define FONT_END_CHAR       0x7E  /* the first that the routines do not draw or measure */
 #define FONT_CHARS          0x60
-#define COLOR_SETS          16    /* the palette's colour sets, at color_sets_seg */
-#define COLOR_SET_BYTES     16    /* the DAC entry of each of a glyph's 16 colour indices */
-/* FONT_STYLE: which copies of the text, in the shadow colour, are drawn before it. */
+#define COLOR_SETS          16    /* the palette's color sets, at color_sets_seg */
+#define COLOR_SET_CUSTOM    15    /* the one Set_Font_Colors fills with the caller's colors */
+#define COLOR_SET_BYTES     16    /* the DAC entry of each of a glyph's 16 color indices */
+/* FONT_STYLE: which copies of the text, in the shadow color, are drawn before it. */
 #define FONT_PLAIN          0
 #define FONT_SHADOW_DOWN    1  /* one pixel down-right */
 #define FONT_SHADOW_UP      2  /* one pixel up-left */
@@ -1342,13 +1343,13 @@ struct Preset_Wizard {
 #define REMOVE_FOR_GOOD  2  /* a hero never comes back */
 /* What Draw_Rectangle_Effect does to the rectangle. */
 #define RECTANGLE_UNCHANGED       0
-#define RECTANGLE_FILL            1  /* in a colour */
+#define RECTANGLE_FILL            1  /* in a color */
 #define RECTANGLE_DARKEN          3
 #define RECTANGLE_VERTICAL_BANDS  5
 #define RECTANGLE_DIAGONAL_CYCLE  7
 #define RECTANGLE_TWO_COLOR_NOISE 13
-#define RECTANGLE_REMAP           15  /* through a colour remap table */
-#define RECTANGLE_GREYSCALE       16  /* from a colour on */
+#define RECTANGLE_REMAP           15  /* through a color remap table */
+#define RECTANGLE_GRAYSCALE       16  /* from a color on */
 /* How Draw_Unit_With_Banner and Draw_Unit_Picture draw a unit. */
 #define DRAW_UNIT_UNSELECTED 0  /* in the group panel */
 #define DRAW_UNIT_SELECTED   1  /* in it, or the human player's in a list or city */
@@ -1544,12 +1545,12 @@ struct Preset_Wizard {
 #define AI_PICK_WALL_OF_DARKNESS 19
 #define AI_PICK_ALTAR_OF_BATTLE  20
 #define NUM_AI_PICKS 50  /* places in ai_spell_weights */
-/* A square's neighbours in the masks that pick its river and river mouth tiles. */
+/* A square's neighbors in the masks that pick its river and river mouth tiles. */
 #define SIDE_NORTH 0x01
 #define SIDE_EAST  0x02
 #define SIDE_SOUTH 0x04
 #define SIDE_WEST  0x08
-/* A square's neighbours in the masks that pick its edge tiles (TERRTYPE.LBX). */
+/* A square's neighbors in the masks that pick its edge tiles (TERRTYPE.LBX). */
 #define NEIGHBOR_NW 0x01
 #define NEIGHBOR_N  0x02
 #define NEIGHBOR_NE 0x04
@@ -1574,7 +1575,7 @@ struct Preset_Wizard {
 #define AROUND_SOUTH      7
 #define AROUND_SOUTH_EAST 8
 #define NUM_AROUND        9
-/* Smooth_Explored_Edges: the neighbour a rule tests. */
+/* Smooth_Explored_Edges: the neighbor a rule tests. */
 #define RULE_EAST  0
 #define RULE_SOUTH 1
 #define RULE_WEST  2
@@ -1607,10 +1608,10 @@ struct Preset_Wizard {
 #define THREATEN_BREAK_ALLIANCE 1
 #define THREATEN_TO_ATTACK      2
 #define THREATEN_FORGET_IT      3
-/* notice_color_cycle: the colours a notice cycles while it shows. */
+/* notice_color_cycle: the colors a notice cycles while it shows. */
 #define NOTICE_CYCLE_NONE      0
-#define NOTICE_CYCLE_11_COLORS 1  /* from colour 0xF4 */
-#define NOTICE_CYCLE_8_COLORS  2  /* from colour 0xF7 */
+#define NOTICE_CYCLE_11_COLORS 1  /* from color 0xF4 */
+#define NOTICE_CYCLE_8_COLORS  2  /* from color 0xF7 */
 /* The squares drawn on the combat screen. */
 #define COMBAT_SCREEN_ROWS    22  /* half a square apart */
 #define COMBAT_SCREEN_COLUMNS 11
@@ -1950,7 +1951,7 @@ struct Ability_List {
 };
 /* A picture's header: width, height, current frame, frame count, loop frame, EMS handle (0 when
    in memory) and page, offset in that page, palette record's offset, then two bytes saying how
-   its frames are drawn; the frame offsets follow from 12h. The routines copy only its first 16 bytes and
+   its frames are drawn; the frame offsets follow from 0x12. The routines copy only its first 16 bytes and
    read the last two from the picture itself (Draw_Picture, Draw_Picture_To_Bitmap). */
 struct Picture_Header {
     int width, height;
@@ -1963,7 +1964,7 @@ struct Picture_Header {
     int palette_offset;  /* offset of the palette record from the header; 0 if none */
     char full_frames;           /* nonzero if each frame is whole; 0 if each draws only its changes over the
                                    frame before */
-    char remap_colors;           /* nonzero if the frames use remap colours (E8h and up) */
+    char remap_colors;           /* nonzero if the frames use remap colors (0xE8 and up) */
 };
 struct Enemy_Group {
     char x, y, plane;
@@ -3182,7 +3183,7 @@ struct Combat_Map {
     signed char city_enchantments[NUM_CITY_SPELLS];    /* the city's, owner + 1 or 0 */
     char unused_1598[96];
 };
-/* Combat_Map.roads bits. A road square's pieces join it to the neighbouring road squares, north
+/* Combat_Map.roads bits. A road square's pieces join it to the neighboring road squares, north
    being y - 1 and west x - 1; a Floating Island's squares have COMBAT_ROAD_FLOATING_ISLAND. */
 #define COMBAT_ROAD_FIRST_STYLE     0x01  /* a road drawn with the first 7 of its 14 road_pictures, else the other 7 */
 #define COMBAT_ROAD_ISLAND_PICTURE  0x01  /* with COMBAT_ROAD_FLOATING_ISLAND: the square its picture is drawn from */
@@ -3726,10 +3727,10 @@ struct Control {
     int color_set;
     int highlight_mode;  /* list entries: Draw_Rectangle_Effect's mode for the selected entry's box */
     int enabled;         /* list entries: nonzero if it can be selected; other types always can */
-    int color_set_2;     /* list entries: the colour set of one that cannot be selected */
+    int color_set_2;     /* list entries: the color set of one that cannot be selected */
     union {
         struct {                    /* types 0 to 3 */
-            char *label;            /* centred on it in its font */
+            char *label;            /* centered on it in its font */
             int value;              /* 3: stored at *variable when highlighted; pressed while it is there */
             int *variable;          /* 1: flipped between 0 and 1; 2: set to 1 */
             int full_frames;        /* 0: the pressed frame only draws its changes, so the first goes under */
@@ -3739,11 +3740,11 @@ struct Control {
         struct {                    /* type 4 */
             char *text;
             int unused;
-            int background;         /* fill colour behind the text, 0 for none */
+            int background;         /* fill color behind the text, 0 for none */
             int right_align;        /* nonzero: drawn right-aligned */
             int cursor_style;       /* ENTRY_CURSOR_ constants */
             int max_len;
-            char *cursor_colors;    /* the cursor's colour on each line */
+            char *cursor_colors;    /* the cursor's color on each line */
         } text_entry;
         struct {                    /* type 5 */
             int unused[5];
@@ -3780,7 +3781,7 @@ struct Control {
         struct {                    /* type 11 */
             char *text;
             int active_picture;     /* drawn under the field while typed into, 0 none */
-            int background;         /* fill colour behind the text, 0 for none */
+            int background;         /* fill color behind the text, 0 for none */
             int unused[2];
             int max_len;
             int font_style;         /* TEXT_FIELD_ constants */

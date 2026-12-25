@@ -1,3 +1,8 @@
+/*
+ * Spells to research and learn: a wizard's research choices and their cost, the spells found in lairs,
+ * traded, or taken with a fortress; and what a spell does to the other wizards' relations with its
+ * caster.
+ */
 #include "GLOBALS.H"
 /* Fills the wizard's empty research choices with random spells it may research next (marking
    each SPELL_STATUS_RESEARCH_CHOICE), or with Spell of Mastery once none is left; sorts them, and after the first
@@ -77,7 +82,7 @@ int far Update_Research_Spells(int wizard)
 }
 
 /* Lists into list, counting them in scratch_count, the learnable spells the wizard may next
-   pick to research: in each colour realm those of its lowest rarity that has any, and of the
+   pick to research: in each color realm those of its lowest rarity that has any, and of the
    Arcane spells before Spell of Mastery those of the first group (0-2, 3-7, 8-11) that has any.
    Changed in CP 1.60 (IW100): Arcane spells are offered for research only while fewer than three
    are among the research choices, unless no spell of the other realms is left to offer. */

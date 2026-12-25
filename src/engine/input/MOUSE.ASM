@@ -1,9 +1,9 @@
-; Segment at file offset 0x18190, written in assembly (ASSEMBLY.md: files written in assembly).
 ; The mouse and the keyboard: the mouse driver's setup and its event handler, which moves the
 ; game's own cursor on the unchained 320x200 screen; the cursor's shape by screen region, the
 ; saving and restoring of the background under it and its drawing; the pointer and click state;
 ; BIOS keystrokes turned into the game's key codes; and a recorder that stores the pointer's
 ; positions and clicks in a buffer and plays them back.
+; Written in assembly (ASSEMBLY.md: files written in assembly).
 ;
 ; The driver does not draw the cursor (none is shown in a mode it knows nothing of); the handler
 ; Mouse_Event_Handler draws it, a 16x16 shape from cursor_shapes_seg, on the shown page shown_page, while
@@ -14,7 +14,7 @@
 
 ; The game's numbers for its cursor
 CURSOR_SIZE     EQU     16      ; cursor shapes are 16x16 pixels, column by column, 256 bytes,
-                                ; colour 0 transparent
+                                ; color 0 transparent
 CURSOR_SAVE_WORDS EQU   3       ; words per plane row saved under the cursor: 24 pixels, enough
                                 ; for 16 at any x mod 4
 CURSOR_BACKGROUND_WORDS EQU 600 ; words of a saved background (cursor_background): its 3-word
@@ -824,7 +824,7 @@ _Key_Waiting ENDP
 ; int far Read_Game_Key(void)
 ;
 ; Waits for a keystroke (BIOS, enhanced keyboard) and returns in AX the game's code for it:
-;   1Bh Esc; 1, 2, 3, 4 Left, Right, Up, Down (grey or keypad); 5, 6, 7, 8, 9, 0Ah grey PgUp, PgDn,
+;   1Bh Esc; 1, 2, 3, 4 Left, Right, Up, Down (gray or keypad); 5, 6, 7, 8, 9, 0Ah gray PgUp, PgDn,
 ;   Home, End, Ins, Del; 0Bh Backspace; 0Ch Enter (either); 0Dh Tab; 0Eh-17h F1-F10; 91h, 92h
 ;   F11, F12; 19h, 1Ah, 1Ch, 1Dh, 1Eh keypad 9, 7, 1, 3, 5; 2Bh, 2Dh keypad + and -; 80h-83h
 ;   Ctrl+Right, Left, Up, Down; 84h-87h Ctrl+Home, PgUp, End, PgDn (keypad); 90h Ctrl+S;
@@ -846,78 +846,78 @@ _Read_Game_Key PROC FAR
 
         ; Esc: 1Bh, its ASCII
         cmp     ax, KEY_ESC
-        jne     rgk_grey_left
+        jne     rgk_gray_left
         mov     ax, 1Bh
         pop     ds
         pop     es
         ret
 
-        ; The grey arrow and editing keys: 1 to 0Ah
-rgk_grey_left:
-        cmp     ax, KEY_GREY_LEFT                       ; grey Left: 1
-        jne     rgk_grey_right
+        ; The gray arrow and editing keys: 1 to 0Ah
+rgk_gray_left:
+        cmp     ax, KEY_GRAY_LEFT                       ; gray Left: 1
+        jne     rgk_gray_right
         mov     ax, 1
         pop     ds
         pop     es
         ret
-rgk_grey_right:
-        cmp     ax, KEY_GREY_RIGHT                      ; grey Right: 2
-        jne     rgk_grey_up
+rgk_gray_right:
+        cmp     ax, KEY_GRAY_RIGHT                      ; gray Right: 2
+        jne     rgk_gray_up
         mov     ax, 2
         pop     ds
         pop     es
         ret
-rgk_grey_up:
-        cmp     ax, KEY_GREY_UP                         ; grey Up: 3
-        jne     rgk_grey_down
+rgk_gray_up:
+        cmp     ax, KEY_GRAY_UP                         ; gray Up: 3
+        jne     rgk_gray_down
         mov     ax, 3
         pop     ds
         pop     es
         ret
-rgk_grey_down:
-        cmp     ax, KEY_GREY_DOWN                       ; grey Down: 4
-        jne     rgk_grey_pgup
+rgk_gray_down:
+        cmp     ax, KEY_GRAY_DOWN                       ; gray Down: 4
+        jne     rgk_gray_pgup
         mov     ax, 4
         pop     ds
         pop     es
         ret
-rgk_grey_pgup:
-        cmp     ax, KEY_GREY_PGUP                       ; grey PgUp: 5
-        jne     rgk_grey_pgdn
+rgk_gray_pgup:
+        cmp     ax, KEY_GRAY_PGUP                       ; gray PgUp: 5
+        jne     rgk_gray_pgdn
         mov     ax, 5
         pop     ds
         pop     es
         ret
-rgk_grey_pgdn:
-        cmp     ax, KEY_GREY_PGDN                       ; grey PgDn: 6
-        jne     rgk_grey_home
+rgk_gray_pgdn:
+        cmp     ax, KEY_GRAY_PGDN                       ; gray PgDn: 6
+        jne     rgk_gray_home
         mov     ax, 6
         pop     ds
         pop     es
         ret
-rgk_grey_home:
-        cmp     ax, KEY_GREY_HOME                       ; grey Home: 7
-        jne     rgk_grey_end
+rgk_gray_home:
+        cmp     ax, KEY_GRAY_HOME                       ; gray Home: 7
+        jne     rgk_gray_end
         mov     ax, 7
         pop     ds
         pop     es
         ret
-rgk_grey_end:
-        cmp     ax, KEY_GREY_END                        ; grey End: 8
-        jne     rgk_grey_ins
+rgk_gray_end:
+        cmp     ax, KEY_GRAY_END                        ; gray End: 8
+        jne     rgk_gray_ins
         mov     ax, 8
         pop     ds
         pop     es
         ret
-rgk_grey_ins:
-        cmp     ax, KEY_GREY_INS                        ; grey Ins: 9
-        jne     rgk_grey_del
+rgk_gray_ins:
+        cmp     ax, KEY_GRAY_INS                        ; gray Ins: 9
+        jne     rgk_gray_del
         mov     ax, 9
         pop     ds
         pop     es
         ret
-rgk_grey_del:
-        cmp     ax, KEY_GREY_DEL                        ; grey Del: 0Ah
+rgk_gray_del:
+        cmp     ax, KEY_GRAY_DEL                        ; gray Del: 0Ah
         jne     rgk_backspace
         mov     ax, 0Ah
         pop     ds
@@ -1019,7 +1019,7 @@ rgk_f10:
         pop     es
         ret
 
-        ; The keypad by scan code alone, whether Num Lock is on or off (the grey keys, with the
+        ; The keypad by scan code alone, whether Num Lock is on or off (the gray keys, with the
         ; same scan codes, were taken above): the diagonals 7, 9, 1, 3
 rgk_keypad_7:
         cmp     ah, SCAN_HOME                           ; keypad 7 or Home: 1Ah
@@ -1050,7 +1050,7 @@ rgk_keypad_3:
         pop     es
         ret
 
-        ; ... the keypad's arrows 8, 2, 4, 6, as the grey arrows
+        ; ... the keypad's arrows 8, 2, 4, 6, as the gray arrows
 rgk_keypad_8:
         cmp     ah, SCAN_UP                             ; keypad 8 or Up: 3
         jne     rgk_keypad_2
@@ -1097,36 +1097,36 @@ rgk_keypad_minus:
         ret
 rgk_keypad_5:
         cmp     ah, SCAN_KEYPAD_5                       ; keypad 5: 1Eh
-        jne     rgk_ctrl_grey_right
+        jne     rgk_ctrl_gray_right
         mov     ax, 1Eh
         pop     ds
         pop     es
         ret
 
-        ; Ctrl with an arrow, grey or keypad: 80h to 83h
-rgk_ctrl_grey_right:
-        cmp     ax, KEY_CTRL_GREY_RIGHT                 ; Ctrl+grey Right: 80h
-        jne     rgk_ctrl_grey_left
+        ; Ctrl with an arrow, gray or keypad: 80h to 83h
+rgk_ctrl_gray_right:
+        cmp     ax, KEY_CTRL_GRAY_RIGHT                 ; Ctrl+gray Right: 80h
+        jne     rgk_ctrl_gray_left
         mov     ax, 80h
         pop     ds
         pop     es
         ret
-rgk_ctrl_grey_left:
-        cmp     ax, KEY_CTRL_GREY_LEFT                  ; Ctrl+grey Left: 81h
-        jne     rgk_ctrl_grey_up
+rgk_ctrl_gray_left:
+        cmp     ax, KEY_CTRL_GRAY_LEFT                  ; Ctrl+gray Left: 81h
+        jne     rgk_ctrl_gray_up
         mov     ax, 81h
         pop     ds
         pop     es
         ret
-rgk_ctrl_grey_up:
-        cmp     ax, KEY_CTRL_GREY_UP                    ; Ctrl+grey Up: 82h
-        jne     rgk_ctrl_grey_down
+rgk_ctrl_gray_up:
+        cmp     ax, KEY_CTRL_GRAY_UP                    ; Ctrl+gray Up: 82h
+        jne     rgk_ctrl_gray_down
         mov     ax, 82h
         pop     ds
         pop     es
         ret
-rgk_ctrl_grey_down:
-        cmp     ax, KEY_CTRL_GREY_DOWN                  ; Ctrl+grey Down: 83h
+rgk_ctrl_gray_down:
+        cmp     ax, KEY_CTRL_GRAY_DOWN                  ; Ctrl+gray Down: 83h
         jne     rgk_ctrl_right
         mov     ax, 83h
         pop     ds
@@ -2371,7 +2371,7 @@ _Draw_Cursor_Back_Page ENDP
 
 ; void far Draw_Cursor_Shape_Shown_Page(void), with its arguments in registers
 ;
-; Draws a cursor shape on the shown page, skipping its pixels of colour 0, clipped at the right
+; Draws a cursor shape on the shown page, skipping its pixels of color 0, clipped at the right
 ; and bottom edges of the screen. The shape is CURSOR_SIZE pixels square, column by column, at
 ; cursor_shapes_seg + (shape - 1) * 16 paragraphs. Expects DS = DGROUP on entry.
 ;
@@ -2487,7 +2487,7 @@ dcss_next_column:
         out     dx, al
         mov     dx, di
 
-        ; Its pixels from the top, skipping colour 0
+        ; Its pixels from the top, skipping color 0
         mov     cl, bh
         xor     ch, ch
 dcss_next_pixel:
@@ -2647,7 +2647,7 @@ dcsb_next_column:
         out     dx, al
         mov     dx, di
 
-        ; Its pixels from the top, skipping colour 0
+        ; Its pixels from the top, skipping color 0
         mov     cl, bh
         xor     ch, ch
 dcsb_next_pixel:

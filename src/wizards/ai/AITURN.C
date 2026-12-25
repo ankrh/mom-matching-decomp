@@ -1,3 +1,7 @@
+/*
+ * The computer players' turn: surveying the map and rating its landmasses, then each wizard's power
+ * distribution, taxes, alchemy and use of units; and the AI's tables of landmass squares.
+ */
 #include "GLOBALS.H"
 int unused_6F60 = 0;
 char unused_6F62[20] = {2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 0, 10, 0, 10, 0, 50, 0, 50, 0};
@@ -370,7 +374,7 @@ void far AI_Survey_Cities_And_Groups(int player)
             if (wizard_fortresses[owner].x == city_list[city].x && wizard_fortresses[owner].y == city_list[city].y &&
                 wizard_fortresses[owner].plane == city_list[city].plane && owner != PLAYER_NEUTRAL)
                 ai_city_enemy_value[city] += 200;
-            /* BUG: the computer favours the human player's cities as targets no more than other
+            /* BUG: the computer favors the human player's cities as targets no more than other
                enemies' cities. `unit`, not yet set here, indexes city_list where `city` was likely
                meant; it holds the caller's `player`, left in SI, so every enemy city's value is
                doubled, or none is, by whether city number `player` is the human's. */
@@ -968,7 +972,7 @@ void far Build_Coastal_Square_Lists(void)
                 landmass = square_landmass[plane][y][x];
                 if (landmass == 0) continue;  /* sea or polar Tundra */
                 coastal = 0;
-                /* LATENT BUG: the neighbours are neither wrapped east-west nor kept on the map, so a
+                /* LATENT BUG: the neighbors are neither wrapped east-west nor kept on the map, so a
                    square in column 0 or 59 or row 0 or 39 would be judged by squares of the row
                    above or below, of the other plane or outside the map. No square on an edge has
                    a landmass (the polar Tundra rows have none), so none is judged. */

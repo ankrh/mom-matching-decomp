@@ -1,3 +1,7 @@
+/*
+ * The Spell of Mastery's screens, for a wizard starting it and for the end of the game it brings; and
+ * the screen of units raised from the dead after combat.
+ */
 #include "GLOBALS.H"
 int casting_wizard_picture;
 int spell_of_mastery_winner; /* wizard who won by the Spell of Mastery, -1 none */
@@ -58,7 +62,7 @@ void far Draw_Spell_Of_Mastery_Loss_Frame(void)
     Reset_Picture_Frame(wizard_picture);
     Set_Font_Colors(5, font_colors);
     Set_Text_Shadow_Color(0);
-    Set_Font_Style_Outline(5, 0xF, 0, 0);
+    Set_Font_Style_Outline(5, COLOR_SET_CUSTOM, 0, 0);
     Draw_String_Centered(160, 5, message_buffer, 2);
     Draw_String_Centered(160, 25, "Spell of Mastery");
     if (animation_frame < 12) {

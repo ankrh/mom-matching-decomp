@@ -1,8 +1,8 @@
-; Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: files written in assembly).
 ; Far memory: spaces allocated and freed straight through DOS, a check of the signature the far
 ; allocator (Allocate_Far_Space and the others in ALLOC_I.C) writes into a space's header, and peeks and
 ; pokes of bytes, words and doublewords at segment:offset addresses given as two words.
 ; A block, as the game's memory messages count them, is one 16-byte paragraph.
+; Written in assembly (ASSEMBLY.md: files written in assembly).
 
         INCLUDE HARDWARE.INC
         INCLUDE TYPES.INC

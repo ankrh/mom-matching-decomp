@@ -1,3 +1,7 @@
+/*
+ * Combat spells that dispel, that strike every enemy, and that raise the dead, and the animation of a
+ * spell being cast.
+ */
 #include "GLOBALS.H"
 
 /*
@@ -705,7 +709,7 @@ void far Apply_Death_Spell(int side)
  * Shows a combat spell being cast at combat square (x, y): a bolt, lightning, Cracks Call or the spell's
  * animation on the square; spells on every unit go to Cast_Spell_On_All_Units, which also deals them;
  * combat-wide enchantments, Disenchant Area/True, and Raise Dead and Animate Dead (which Apply_Combat_Spell
- * never passes here) flash the screen in their realm's colour. side is the casting wizard; caster a
+ * never passes here) flash the screen in their realm's color. side is the casting wizard; caster a
  * battle unit or CASTER_WIZARD + the wizard; animate 0 shows nothing. Returns nothing useful.
  */
 int far Animate_Combat_Spell(int x, int y, int spell, int side, int animate, int caster)
@@ -783,7 +787,7 @@ int far Animate_Combat_Spell(int x, int y, int spell, int side, int animate, int
         Draw_Combat_Screen();
         Draw_Spell_Cast_Message(caster, spell);
         Show_Back_Page();
-        /* fade toward the colour to 38 percent, then back from 40 percent */
+        /* fade toward the color to 38 percent, then back from 40 percent */
         for (i = 0; i < 20; i++) {
             Flag_Palette_Range(0, 0xFF);
             Apply_Tinted_Palette(i * 2, red, green, blue);

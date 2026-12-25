@@ -1,3 +1,7 @@
+/*
+ * Exploring the map and smoothing the edges of what is explored; and minimaps with their marks, cities
+ * and unexplored land.
+ */
 #include "GLOBALS.H"
 int minimap_mark_blink_count; /* 0..7 each redraw; mark shown while below 4 */
 /* Centers the 12 x 10 square map view on square (x, y) of a plane: sets *view_x, *view_y to its
@@ -62,7 +66,7 @@ void far Center_City_Map(int *map_x, int *map_y, int x, int y, int plane)
     Fill_Map_View_Squares(*map_x, *map_y, plane);
 }
 
-/* Sets *origin_x, *origin_y to the top-left square of a width x height minimap centred on
+/* Sets *origin_x, *origin_y to the top-left square of a width x height minimap centered on
    square (x, y): the column wraps round the world, the row is not clamped. */
 void far Get_Minimap_Origin(int *origin_x, int *origin_y, int x, int y, int width, int height)
 {
@@ -108,7 +112,7 @@ void far Draw_Unexplored_Squares(int left, int top, int width, int height, int m
 
 /* Draws the cities on explored squares in or touching the overland map view, a width x height square
    map drawn at (left, top) from square (map_x, map_y) of a plane: walled or not, sized by
-   population, in their owners' banner colours. */
+   population, in their owners' banner colors. */
 void far Draw_Map_View_Cities(int left, int top, int width, int height, int map_x, int map_y, int plane)
 {
     int x, y, owner, picture, screen_x, screen_y, frame;
@@ -137,7 +141,7 @@ void far Draw_Map_View_Cities(int left, int top, int width, int height, int map_
         owner = city_list[city].owner;
         screen_x = x * 20 + left - 6;
         screen_y = y * 18 + top - 6;
-        /* the two branches differ only in the colours: kept apart, as in the original */
+        /* the two branches differ only in the colors: kept apart, as in the original */
         if (owner == PLAYER_NEUTRAL) {
             /* BUG: while a group's move is shown on the map view (Move_Group_Along_Path), every
                city is drawn walled, City Walls or none, as in Draw_Map_Cities. A city without City
@@ -168,7 +172,7 @@ void far Draw_Map_View_Cities(int left, int top, int width, int height, int map_
 
 /* Explores square (x, y) of a plane. A square's square_explored value is a mask of its explored
    corners (EXPLORED_ constants): the square gets all four and
-   its eight neighbours the corners they share with it, then the edges round it are smoothed.
+   its eight neighbors the corners they share with it, then the edges round it are smoothed.
    Returns 0 for a square on row 0, which is only marked explored; otherwise returns nothing, which
    no caller reads. */
 int far Explore_Square(int x, int y, int plane)
@@ -307,13 +311,13 @@ void far Explore_Block_Corner(int x, int y, int plane)
     rules[n][4] = side;
 
 /* Smooths the explored edges (Explore_Square) over the 5x5 squares round (center_x, center_y) of a
-   plane: where a square's explored corners and its neighbour's match a rule, adds corners to each. */
+   plane: where a square's explored corners and its neighbor's match a rule, adds corners to each. */
 void far Smooth_Explored_Edges(int center_x, int center_y, int plane)
 {
     int rule, col, left_x, next_y, rule_count, row, mask, next_mask;
     unsigned char (far *explored)[MAP_WIDTH];
-    /* each rule: the square's mask, its neighbour's mask, the corners added to the square and to
-       the neighbour, and which neighbour (a RULE_ constant) */
+    /* each rule: the square's mask, its neighbor's mask, the corners added to the square and to
+       the neighbor, and which neighbor (a RULE_ constant) */
     int rules[38][5];
     int next_x, x, y;
 
@@ -414,7 +418,7 @@ void far Smooth_Explored_Edges(int center_x, int center_y, int plane)
     }
 }
 
-/* Draws at (left, top) a minimap of squares_wide x squares_high squares centred on square (x, y)
+/* Draws at (left, top) a minimap of squares_wide x squares_high squares centered on square (x, y)
    of a plane, that square marked in white for four redraws of every eight (the Cities and Army
    lists' minimap of the selected city or unit). */
 void far Draw_Minimap_Marking_Square(int left, int top, int squares_wide, int squares_high, int plane, int x, int y)

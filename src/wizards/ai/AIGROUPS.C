@@ -1,3 +1,8 @@
+/*
+ * The computer wizards' groups of units: sending them to a square, whether a garrison may leave, where
+ * they may land or settle, the threats on each square, and the landmasses a wizard attacks and
+ * settles.
+ */
 #include "GLOBALS.H"
 /* Orders the Create Outpost units of AI group `group` to settle (ORDER_SETTLE) and its other units to
    patrol (1), and marks the group as given orders (strength -1). */
@@ -534,7 +539,7 @@ int far Unused_Nearest_Human_Distance(int x, int y, int plane)
 
 /* Finds the coastal square of the landmass of (x, y) nearest to it, by Wrapped_Distance, that has
    a land square free of threats (ai_square_threats 0) among its own and the eight around it, and
-   stores it in *out_x, *out_y; with none, stores x, y. The neighbours do not wrap. */
+   stores it in *out_x, *out_y; with none, stores x, y. The neighbors do not wrap. */
 void far AI_Nearest_Coastal_Square(int x, int y, int plane_arg, int *out_x, int *out_y)
 {
     int dy, best_x, best_y, coast_x, coast_y, distance, best, entry, landmass, found;

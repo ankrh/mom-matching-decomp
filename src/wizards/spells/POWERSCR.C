@@ -1,3 +1,7 @@
+/*
+ * The Additional Power panels, for overland and combat spells; the Disjunction and Spell Binding
+ * screen; and the choice of the hero that Resurrection brings back.
+ */
 #include "GLOBALS.H"
 int wizlab_background;
 int spell_of_mastery_wizard;

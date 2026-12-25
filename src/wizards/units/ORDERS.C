@@ -1,3 +1,7 @@
+/*
+ * Carrying out units' orders on the overland map: going to a square, building roads and outposts,
+ * melding and waiting; and the room left on a square.
+ */
 #include "GLOBALS.H"
 /* In the AI turn, carries out the standing orders of owner's units (a computer player or the
    neutral player): meld, Create Outpost, build road, go to and move, and the AI's wait; the map

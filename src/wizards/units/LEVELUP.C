@@ -1,3 +1,6 @@
+/*
+ * A hero of the human player gaining a level, and the panel that shows it.
+ */
 #include "GLOBALS.H"
 int unused_combat_screen_changed;
 int hero_portrait_pic;
@@ -110,14 +113,14 @@ void far Draw_Hero_Level_Up_Panel(void)
     Draw_Picture(level_up_x + 10, level_up_y + 10, hero_portrait_pic);
     font_colors[0] = 0xF0; font_colors[1] = 0xB2; font_colors[2] = 0xB3; font_colors[3] = 0xB4; font_colors[4] = 0xB4;
     Set_Font_Colors(4, font_colors);
-    Set_Font_Style_Shadow_Down(4, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(4, COLOR_SET_CUSTOM, 0, 0);
     Set_Text_Shadow_Color(0xF0);
     strcpy(text_buf, wizard_records[owner].heroes[unit_list[level_up_unit].hero_idx].name);
     strcat(text_buf, " has made a level.");
     Draw_String(level_up_x + 48, level_up_y + 9, text_buf);
     font_colors[0] = 0xF0; font_colors[1] = 0xB2; font_colors[2] = 0xB2; font_colors[3] = 0xB2; font_colors[4] = 0xB2;
     Set_Font_Colors(2, font_colors);
-    Set_Font_Style_Shadow_Down(2, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(2, COLOR_SET_CUSTOM, 0, 0);
     Set_Text_Shadow_Color(0xF0);
     Draw_Picture(level_up_x + 47, level_up_y + 25, row_marker_picture);
     Draw_String(level_up_x + 55, level_up_y + 24, "+1 Hit Points");

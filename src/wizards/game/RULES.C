@@ -1,3 +1,7 @@
+/*
+ * Rules of units, heroes and spells: adding a unit, its movement and combat rating, casting skill and
+ * spell costs, and the hero a wizard may be offered.
+ */
 #include "GLOBALS.H"
 
 /*

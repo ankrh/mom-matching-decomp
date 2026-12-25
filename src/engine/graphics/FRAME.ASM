@@ -1,11 +1,11 @@
-; Segment at file offset 0x12A60, written in assembly (ASSEMBLY.md: files written in assembly).
 ; Picture drawing without clipping: one frame of a picture, whole, onto the off-screen page of
-; the unchained 256-colour screen, column by column, one VGA plane per column. Draw_Picture
+; the unchained 256-color screen, column by column, one VGA plane per column. Draw_Picture
 ; (PICTURE.C) calls these to draw an animation's next frame: Draw_Unclipped_Frame and Draw_Unclipped_Remap_Frame for a
 ; picture in conventional memory, Draw_Unclipped_EMM_Frame (with Draw_Unclipped_EMM_Remap_Frame and
 ; Advance_Unclipped_EMM_Pages) for one in expanded memory, read through the EMS page frame.
-; Draw_Unclipped_Remap_Frame and Draw_Unclipped_EMM_Remap_Frame also draw colours E8h-FFh as remaps of the
+; Draw_Unclipped_Remap_Frame and Draw_Unclipped_EMM_Remap_Frame also draw colors E8h-FFh as remaps of the
 ; pixels beneath (shadows, tints). CLIPFRM.ASM and EMMFRM.ASM hold the clipping versions of the same loops.
+; Written in assembly (ASSEMBLY.md: files written in assembly).
 ;
 ; A frame is a run of columns, left to right. A column is either the one byte PIC_EMPTY_COLUMN
 ; (nothing to draw), or a big-endian word, bit 15 set if the column uses repeat codes and bits
@@ -31,7 +31,7 @@ _DATA   SEGMENT WORD PUBLIC 'DATA'
         db      0, 0                            ; two bytes before the table, unused here
 _frame_plane_masks db      1, 2, 4, 8                      ; SC_MAP_MASK bit of planes 0 to 3
         EXTRN   _emm_page_frame:WORD                    ; segment of the EMS page frame
-        EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
+        EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 color-remap tables, 256 bytes each
 _DATA   ENDS
 
 FRAME_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -205,7 +205,7 @@ L12B44:
         add     di, VGA_ROW_BYTES - 1           ; down a row
         loop    L12B44
         pop     cx
-        dec     cx                              ; the code and colour bytes are used
+        dec     cx                              ; the code and color bytes are used
         loop    L12B28
         cmp     dx, 1
         jns     L12B04
@@ -232,13 +232,13 @@ _Draw_Unclipped_Frame ENDP
 
 ; void far Draw_Unclipped_Remap_Frame(int x, int y, int pic_width, unsigned frame_off, unsigned frame_seg)
 ;
-; Draws a frame of a picture in conventional memory that has remap colours, whole and unclipped,
+; Draws a frame of a picture in conventional memory that has remap colors, whole and unclipped,
 ; with its top left at (x, y) on the page at draw_page_seg.
 ;
-; Takes the same arguments as Draw_Unclipped_Frame and draws as it does, but a pixel of colour
-; PIC_REMAP (E8h) or more recolours the pixel beneath through remap table (colour - E8h), at
+; Takes the same arguments as Draw_Unclipped_Frame and draws as it does, but a pixel of color
+; PIC_REMAP (E8h) or more recolors the pixel beneath through remap table (color - E8h), at
 ; segment remap_tables_seg + 16 * that number. Quirk: in a column with repeat codes only
-; repeated colours are remapped; a single remap pixel fails the repeat test first. Draw_Picture
+; repeated colors are remapped; a single remap pixel fails the repeat test first. Draw_Picture
 ; calls it for a picture whose header has the remap flag.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
@@ -288,7 +288,7 @@ _Draw_Unclipped_Remap_Frame PROC FAR
         mov     ds, bx
         mov     bx, cx
 
-        ; Next column: keep its start on the page; read from its plane, for the remap colours
+        ; Next column: keep its start on the page; read from its plane, for the remap colors
 L12BB1:
         push    di
         mov     dx, GC_INDEX
@@ -346,7 +346,7 @@ L12BE2:
         dec     dx
         sub     dx, cx
 
-        ; Store the run's pixels down the column; remap colours go to L12C3C
+        ; Store the run's pixels down the column; remap colors go to L12C3C
 L12C06:
         lodsb
         cmp     al, PIC_REMAP
@@ -384,7 +384,7 @@ L12C36:
         pop     bp
         ret
 
-        ; Remap colour: DS = table (AL - E8h), at remap_tables_seg + 16 * its number, read from DGROUP;
+        ; Remap color: DS = table (AL - E8h), at remap_tables_seg + 16 * its number, read from DGROUP;
         ; replace the page's pixel by its entry in the table
 L12C3C:
         sub     al, PIC_REMAP
@@ -454,7 +454,7 @@ L12C9B:
         jmp     near ptr L12C16
         db      1Fh, 7, 5Fh, 5Eh, 5Dh, 0CBh     ; unreachable: pop ds, es, di, si, bp; retf
 
-        ; Remap colour, as at L12C3C; never reached (see L12C9B)
+        ; Remap color, as at L12C3C; never reached (see L12C9B)
 L12CB8:
         sub     al, PIC_REMAP
         push    si
@@ -482,7 +482,7 @@ L12CB8:
         jns     L12C73
         jmp     near ptr L12C16
 
-        ; Repeat code: store the next byte (code AND 1Fh) + 1 rows down; a remap colour
+        ; Repeat code: store the next byte (code AND 1Fh) + 1 rows down; a remap color
         ; goes to L12D12
 L12CEF:
         and     al, 1Fh
@@ -498,7 +498,7 @@ L12CFD:
         add     di, VGA_ROW_BYTES - 1           ; down a row
         loop    L12CFD
         pop     cx
-        dec     cx                              ; the code and colour bytes are used
+        dec     cx                              ; the code and color bytes are used
         loop    L12C9B
         cmp     dx, 1
         jns     L12D0F
@@ -506,7 +506,7 @@ L12CFD:
 L12D0F:
         jmp     near ptr L12C77
 
-        ; Repeated remap colour: DS = its table, as at L12C3C, then remap each pixel beneath
+        ; Repeated remap color: DS = its table, as at L12C3C, then remap each pixel beneath
         ; down the repeat
 L12D12:
         sub     al, PIC_REMAP
@@ -532,7 +532,7 @@ L12D2F:
         pop     ds
         pop     si
         pop     cx
-        dec     cx                              ; the code and colour bytes are used
+        dec     cx                              ; the code and color bytes are used
         dec     cx
         je      L12D48
         jmp     near ptr L12C9B
@@ -562,7 +562,7 @@ _Draw_Unclipped_Remap_Frame ENDP
 ; picture's first pages to read its frame table, then maps the frame's first two pages into
 ; physical pages 0 and 1 and draws as Draw_Unclipped_Frame does, moving the mapping on by three
 ; pages (Advance_Unclipped_EMM_Pages) whenever a column starts past the third; a picture with
-; remap colours goes to Draw_Unclipped_EMM_Remap_Frame instead. Physical pages 2 and 3 keep the
+; remap colors goes to Draw_Unclipped_EMM_Remap_Frame instead. Physical pages 2 and 3 keep the
 ; picture's pages 2 and 3 from the first mapping, which are the frame's own only when it starts
 ; in the picture's first page. Draw_Picture calls it for pictures whose header has an EMS handle.
 ;
@@ -671,7 +671,7 @@ L12DD1:
         inc     bx
         int     INT_EMS
 
-        ; Remap colours: Draw_Unclipped_EMM_Remap_Frame draws it, from DS:SI, with x, y and header
+        ; Remap colors: Draw_Unclipped_EMM_Remap_Frame draws it, from DS:SI, with x, y and header
         cmp     di, 0
         je      L12E1B
         push    header
@@ -837,7 +837,7 @@ L12EF9:
         add     di, VGA_ROW_BYTES - 1           ; down a row
         loop    L12EF9
         pop     cx
-        dec     cx                              ; the code and colour bytes are used
+        dec     cx                              ; the code and color bytes are used
         loop    L12EDD
         cmp     dx, 1
         jns     L12EB9
@@ -898,17 +898,17 @@ _Advance_Unclipped_EMM_Pages ENDP
 
 ; void far Draw_Unclipped_EMM_Remap_Frame(int x, int y, unsigned unused_header)
 ;
-; Draws a frame of a picture in EMS that has remap colours, whole and unclipped, with its top
+; Draws a frame of a picture in EMS that has remap colors, whole and unclipped, with its top
 ; left at (x, y) on the page at draw_page_seg.
 ;
 ; x and y: the screen column and row of the frame's top left. unused_header: the segment of the
 ; picture's header in conventional memory, passed but not read. DS:SI: the frame's first column,
 ; which Draw_Unclipped_EMM_Frame has mapped into the EMS page frame; cs_pic_width: the columns
-; to draw. Draws as Draw_Unclipped_Remap_Frame does, a colour PIC_REMAP (E8h) or more
-; recolouring the pixel already on the page through colour-remap table (colour - E8h) at
+; to draw. Draws as Draw_Unclipped_Remap_Frame does, a color PIC_REMAP (E8h) or more
+; recoloring the pixel already on the page through color-remap table (color - E8h) at
 ; segment remap_tables_seg + 16 * that number, and moves the mapping on by three pages
 ; (Advance_Unclipped_EMM_Pages) whenever a column starts past the third. Draw_Unclipped_EMM_Frame
-; calls it for pictures with remap colours.
+; calls it for pictures with remap colors.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, SI, DI, ES, DS, cs_ems_page and the flags; its caller
 ; Draw_Unclipped_EMM_Frame saves and restores SI, DI, ES and DS. Expects the direction flag
@@ -961,7 +961,7 @@ L12F8D:
         jb      L12F97
         call    _Advance_Unclipped_EMM_Pages
 
-        ; Read from this column's plane, for the remap colours
+        ; Read from this column's plane, for the remap colors
 L12F97:
         mov     dx, GC_INDEX
         mov     al, GC_READ_MAP
@@ -1018,7 +1018,7 @@ L12FC7:
         dec     dx
         sub     dx, cx
 
-        ; Store the run's pixels down the column; remap colours go to L1301D
+        ; Store the run's pixels down the column; remap colors go to L1301D
 L12FEB:
         lodsb
         cmp     al, PIC_REMAP
@@ -1052,7 +1052,7 @@ L1301B:
         pop     bp
         ret
 
-        ; Remap colour: DS = table (AL - E8h), at remap_tables_seg + 16 * its number, read from DGROUP;
+        ; Remap color: DS = table (AL - E8h), at remap_tables_seg + 16 * its number, read from DGROUP;
         ; replace the page's pixel by its entry in the table
 L1301D:
         sub     al, PIC_REMAP
@@ -1122,7 +1122,7 @@ L1307C:
         jmp     near ptr L12FFB
         db      5Dh, 0CBh                       ; unreachable: pop bp; retf
 
-        ; Remap colour, as at L1301D; never reached (see L1307C)
+        ; Remap color, as at L1301D; never reached (see L1307C)
 L13095:
         sub     al, PIC_REMAP
         push    si
@@ -1150,7 +1150,7 @@ L13095:
         jns     L13054
         jmp     near ptr L12FFB
 
-        ; Repeat code: store the next byte (code AND 1Fh) + 1 rows down; a remap colour
+        ; Repeat code: store the next byte (code AND 1Fh) + 1 rows down; a remap color
         ; goes to L130EF
 L130CC:
         and     al, 1Fh
@@ -1166,7 +1166,7 @@ L130DA:
         add     di, VGA_ROW_BYTES - 1           ; down a row
         loop    L130DA
         pop     cx
-        dec     cx                              ; the code and colour bytes are used
+        dec     cx                              ; the code and color bytes are used
         loop    L1307C
         cmp     dx, 1
         jns     L130EC
@@ -1174,7 +1174,7 @@ L130DA:
 L130EC:
         jmp     near ptr L13058
 
-        ; Repeated remap colour: DS = its table, as at L1301D, then remap each pixel beneath
+        ; Repeated remap color: DS = its table, as at L1301D, then remap each pixel beneath
         ; down the repeat
 L130EF:
         sub     al, PIC_REMAP
@@ -1200,7 +1200,7 @@ L1310C:
         pop     ds
         pop     si
         pop     cx
-        dec     cx                              ; the code and colour bytes are used
+        dec     cx                              ; the code and color bytes are used
         dec     cx
         je      L13125
         jmp     near ptr L1307C

@@ -1,3 +1,7 @@
+/*
+ * Outposts: founding and naming one, the outpost screen, and where a city may be built; and what the
+ * Awareness spell reveals.
+ */
 #include "GLOBALS.H"
 int unused_C2A6;
 int outpost_just_founded; /* 1 just founded (no unit controls), 0 viewing an existing outpost */
@@ -242,7 +246,7 @@ void far Draw_Outpost_Screen(void)
     colors[1] = 0xB3;
     Set_Font_Colors(0, colors);
     Set_Text_Shadow_Color(0x13);
-    Set_Font_Style_Shadow_Down(1, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
     Draw_String(x + 6, y + 23, race_types[city_list[cur_city].race].name);
 }
 

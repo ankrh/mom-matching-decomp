@@ -1,3 +1,6 @@
+/*
+ * The overland main screen: its loop, controls, buttons and redraw.
+ */
 #include "GLOBALS.H"
 int unused_C03E;
 int unused_C040;

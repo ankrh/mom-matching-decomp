@@ -1,6 +1,6 @@
-; Segment at file offset 0x7310, written in assembly (ASSEMBLY.md: files written in assembly).
 ; DOS drive and file services: whether a floppy drive holds a readable disk, the current drive
 ; and directory, whether a drive exists, deleting a file, and a file's size and time stamp.
+; Written in assembly (ASSEMBLY.md: files written in assembly).
 ;
 ; Every routine is far, takes its arguments on the stack in C's order (near pointers into
 ; DGROUP) and saves ES, DS, SI and DI around its body, though only Unused_Check_Floppy_Disk (DS) and

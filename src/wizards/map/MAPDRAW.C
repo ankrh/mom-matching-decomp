@@ -1,19 +1,13 @@
 /*
- * None of these routines programs a port, an interrupt or DOS itself, so the file needs no number
- * of HARDWARE.INC. Draw_Map_Terrain and Build_Cartographer_Map read the terrain tiles' pictures out of the EMS page
- * frame (segment emm_page_frame), after EMM_Map_Four_Pages_Multiple has mapped the tile's four logical
- * pages into it, in inline assembly; the other routines are the game's own logic.
- *
- * The far routines take their arguments in C order on the stack: after push bp; mov bp, sp the
- * first is at [bp+6], the next at [bp+8] and so on. Each may change AX, BX, CX, DX, ES and the
- * flags, as Borland's convention allows, and keeps SI, DI, DS and BP.
+ * Drawing the overland map: its terrain, unexplored edges, cities, towers, lairs, node auras, terrain
+ * specials, roads and units; and building the minimap and the Cartographer's map.
  */
 #include "GLOBALS.H"
 int saved_map_x;
 int saved_map_redraw_countdown;
 int redraw_all_squares;         /* 1 draws every square of the map window, 0 only animated tiles */
 int warped_node_picture;
-int scratch_picture;         /* segment of a 70-paragraph picture, copied and recoloured before drawing */
+int scratch_picture;         /* segment of a 70-paragraph picture, copied and recolored before drawing */
 int hunters_lodge_picture;         /* drawn over wild_game_picture where square_terrain_specials has
                                           SPECIAL_WILD_GAME_OVERLAY */
 int nightshade_picture;
@@ -33,7 +27,7 @@ int unused_road_center_picture;
 int lair_pictures[7]; /* by lair type less LAIR_MYSTERIOUS_CAVE */
 char unused_CBD2[2];
 int tower_picture;         /* a tower no wizard has cleared */
-int owned_tower_picture;         /* a cleared tower, recoloured to its owner's banner */
+int owned_tower_picture;         /* a cleared tower, recolored to its owner's banner */
 int walled_city_picture;         /* chosen when the city's City Walls entry is nonzero; frames by population */
 int unwalled_city_picture;
 char unused_CBDC[38];
@@ -56,7 +50,7 @@ int debug_landmasses = 0;     /* 1 prints each square's landmass and x over the 
 int unused_7006[2] = {0};
 unsigned char banner_minimap_colors[6] = {0xAB, 0xD8, 0xCD, 0xC9, 0xD2, 0x32};   /* by banner */
 unsigned char neutral_minimap_color = 0x32;
-/* by banner: 5 shades, each colour + 1 */
+/* by banner: 5 shades, each color + 1 */
 unsigned char banner_city_colors[7][5] = {
     {0x60, 0x61, 0x62, 0x63, 0x64},
     {0x48, 0x49, 0x4A, 0x4B, 0x4C},
@@ -266,7 +260,7 @@ void far Draw_Map_Unexplored_Edges(int screen_x, int screen_y, int width, int he
 
 /*
  * Draws the cities on explored squares in or beside the map window, clipped to it: walled or not, larger
- * with population, their colours 0xD6-0xDA turned to the owner's banner shades (0x33-0x37 for neutral).
+ * with population, their colors 0xD6-0xDA turned to the owner's banner shades (0x33-0x37 for neutral).
  */
 void far Draw_Map_Cities(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)
 {
@@ -304,7 +298,7 @@ void far Draw_Map_Cities(int screen_x, int screen_y, int width, int height, int 
            into the window's first column, while one just above, right or below shows. x has 60
            added when negative, so such a city is at x 59, never -1, and x + 1 >= 0 lets in none
            from that side. Fixed in CP 1.60 (W681FIX). */
-        /* A city's picture overlaps its neighbours by 6 pixels, so one just outside shows too. */
+        /* A city's picture overlaps its neighbors by 6 pixels, so one just outside shows too. */
         if (y + 1 >= 0 && y - 1 < height && x + 1 >= 0 && x - 1 < width) {
             owner = city_list[i].owner;
             draw_x = x * 20 + screen_x - 6;
@@ -347,7 +341,7 @@ void far Draw_Map_Cities(int screen_x, int screen_y, int width, int height, int 
 
 /*
  * Draws the six towers on explored squares of the map window, on either plane: a cleared one with its
- * colours 0xE0-0xE4 turned to the banner colour of the wizard who cleared it.
+ * colors 0xE0-0xE4 turned to the banner color of the wizard who cleared it.
  */
 void far Draw_Map_Towers(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)
 {
@@ -376,9 +370,9 @@ void far Draw_Map_Towers(int screen_x, int screen_y, int width, int height, int 
                 Draw_Picture_To_Bitmap(tower_picture, scratch_picture);
             } else {
                 Draw_Picture_To_Bitmap(owned_tower_picture, scratch_picture);
-                /* BUG: a cleared tower is not shown in its owner's banner colours, but in one flat
-                   colour that is none of them. banner * 5 + 0xAA is the place of
-                   banner_colors[banner] in the data segment, not a colour from it, and all five
+                /* BUG: a cleared tower is not shown in its owner's banner colors, but in one flat
+                   color that is none of them. banner * 5 + 0xAA is the place of
+                   banner_colors[banner] in the data segment, not a color from it, and all five
                    shades 0xE0-0xE4 are replaced by that one index. Fixed in CP 1.60 (W692FIX). */
                 for (j = 0; j < 5; j++)
                     Replace_Bitmap_Color(scratch_picture, j + 0xE0, wizard_records[owner].banner * 5 + 0xAA);
@@ -425,7 +419,7 @@ void far Draw_Map_Lairs(int screen_x, int screen_y, int width, int height, int m
 
 /*
  * Draws the node auras in the map window while Show Node Owners is on: each explored aura square of
- * an owned node in its owner's banner colour, and a warped node's own square shimmering (Warp Node).
+ * an owned node in its owner's banner color, and a warped node's own square shimmering (Warp Node).
  */
 void far Draw_Map_Node_Auras(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)
 {
@@ -620,7 +614,7 @@ void far Draw_Map_Minerals(int screen_x, int screen_y, int width, int height, in
 
 /*
  * Draws the roads on the explored squares of the map window: from each square with a road, one picture
- * toward each neighbour with a road too; enchanted roads (Enchant Road) animate.
+ * toward each neighbor with a road too; enchanted roads (Enchant Road) animate.
  */
 void far Draw_Map_Roads(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)
 {
@@ -642,13 +636,13 @@ void far Draw_Map_Roads(int screen_x, int screen_y, int width, int height, int m
             else
                 wrapped_x = x;
             if (square_explored[plane][y][wrapped_x] != 0) {
-                /* p points at the north-west neighbour's square_flags: rows are 60 squares apart, so
+                /* p points at the north-west neighbor's square_flags: rows are 60 squares apart, so
                    p[61] is the square itself and p[0]-p[122] its 3 x 3 block. BUG: a road on the
                    map's west or east edge branches toward the wrong squares, and one on its top or
                    bottom row as the bytes beyond the plane happen to hold. The block does not wrap
-                   round the west and east edges: on column 0 the three western neighbours are read
+                   round the west and east edges: on column 0 the three western neighbors are read
                    from column 59 a row north, on column 59 the three eastern ones from column 0 a
-                   row south; on rows 0 and 39 the north or south neighbours are read from off the
+                   row south; on rows 0 and 39 the north or south neighbors are read from off the
                    plane. */
                 p = &square_flags[plane][y - 1][wrapped_x - 1];
                 road = p[61] & SQUARE_ROAD;
@@ -758,7 +752,7 @@ void far Draw_Map_Units(int screen_x, int screen_y, int width, int height, int m
 
 /*
  * Builds the minimap in the picture at segment picture: width x height squares from (map_x, map_y)
- * on plane, a pixel each, explored terrain and cities in their owners' colours; show_mark marks
+ * on plane, a pixel each, explored terrain and cities in their owners' colors; show_mark marks
  * square (mark_x, mark_y) in white.
  */
 void far Build_Minimap(int map_x, int map_y, int plane, int picture, int width, int height, int mark_x,
@@ -843,10 +837,10 @@ void far Build_Minimap(int map_x, int map_y, int plane, int picture, int width, 
 }
 
 /*
- * Builds the Cartographer's map of plane for Draw_Cartographer_Map, 4 x 4 grey pixels a square, in
- * the space block at segment buffer_seg: a 256-byte grey map of the palette at buffer_seg:0, then at
+ * Builds the Cartographer's map of plane for Draw_Cartographer_Map, 4 x 4 gray pixels a square, in
+ * the space block at segment buffer_seg: a 256-byte gray map of the palette at buffer_seg:0, then at
  * buffer_seg + 0x10 the 240 x 160 bitmap, sampled from each explored square's terrain picture, with
- * unexplored squares and the unexplored edges of partly explored ones black (colour 0).
+ * unexplored squares and the unexplored edges of partly explored ones black (color 0).
  */
 void far Build_Cartographer_Map(int plane, int buffer_seg)
 {
@@ -857,30 +851,30 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
     unsigned pixel_offset;
     unsigned y;
     int picture_seg;
-    int grey;
+    int gray;
     int explored;
     int color;
     int map_seg;
     char far *palette;          /* DAC levels, 0-63 */
-    unsigned char far *grey_map;
+    unsigned char far *gray_map;
     register unsigned x;
 
     map_seg = buffer_seg + 0x10;
     Create_Blank_Bitmap(240, 160, map_seg);
     palette = Segment_To_Far_Pointer(palette_seg);
-    grey_map = Segment_To_Far_Pointer(buffer_seg);
-    /* The grey map: each of the 256 colours of palette_seg (DAC levels 0-63, red, green, blue) to
-       one of the 32 greys 0xE0-0xFF, by (r + g + b / 2) / 5; colours 0x66 and 0x67 to colour 0. */
+    gray_map = Segment_To_Far_Pointer(buffer_seg);
+    /* The gray map: each of the 256 colors of palette_seg (DAC levels 0-63, red, green, blue) to
+       one of the 32 grays 0xE0-0xFF, by (r + g + b / 2) / 5; colors 0x66 and 0x67 to color 0. */
     color = 0;
     for (palette_offset = 0; palette_offset < 0x300; color++, palette_offset += 3) {
         if (color == 0x66)
-            grey_map[color] = 0;
+            gray_map[color] = 0;
         else if (color == 0x67)
-            grey_map[color] = 0;
+            gray_map[color] = 0;
         else {
-            grey = palette[palette_offset] + palette[palette_offset + 1]
+            gray = palette[palette_offset] + palette[palette_offset + 1]
                  + (palette[palette_offset + 2] >> 1);
-            grey_map[color] = grey / 5 + 0xE0;
+            gray_map[color] = gray / 5 + 0xE0;
         }
     }
     /* pixel_offset walks buffer_seg:0x110, the map's pixels: 4 rows (bytes) a square down, 4 columns
@@ -923,10 +917,10 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
                     EMM_Map_Four_Pages_Multiple(ems_page, terrain_ems_handle);
                 /* Assembly: DS switched, sampling the tile's picture with stosb (ASSEMBLY.md). */
                 /* Samples pixels 0, 5, 10 and 15 of columns 0, 5, 10 and 15 of the 20 x 18 tile
-                   (18 bytes a column), through the grey map, into the square's 4 x 4 block. */
+                   (18 bytes a column), through the gray map, into the square's 4 x 4 block. */
                 asm {
                     /* DS:0 = the tile's pixels, a paragraph past its header; ES = buffer_seg,
-                       both the grey map (ES:BX, BH kept 0) and the map's pixels (ES:DI) */
+                       both the gray map (ES:BX, BH kept 0) and the map's pixels (ES:DI) */
                     push es
                     push ds
                     push di
@@ -1014,7 +1008,7 @@ void far Build_Cartographer_Map(int plane, int buffer_seg)
                 continue;
             /* Assembly: ES saved around far writes (ASSEMBLY.md). */
             /* Each case points ES:DI at the square's block (map_seg:pixel_offset) and stores
-               colour 0 (AL) in the pixels of the sides and corners that this explored value leaves
+               color 0 (AL) in the pixels of the sides and corners that this explored value leaves
                unexplored, an inner pixel rounding the corner where two sides meet. */
             switch (explored) {
             case EXPLORED_SW:  /* top and right sides, inner pixel (2, 1) */

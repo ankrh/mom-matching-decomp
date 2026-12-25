@@ -1,3 +1,6 @@
+/*
+ * Items given to a player, and the computer wizards' sharing of items among their heroes.
+ */
 #include "GLOBALS.H"
 char message_buffer[154];
 /* Gives a player new items (item_list indices): those of heroes slain in combat, by a spell or by

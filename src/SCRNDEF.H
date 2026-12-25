@@ -115,7 +115,7 @@ int combat_panel_picture;
    magic_nodes index, -1 none */
 int map_view_squares[MAP_VIEW_HEIGHT][MAP_VIEW_WIDTH];
 char unused_964A[2];
-int unit_picture_buf;  /* a unit's picture copied and recoloured to its owner's banner */
+int unit_picture_buf;  /* a unit's picture copied and recolored to its owner's banner */
 char unused_9646[2];
 int cur_city;  /* city_list index */
 int hero_portrait_pictures[40];  /* by the wizard's hero slot */

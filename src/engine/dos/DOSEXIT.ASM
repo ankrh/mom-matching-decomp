@@ -1,6 +1,6 @@
-; Segment at file offset 0x7900, written in assembly (ASSEMBLY.md: files written in assembly).
 ; Leaving the game for DOS: back to text mode, a message on the console, the program's end;
 ; DOS's free memory for the memory report; and two empty start-up and shut-down hooks.
+; Written in assembly (ASSEMBLY.md: files written in assembly).
 
         INCLUDE HARDWARE.INC
 
@@ -15,7 +15,7 @@ DOSEXIT_TEXT SEGMENT WORD PUBLIC 'CODE'
 
 ; void far Set_Text_Mode(void)
 ;
-; Puts the screen back in 80x25 colour text mode for DOS, clearing it, before the game prints
+; Puts the screen back in 80x25 color text mode for DOS, clearing it, before the game prints
 ; its last message and exits.
 ;
 ; Takes no arguments, returns nothing. Changes AX (and whatever the video BIOS changes).

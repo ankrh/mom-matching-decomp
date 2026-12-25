@@ -1,3 +1,7 @@
+/*
+ * The pages of the spell books: listing the human player's spells for overland and combat, laying them
+ * out, and drawing the open book with its leaf turning.
+ */
 #include "GLOBALS.H"
 struct Spell_Book_Page *spell_book_pages;
 int anim_frame;             /* frame of the spell book's and combat cursor's animations */
@@ -445,7 +449,7 @@ void far Draw_Overland_Spell_Book_Page(struct Spell_Book_Page page, int bitmap)
                                   realm_bar_pictures[spell_data[abs(spell)].realm]);
                 }
             }
-            /* the spell being cast is named in another colour */
+            /* the spell being cast is named in another color */
             if (abs(spell) == wizard_records[PLAYER_HUMAN].casting_spell) {
                 for (j = 0; j < 5; j++)
                     colors[j] = 0xC6;
@@ -480,7 +484,7 @@ void far Draw_Overland_Spell_Book_Page(struct Spell_Book_Page page, int bitmap)
 
 /* Draws a page of the combat spell book of caster (a battle unit below 20, else player caster - 20) into bitmap:
    for each spell its name, its cost in MP ("Item" for an item's charges) and a bar of how often it may be cast now,
-   none (and a greyed name) where it cannot. */
+   none (and a grayed name) where it cannot. */
 void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, int caster)
 {
     register int row;
@@ -587,7 +591,7 @@ void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, in
 }
 
 /* Draws at (x, y) the open overland spell book: its page-turn corners and its two current pages, drawn by
-   Draw_Overland_Spell_Book_Page in a scratch bitmap, with their titles; the spell being cast's colour pulses. */
+   Draw_Overland_Spell_Book_Page in a scratch bitmap, with their titles; the spell being cast's color pulses. */
 void far Draw_Overland_Spell_Book(int x, int y)
 {
     int i;

@@ -1,3 +1,7 @@
+/*
+ * Small parts of the overland main screen: the group window, the mouse cursor, the background music,
+ * and picking a group by its unit or at the Summoning Circle.
+ */
 #include "GLOBALS.H"
 int background_music_track; /* the background music last played, a MUSIC_ constant */
 int music_check_turns = 0; /* turns since the last check, 0..4 */

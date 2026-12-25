@@ -1,3 +1,7 @@
+/*
+ * Combat odds and ends: city walls, the Wall of Fire, a unit's movement, the odds of a side, hit
+ * animations and sounds; and taking or razing a city.
+ */
 #include "GLOBALS.H"
 
 /* Returns the Range (ranged attack strength) of the player's last battle unit still in the combat
@@ -792,7 +796,7 @@ int far Ask_Raze_City(char *question)
     confirm_left_button = Append_LBX_Entry_To_Space("compix", 82, screen_space);
     Copy_Shown_Page_To_Back_Page();
     message_box_text = question;
-    Set_Font(4, 4, 15);
+    Set_Font(4, 4, COLOR_SET_CUSTOM);
     text_height = Get_Wrapped_Text_Height(166, question);
     box_height = text_height + 34;
     message_box_x = confirm_box_x_offset + 68;
@@ -831,13 +835,13 @@ int far Ask_Raze_City(char *question)
 }
 /*
  * Draws Ask_Raze_City's combat confirmation box on the back page: its frame cut to the message's
- * height, its bottom edge, and message_box_text in shadow and face colours.
+ * height, its bottom edge, and message_box_text in shadow and face colors.
  */
 void far Draw_Combat_Confirm_Box(void)
 {
     int text_height;
 
-    Set_Font(4, 4, 15);
+    Set_Font(4, 4, COLOR_SET_CUSTOM);
     text_height = Get_Wrapped_Text_Height(166, message_box_text);
     Set_Draw_To_Back_Page();
     Set_Window(0, 0, 319, message_box_y + text_height + 12);
@@ -845,12 +849,12 @@ void far Draw_Combat_Confirm_Box(void)
     Reset_Window();
     Draw_Picture(message_box_x, message_box_y + text_height + 10, confirm_box_bottom_picture);
     Set_Font_Colors(4, message_shadow_colors);
-    Set_Font(4, 15, 15);
+    Set_Font(4, COLOR_SET_CUSTOM, COLOR_SET_CUSTOM);
     Draw_Wrapped_Text(message_box_x + 10, message_box_y + 10, 166, message_box_text, ALIGN_LEFT);
     Draw_Wrapped_Text(message_box_x + 9, message_box_y + 10, 166, message_box_text, ALIGN_LEFT);
     Set_Text_Background_Color(0x12);
     Set_Font_Colors(4, message_text_colors);
-    Set_Font(4, 4, 15);
+    Set_Font(4, 4, COLOR_SET_CUSTOM);
     Draw_Wrapped_Text(message_box_x + 9, message_box_y + 9, 166, message_box_text, ALIGN_LEFT);
 }
 

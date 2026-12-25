@@ -1,3 +1,8 @@
+/*
+ * What a city yields: food, production, gold, research, power, growth, population limit and unrest,
+ * and the breakdown of each; the survey of a city site; roads under cities; the Astrologer's ratings
+ * of the wizards; and the mercenaries a wizard is offered.
+ */
 #include "GLOBALS.H"
 int tax_rate_unrest[6] = {0, 10, 20, 30, 45, 60}; /* unrest percent, indexed by tax_rate */
 

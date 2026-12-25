@@ -1,3 +1,7 @@
+/*
+ * Loading LBX files: whole entries, or records of a data entry, into new memory, a space or the near
+ * buffer, from expanded memory where the file is loaded there; and the messages for what can go wrong.
+ */
 #include "GLOBALS.H"
 int required_free_memory;  /* in K */
 int lbx_num_entries;

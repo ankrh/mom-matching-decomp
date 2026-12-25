@@ -24,7 +24,7 @@ NAME = PROJECT.get('overview', 'index.html')
 PAGE = os.path.join(_here, 'overview.html')
 MARK = re.compile(r'\b(LATENT )?BUG:\s*')
 CHANGED = re.compile(r'Changed in [^:]*?\([^)]*\): .*?(?= Changed in [^:]*?\([^)]*\): | (?:LATENT )?BUG: |$)')
-SEGMENT = re.compile(r'^Segment at file offset 0x[0-9A-F]+(?:, written in assembly \([^)]*\))?[.:]\s*')
+IN_ASSEMBLY = re.compile(r'\s*Written in assembly \([^)]*\)\.')
 
 
 def read(path):
@@ -333,7 +333,7 @@ def build(d, parts=None):
                            'c': calls.get(n, []), 'k': callers.get(n, [])})
                 if info.get(n, ('', '', '', []))[3]:
                     rs[-1]['x'] = info[n][3]
-        head = SEGMENT.sub('', heads[f] or '')
+        head = IN_ASSEMBLY.sub('', heads[f] or '')
         where = os.path.relpath(version_path(d, f), src).replace(os.sep, '/').split('/')[:-1] or ['']
         data.append({'f': f, 'path': os.path.relpath(version_path(d, f), d).replace(os.sep, '/'),
                      'folder': where[0], 'sub': '/'.join(where[1:]),

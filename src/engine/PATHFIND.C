@@ -9,19 +9,19 @@ int reverse_path_cells[100]; /* the path's cells from the goal back toward the s
 unsigned char path_cell_costs[226]; /* per cell: cheapest cost from the start, 0xFF unreached */
 int path_prev_cells[225]; /* per cell: the cell it is reached from, itself if none */
 int edge_square_order[PATH_BLOCK_SIZE] = {2, 1, 3, 0, 4}; /* squares along a 5-square block edge, middle first */
-/* relaxes cell against its count neighbours at the offsets, then moves to the next cell: entering
+/* relaxes cell against its count neighbors at the offsets, then moves to the next cell: entering
    a cell costs its own step cost */
 #define RELAX(offsets, count) \
     step_cost = step_costs[cell]; \
     if (step_cost != COST_IMPASSABLE) { \
         old_from = path_prev_cells[cell]; \
         for (k = 0; k < count; k++) { \
-            neighbour = cell + offsets[k]; \
-            neighbour_cost = path_cell_costs[neighbour]; \
-            if (neighbour_cost != COST_IMPASSABLE) { \
-                new_cost = neighbour_cost + step_cost; \
+            neighbor = cell + offsets[k]; \
+            neighbor_cost = path_cell_costs[neighbor]; \
+            if (neighbor_cost != COST_IMPASSABLE) { \
+                new_cost = neighbor_cost + step_cost; \
                 if (path_cell_costs[cell] > new_cost) { \
-                    path_prev_cells[cell] = neighbour; \
+                    path_prev_cells[cell] = neighbor; \
                     path_cell_costs[cell] = new_cost; \
                     if (path_prev_cells[cell] != old_from) changed = 1; \
                 } \
@@ -37,12 +37,12 @@ int far Find_Cheapest_Grid_Path(int start_x, int start_y, int goal_x, int goal_y
 {
     int i;
     int changed;
-    int neighbour;
+    int neighbor;
     int old_from;
     int row;
     int col;
     int inner_cols;
-    int neighbour_cost;
+    int neighbor_cost;
     int inner_rows;
     int step_cost;
     int num_cells;
@@ -326,15 +326,15 @@ int far Find_Local_Map_Path(int start_x, int start_y, int goal_x, int goal_y, ch
     return path_length;
 }
 
-/* takes the way in from the neighbour block at block + offset if the exit bit is set and it is
+/* takes the way in from the neighbor block at block + offset if the exit bit is set and it is
    cheaper: each block entered costs 1 */
 #define STEP(bit, offset) \
     if (exits & bit) { \
-        neighbour = block + offset; \
-        new_cost = block_costs[neighbour] + 1; \
+        neighbor = block + offset; \
+        new_cost = block_costs[neighbor] + 1; \
         if (block_costs[block] > new_cost) { \
             old_from = prev_blocks[block]; \
-            prev_blocks[block] = neighbour; \
+            prev_blocks[block] = neighbor; \
             block_costs[block] = new_cost; \
             if (prev_blocks[block] != old_from) changed = 1; \
         } \
@@ -348,7 +348,7 @@ int far Find_Block_Route(int start_x, int start_y, int goal_x, int goal_y, char 
     int route_length;
     int new_cost;
     int goal_block;
-    int neighbour;
+    int neighbor;
     int goal_north;
     int goal_south;
     int goal_east;

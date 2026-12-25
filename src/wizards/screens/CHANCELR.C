@@ -1,3 +1,6 @@
+/*
+ * The Chancellor's report and the End of Turn Summary, on a scroll.
+ */
 #include "GLOBALS.H"
 int scroll_down_arrow_pic;
 int scroll_up_arrow_pic;

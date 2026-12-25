@@ -1,11 +1,11 @@
-; Segment at file offset 0x113F0, written in assembly (ASSEMBLY.md: files written in assembly).
 ; Draws a frame of the EMM animation (Draw_EMM_Animation, PICTURE.C), a picture whose data is held in
-; expanded memory, whole onto the planar (unchained 256-colour) screen page at segment draw_page_seg:
+; expanded memory, whole onto the planar (unchained 256-color) screen page at segment draw_page_seg:
 ;   Draw_EMM_Animation_Frame  maps the frame into the EMS page frame and draws it column by column, one VGA
 ;              plane per column
 ;   Map_Next_EMM_Frame_Page  maps the frame's next 16K page, sliding the window on through the frame
-;   Draw_EMM_Animation_Remap_Frame  draws a frame with remap colours, which recolour the screen under them
+;   Draw_EMM_Animation_Remap_Frame  draws a frame with remap colors, which recolor the screen under them
 ; FRAME.ASM holds similar decoders.
+; Written in assembly (ASSEMBLY.md: files written in assembly).
 ;
 ; A frame, as these routines read it: one byte they skip, then for each column of the picture
 ; either PIC_EMPTY_COLUMN alone, or a big-endian word (bit 15 set if the column is repeat-coded,
@@ -52,7 +52,7 @@ frame_columns LABEL BYTE                ; the picture's width, the number of col
 ; with its top left at (x, y) on the page at draw_page_seg; Draw_EMM_Animation draws the EMM animation with it.
 ;
 ; The header at pic:0 gives the width and where the data starts in EMM; the data's own header
-; gives the frame's offset and the remap flag (a picture with remap colours goes to Draw_EMM_Animation_Remap_Frame).
+; gives the frame's offset and the remap flag (a picture with remap colors goes to Draw_EMM_Animation_Remap_Frame).
 ; The frame is read through physical pages 0 and 1 of the page frame (emm_page_frame), which
 ; Map_Next_EMM_Frame_Page slides on as the decoding nears their end. EMS errors are ignored, and the window
 ; stays mapped. Takes x, y (the screen column and row of its top left), pic (the segment of the
@@ -405,10 +405,10 @@ _Map_Next_EMM_Frame_Page ENDP
 ; void far Draw_EMM_Animation_Remap_Frame(int x, int y, unsigned unused_pic)
 ;
 ; Draws the frame Draw_EMM_Animation_Frame has mapped (SI: its offset in the page frame) at (x, y) as
-; Draw_EMM_Animation_Frame does, except that a colour of PIC_REMAP or more is a shade, which recolours the
+; Draw_EMM_Animation_Frame does, except that a color of PIC_REMAP or more is a shade, which recolors the
 ; pixel under it.
 ;
-; A shade picks one of the 24 colour-remap tables of 256 bytes at segment remap_tables_seg (16
+; A shade picks one of the 24 color-remap tables of 256 bytes at segment remap_tables_seg (16
 ; paragraphs each), and the screen pixel under it becomes its entry there; to read the screen
 ; the graphics controller's read map follows each column's plane. unused_pic, the segment of the
 ; picture's header that Draw_EMM_Animation_Frame passes, is not read.
@@ -523,7 +523,7 @@ remap_run:
         dec     dx
         sub     dx, cx
 
-        ; Each pixel: a colour to write down the column, or a shade
+        ; Each pixel: a color to write down the column, or a shade
 remap_pixel:
         lodsb
         cmp     al, PIC_REMAP
@@ -615,7 +615,7 @@ remap_repeat_run:
         dec     dx
         sub     dx, cx
 
-        ; Each byte: a repeat code, or a colour to write (the shade test cannot succeed here)
+        ; Each byte: a repeat code, or a color to write (the shade test cannot succeed here)
 remap_repeat_byte:
         lodsb
         cmp     al, PIC_REPEAT
@@ -659,7 +659,7 @@ remap_single_shade:
         jns     remap_repeat_column
         jmp     near ptr remap_column_done
 
-        ; Repeat code: CX = (code AND 1Fh) + 1, AL = the byte to repeat, a colour or a shade
+        ; Repeat code: CX = (code AND 1Fh) + 1, AL = the byte to repeat, a color or a shade
 remap_repeat_code:
         and     al, 1Fh
         inc     al
@@ -670,11 +670,11 @@ remap_repeat_code:
         cmp     al, PIC_REMAP
         jae     remap_repeat_shade
 
-        ; Colour: write it CX times down the column
-remap_repeat_colour:
+        ; Color: write it CX times down the column
+remap_repeat_color:
         stosb
         add     di, VGA_ROW_BYTES - 1
-        loop    remap_repeat_colour
+        loop    remap_repeat_color
 
         ; The code and its byte were two of the run's bytes
         pop     cx

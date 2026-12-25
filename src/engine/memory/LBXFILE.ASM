@@ -1,7 +1,7 @@
-; Segment at file offset 0x8130, written in assembly (ASSEMBLY.md: files written in assembly).
 ; DOS file access for the LBX loaders (Load_LBX_Records_By_Mode and its kin): open a file for reading, close it,
 ; seek, find its length, and read into a whole segment or into a buffer in DS. Last, a string
 ; copy between far pointers.
+; Written in assembly (ASSEMBLY.md: files written in assembly).
 ;
 ; Every routine is far, takes its arguments on the stack in C's order and saves SI, DI, ES and
 ; DS around its body, although only LBX_Read_Segment and Far_String_Copy change any of them.

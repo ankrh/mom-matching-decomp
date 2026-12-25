@@ -45,7 +45,7 @@ int save_slot_box; /* LOAD.LBX 9, behind each save slot */
 int starting_race; /* race of player 0's first city */
 char unused_M8EA6[4];
 int all_picks_made; /* 1 when no picks are left, enabling OK */
-int ok_button_disabled; /* LOAD.LBX 8 or NEWGAME.LBX 43: the greyed OK button */
+int ok_button_disabled; /* LOAD.LBX 8 or NEWGAME.LBX 43: the grayed OK button */
 int save_button_disabled; /* LOAD.LBX 7 */
 struct Mouse_Region new_game_mouse_region[] = {{CURSOR_HAND, 0, 0, 0, 319, 199}};
 char name_cursor_colors[8] = {0x1F, 0x1E, 0x1D, 0x1C, 0x1B, 0x1A, 0x19, 0x18};
@@ -326,8 +326,8 @@ void far Run_Load_Screen(void)
 
 /*
  * Draws the load-game screen (Run_Load_Screen's redraw routine): the save slots with their names, the
- * chosen one marked, the Quit, Settings and Load buttons (Load greyed until a slot is chosen),
- * the greyed OK and Save buttons, and the copyright line.
+ * chosen one marked, the Quit, Settings and Load buttons (Load grayed until a slot is chosen),
+ * the grayed OK and Save buttons, and the copyright line.
  */
 void far Draw_Load_Screen(void)
 {
@@ -353,11 +353,11 @@ void far Draw_Load_Screen(void)
         if (saved_game_slots[i] == last_selection) {
             Set_Font_Colors(3, chosen_colors);
             /* the original passes only two of the routine's four arguments */
-            Set_Font_Style_Shadow_Up(3, 15);
+            Set_Font_Style_Shadow_Up(3, COLOR_SET_CUSTOM);
             Draw_Picture(x, saved_game_slots[i] * 15 + 46, selection_mark);
         } else {
             Set_Font_Colors(3, slot_colors);
-            Set_Font_Style_Shadow_Up(3, 15);
+            Set_Font_Style_Shadow_Up(3, COLOR_SET_CUSTOM);
         }
         Draw_String(x + 10, saved_game_slots[i] * 15 + 47, settings.save_game_names[saved_game_slots[i]]);
     }
@@ -518,7 +518,7 @@ void far Draw_New_Game_Screen(void)
     VGA_Fill_Rectangle(170, 178, 234, 193, 0);
     Draw_Picture(165, 0, new_game_panel);
     menu_selection = Get_Pressed_Control();
-    Set_Font(3, 15);
+    Set_Font(3, COLOR_SET_CUSTOM);
     if (menu_selection != difficulty_setting_control) {
         Draw_Picture(251, 39, new_game_pictures[0]);
         Set_Font_Colors(3, shadow_colors);
@@ -712,7 +712,7 @@ void far Draw_Select_Wizard_Screen(void)
         VGA_Fill_Rectangle(244, 180, 313, 196, 0);
     if (shown_wizard < NUM_PORTRAITS)
         Draw_Picture(24, 10, wizard_portraits[shown_wizard]);
-    Set_Font(3, 15);
+    Set_Font(3, COLOR_SET_CUSTOM);
     for (i = 0; i < 7; i++) {
         if (new_game_controls[i] != pressed_control) {
             Draw_Picture(169, i * 22 + 27, new_game_pictures[i]);
@@ -748,7 +748,7 @@ void far Draw_Select_Wizard_Screen(void)
     }
     if (preset_wizards[shown_wizard].retort != -1 && wizard_screen_mode == WIZARD_SCREEN_SELECT
         && shown_wizard < NUM_PORTRAITS) {
-        Set_Font(0, 15);
+        Set_Font(0, COLOR_SET_CUSTOM);
         Set_Font_Colors(0, text_colors);
         strcpy(retort_text, retort_names[preset_wizards[shown_wizard].retort]);
         strcat(retort_text, ".");
@@ -759,7 +759,7 @@ void far Draw_Select_Wizard_Screen(void)
     if (wizard_screen_mode == WIZARD_SCREEN_SELECT)
         Draw_Preset_Spell_Books(shown_wizard);
     if (shown_wizard < NUM_PORTRAITS) {
-        Set_Font(4, 15);
+        Set_Font(4, COLOR_SET_CUSTOM);
         Set_Font_Colors(4, shadow_colors);
         Draw_String_Centered(78, 120, preset_wizards[shown_wizard].name);
         Draw_String_Centered(77, 120, preset_wizards[shown_wizard].name);
@@ -867,7 +867,7 @@ void far Draw_Wizards_Name_Screen(void)
     Set_Font_Style_Shadow_Down(5, 5);
     Draw_String_Centered(242, 1, "Wizard's Name");
     Draw_Picture(24, 10, wizard_portraits[wizard_records[PLAYER_HUMAN].portrait]);
-    Set_Font(4, 15);
+    Set_Font(4, COLOR_SET_CUSTOM);
     Set_Font_Colors(4, shadow_colors);
     Draw_String_Centered(78, 120, wizard_records[PLAYER_HUMAN].name);
     Draw_String_Centered(77, 120, wizard_records[PLAYER_HUMAN].name);
@@ -971,7 +971,7 @@ void far Draw_Select_Banner_Screen(void)
     Set_Font_Style_Shadow_Down(5, 5);
     Draw_String_Centered(242, 1, "Select Banner");
     Draw_Picture(24, 10, wizard_portraits[wizard_records[PLAYER_HUMAN].portrait]);
-    Set_Font(4, 15);
+    Set_Font(4, COLOR_SET_CUSTOM);
     Set_Font_Colors(4, shadow_colors);
     Draw_String_Centered(78, 120, wizard_records[PLAYER_HUMAN].name);
     Draw_String_Centered(77, 120, wizard_records[PLAYER_HUMAN].name);
@@ -1078,7 +1078,7 @@ int far Select_Race(void)
             Wait_Ticks_After_Mark(2);
         }
     }
-    /* blink the chosen race's name for four frames (a Myrran one in the opposite colours first) */
+    /* blink the chosen race's name for four frames (a Myrran one in the opposite colors first) */
     for (i = 0; i < 4; i++) {
         Mark_Time();
         for (j = 0; j < NUM_ARCANIAN_RACES; j++) {
@@ -1122,7 +1122,7 @@ int far Select_Race(void)
 
 /*
  * Draws the Select Race screen (Select_Race's redraw routine): player 0's portrait, name, spell
- * books and retorts, and the Arcanian and Myrran race names, the Myrran ones greyed without the
+ * books and retorts, and the Arcanian and Myrran race names, the Myrran ones grayed without the
  * Myrran retort.
  * Changed in CP 1.60 (M797FIX): it draws the wizard's books with Draw_Preset_Spell_Books, in the
  * game's realm order.
@@ -1150,7 +1150,7 @@ void far Draw_Select_Race_Screen(void)
     Set_Font_Style_Shadow_Down(5, 5);
     Draw_String_Centered(242, 1, "Select Race");
     Draw_Picture(24, 10, wizard_portraits[wizard_records[PLAYER_HUMAN].portrait]);
-    Set_Font(4, 15);
+    Set_Font(4, COLOR_SET_CUSTOM);
     Set_Font_Colors(4, shadow_colors);
     Draw_String_Centered(78, 120, wizard_records[PLAYER_HUMAN].name);
     Draw_String_Centered(77, 120, wizard_records[PLAYER_HUMAN].name);
@@ -1182,7 +1182,7 @@ void far Draw_Select_Race_Screen(void)
     }
     Draw_Retort_List();
     Set_Font_Colors(3, heading_colors);
-    Set_Font_Style_Shadow_Down(3, 15);
+    Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM);
     Draw_String(198, 25, "Arcanian Races:");
     for (j = 0; j < NUM_ARCANIAN_RACES; j++) {
         Set_Font_Colors(2, race_shadow_colors);
@@ -1194,7 +1194,7 @@ void far Draw_Select_Race_Screen(void)
         Draw_String(220, j * 10 + 38, race_types[arcanian_races[j]].name);
     }
     Set_Font_Colors(3, heading_colors);
-    Set_Font_Style_Shadow_Down(3, 15);
+    Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM);
     Draw_String(202, 134, "Myrran Races:");
     for (j = 0; j < NUM_MYRRAN_RACES; j++) {
         Set_Font_Colors(2, race_shadow_colors);
@@ -1249,7 +1249,7 @@ void far Draw_Retort_List(void)
         y = 178;
     else
         y = 180;
-    Set_Font(0, 15);
+    Set_Font(0, COLOR_SET_CUSTOM);
     Set_Font_Colors(0, shadow_colors);
     Set_Font_Line_Spacing(1);
     Draw_Wrapped_Text(13, y + 1, 138, text, ALIGN_LEFT);
@@ -1263,7 +1263,7 @@ void far Draw_Retort_List(void)
  * of its second (no preset has more than two). preset is the wizard's index in preset_wizards
  * (also its portrait); 14, Custom, has no books and draws none.
  * Changed in CP 1.60 (M797FIX): it draws the books in the game's realm order (Nature, Sorcery,
- * Chaos, Life, Death), centred at x 80, instead of from x 36.
+ * Chaos, Life, Death), centered at x 80, instead of from x 36.
  */
 void far Draw_Preset_Spell_Books(int preset)
 {
@@ -1730,8 +1730,8 @@ void far Draw_Custom_Picks_Screen(void)
         && wizard_records[PLAYER_HUMAN].spell_books[REALM_SORCERY] > 0
         && wizard_records[PLAYER_HUMAN].spell_books[REALM_NATURE] > 0)
         retort_allowed[RETORT_PLACE_NODE_MASTERY] = 1;
-    /* the first two columns: picked retorts marked, allowed ones bright, the rest greyed */
-    Set_Font(0, 15);
+    /* the first two columns: picked retorts marked, allowed ones bright, the rest grayed */
+    Set_Font(0, COLOR_SET_CUSTOM);
     for (j = 0; j < 2; j++) {
         for (i = 0; i < 6; i++) {
             if (retorts[retort_screen_order[i + j * 6]] == 1 && retort_allowed[i + j * 6] == 1 && picks_left >= 0) {
@@ -1801,12 +1801,12 @@ void far Draw_Custom_Picks_Screen(void)
         all_picks_made = 1;
     else
         all_picks_made = 0;
-    Set_Font(3, 15);
+    Set_Font(3, COLOR_SET_CUSTOM);
     Set_Font_Colors(3, text_colors);
     Draw_String_Centered(222, 186, text);
     Set_Font_Colors(3, shadow_colors);
     Draw_String_Centered(221, 185, text);
-    Set_Font(4, 15);
+    Set_Font(4, COLOR_SET_CUSTOM);
     Set_Font_Colors(4, shadow_colors);
     Draw_String_Centered(78, 120, wizard_records[PLAYER_HUMAN].name);
     Draw_String_Centered(77, 120, wizard_records[PLAYER_HUMAN].name);
@@ -2128,7 +2128,7 @@ void far Draw_Select_Spells_Screen(void)
     Draw_Picture(181, 18, new_game_panel);
     Draw_Picture(196, 180, new_game_pictures[3]); /* NEWGAME.LBX 51, loaded by Select_Starting_Spells */
     VGA_Fill_Rectangle(251, 181, 282, 196, 0);
-    Set_Font(4, 15);
+    Set_Font(4, COLOR_SET_CUSTOM);
     Set_Font_Colors(4, shadow_colors);
     Draw_String_Centered(78, 120, wizard_records[PLAYER_HUMAN].name);
     Draw_String_Centered(77, 120, wizard_records[PLAYER_HUMAN].name);
@@ -2172,7 +2172,7 @@ void far Draw_Select_Spells_Screen(void)
         all_picks_made = 1;
     else
         all_picks_made = 0;
-    Set_Font(3, 15);
+    Set_Font(3, COLOR_SET_CUSTOM);
     Set_Font_Colors(3, text_colors);
     Draw_String_Centered(222, 186, text);
     Set_Font_Colors(3, shadow_colors);
@@ -2183,7 +2183,7 @@ void far Draw_Select_Spells_Screen(void)
 
 /*
  * Draws the Select <realm> Spells screen's lists for spell_pick_realm: its title in the realm's
- * colour, the portrait, and for each rarity player 0's books give picks in, a heading with the
+ * color, the portrait, and for each rarity player 0's books give picks in, a heading with the
  * number of picks and the 10 spells, those picked marked; sets picks_left to the picks unmade.
  */
 void far Draw_Spell_Pick_Lists(void)
@@ -2245,7 +2245,7 @@ void far Draw_Spell_Pick_Lists(void)
     strcat(text, realm_names[realm]);
     strcat(text, " Spells");
     Set_Font_Colors(4, realm_colors);
-    Set_Font_Style_Shadow_Down(4, 15);
+    Set_Font_Style_Shadow_Down(4, COLOR_SET_CUSTOM);
     Draw_String_Centered(241, 6, text);
     Draw_Picture(24, 10, wizard_portraits[wizard_records[PLAYER_HUMAN].portrait]);
     books_after_first = wizard_records[PLAYER_HUMAN].spell_books[spell_pick_realm] - 1;
@@ -2269,7 +2269,7 @@ void far Draw_Spell_Pick_Lists(void)
             itoa(common_spell_picks[pick_row], num, 10);
             strcat(text, num);
             Set_Font_Colors(3, realm_colors);
-            Set_Font_Style_Shadow_Down(3, 15);
+            Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM);
             Draw_String(167, heading_tops[block], text);
             /* NEWGAME.LBX 48 to 50, which Select_Starting_Spells loads */
             Draw_Picture(167, heading_picture_tops[block], new_game_pictures[block]);
@@ -2316,7 +2316,7 @@ void far Draw_Spell_Pick_Lists(void)
             itoa(uncommon_spell_picks[pick_row], num, 10);
             strcat(text, num);
             Set_Font_Colors(3, realm_colors);
-            Set_Font_Style_Shadow_Down(3, 15);
+            Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM);
             Draw_String(167, heading_tops[block], text);
             Draw_Picture(167, heading_picture_tops[block], new_game_pictures[block]);
             num_marked = 0;
@@ -2361,7 +2361,7 @@ void far Draw_Spell_Pick_Lists(void)
             itoa(rare_spell_picks[pick_row], num, 10);
             strcat(text, num);
             Set_Font_Colors(3, realm_colors);
-            Set_Font_Style_Shadow_Down(3, 15);
+            Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM);
             Draw_String(167, heading_tops[block], text);
             Draw_Picture(167, heading_picture_tops[block], new_game_pictures[block]);
             num_marked = 0;

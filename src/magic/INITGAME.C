@@ -1,3 +1,7 @@
+/*
+ * A new game's wizards and rules: the computer wizards and their spell books, every wizard's starting
+ * values, spells, relations and heroes, and the items and events before the first turn.
+ */
 #include "GLOBALS.H"
 int unused_M354A = 1;
 /* Changed in CP 1.60 (M002AI): the chances of each personality are spread more evenly within each
@@ -700,7 +704,7 @@ restart:
         preset_wizards[PORTRAIT_SSSRA].retort = -1;
         preset_wizards[PORTRAIT_SSSRA].spell_books[PRESET_CHAOS] = 7;
     }
-    /* the colour of a realm the wizard has
+    /* the color of a realm the wizard has
        4 or more books of (Nature, Chaos, Sorcery, Death in turn) if it is free, else any free one */
     for (player = 1; player < num_players; player++) {
         if (wizard_records[player].spell_books[REALM_NATURE] > 3 && banner_taken[BANNER_GREEN] == 0) {

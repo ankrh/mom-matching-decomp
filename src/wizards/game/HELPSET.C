@@ -1,3 +1,6 @@
+/*
+ * The help regions of each screen: loading a screen's records of HLPENTRY.LBX into help_regions.
+ */
 #include "GLOBALS.H"
 /* Sets the main screen's help: the 25 records of HLPENTRY.LBX entry 1, into help_regions. */
 void far Set_Main_Screen_Help(void)

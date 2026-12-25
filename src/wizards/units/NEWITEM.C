@@ -1,3 +1,7 @@
+/*
+ * Making magic items: the screen of Enchant Item and Create Artifact with its spell charges, an item's
+ * name and cost, and the premade and random items that are found or offered.
+ */
 #include "GLOBALS.H"
 int charges_choice_pictures[4];
 int charges_label_picture;
@@ -115,7 +119,7 @@ void far Draw_New_Item_Screen(void)
             if (listed_power_chosen[entry + first] == 1) {
                 Set_Text_Shadow_Color(0x12);
                 Set_Font_Colors(3, chosen_colors);
-                Set_Font_Style_Shadow_Up(3, 15, 0, 0);
+                Set_Font_Style_Shadow_Up(3, COLOR_SET_CUSTOM, 0, 0);
                 if (listed_item_powers[entry + first] == ITEM_POWER_CHARGES) { 
                     i = Draw_Far_String(x, y, spell_data[item_list[DESIGNED_ITEM].spell].name);
                     i = Draw_String(i, y, " x");
@@ -136,7 +140,7 @@ void far Draw_New_Item_Screen(void)
                 }
                 Set_Text_Shadow_Color(0x10);
                 Set_Font_Colors(3, chosen_colors);
-                Set_Font_Style_Shadow_Down(3, 15, 0, 0);
+                Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM, 0, 0);
                 if (listed_item_powers[entry + first] == ITEM_POWER_CHARGES) {
                     i = Draw_Far_String(x, y, spell_data[item_list[DESIGNED_ITEM].spell].name);
                     i = Draw_String(i, y, " x");
@@ -157,7 +161,7 @@ void far Draw_New_Item_Screen(void)
             } else {
                 Set_Text_Shadow_Color(0x12);
                 Set_Font_Colors(3, unchosen_colors);
-                Set_Font_Style_Shadow_Up(3, 15, 0, 0);
+                Set_Font_Style_Shadow_Up(3, COLOR_SET_CUSTOM, 0, 0);
                 if (column != 2) {
                     itempow_records[listed_item_powers[entry + first]].name[3] = '\0';
                     Draw_String_Right(x + 10, y,
@@ -173,7 +177,7 @@ void far Draw_New_Item_Screen(void)
                 }
                 Set_Text_Shadow_Color(0x10);
                 Set_Font_Colors(3, unchosen_colors);
-                Set_Font_Style_Shadow_Down(3, 15, 0, 0);
+                Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM, 0, 0);
                 if (column != 2) {
                     itempow_records[listed_item_powers[entry + first]].name[3] = '\0';
                     Draw_String_Right(x + 10, y,
@@ -192,7 +196,7 @@ void far Draw_New_Item_Screen(void)
         }
     }
     Set_Font_Colors(3, item_text_colors);
-    Set_Font_Style_Shadow_Down(3, 15, 4, 4);
+    Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM, 4, 4);
     Set_Text_Shadow_Color(0x11);
     x = Draw_String(198, 185, "Cost: ");
     reduction = Spell_Cost_Reduction(PLAYER_HUMAN, SPELL_ENCHANT_ITEM);
@@ -423,7 +427,7 @@ void far Add_New_Item_Controls(void)
 
     Clear_Controls();
     Set_Font_Colors(1, item_text_colors);
-    Set_Font(1, 15, 4, 4);
+    Set_Font(1, COLOR_SET_CUSTOM, 4, 4);
     Set_Text_Background_Color(0x11);
     /* "" is the tail of "ITEMPOW" */
     item_name_field = Add_Text_Entry(30, 13, 118, message_buffer, 26, 0, 0, 0, item_name_field_colors, "", -1);
@@ -862,7 +866,7 @@ void far Draw_Spell_Charges_Screen(void)
     Set_Text_Shadow_Color(0);
     Set_Text_Background_Color(0x13);
     Set_Font_Colors(4, colors);
-    Set_Font_Style_Outline(4, 15);
+    Set_Font_Style_Outline(4, COLOR_SET_CUSTOM);
     /* the title */
     Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_ITEM_CHOOSE_SPELL, 1,
         MESSAGE_RECORD_SIZE);
@@ -887,7 +891,7 @@ void far Draw_Spell_Charges_Screen(void)
             Set_Text_Shadow_Color(0xC0);
             Set_Font_Colors(3, colors);
         }
-        Set_Font_Style_Shadow_Down(3, 15);
+        Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM);
         Draw_Far_String(left + i / 14 * 130 + 30, top + i % 14 * 10 + 7,
                   spell_data[known_embeddable_spells[i + first_shown_spell_entry]].name);
     }
@@ -911,7 +915,7 @@ void far Draw_Spell_Charges_Screen(void)
     Draw_Picture(left + 155 - column * 140, top + row * 10 - 4, charges_label_picture);
     Set_Text_Shadow_Color(0xC0);
     Set_Font_Colors(3, colors);
-    Set_Font_Style_Shadow_Down(3, 15);
+    Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM);
     Draw_String_Centered(left + 204 - column * 140, top + row * 10 + 1, "Charges");
 }
 
@@ -946,7 +950,7 @@ unsigned char far Choose_Spell_Charges(void)
     done_button = Add_Click_Area(187, 168, 205, 199, (char *)-1, -1);
     next_page_button = Add_Click_Area(left + 259, top + 2, left + 272, top + 15, "F", -1);
     prev_page_button = Add_Click_Area(left + 13, top + 2, left + 26, top + 14, "B", -1);
-    Set_Font_Style_Shadow_Down(3, 15);
+    Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM);
     for (i = 0; i < 28; i++) {
         fields[i] = Add_Click_Area(left + i / 14 * 130 + 28, top + i % 14 * 10 + 7,
                                    left + i / 14 * 130 + 133, top + i % 14 * 10 + 16, "", -1);

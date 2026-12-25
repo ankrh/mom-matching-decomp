@@ -1,7 +1,7 @@
-; Segment at file offset 0x16440, written in assembly (ASSEMBLY.md: files written in assembly).
 ; Picture drawing: one frame of a picture, already clipped, onto the off-screen page of the
-; unchained 256-colour screen (Set_Graphics_Mode's mode), column by column, one plane per column.
-; Draw_Clipped_Remap_Frame also draws colours E8h-FFh as remaps of the pixels beneath (shadows, tints).
+; unchained 256-color screen (Set_Graphics_Mode's mode), column by column, one plane per column.
+; Draw_Clipped_Remap_Frame also draws colors E8h-FFh as remaps of the pixels beneath (shadows, tints).
+; Written in assembly (ASSEMBLY.md: files written in assembly).
 ;
 ; A frame is a run of columns, left to right. A column is either the one byte FFh (nothing to
 ; draw), or a big-endian word, bit 15 set if the column uses repeat codes and bits 0-14 the
@@ -17,7 +17,7 @@ _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _draw_page_seg:WORD                    ; segment of the page drawn to
         PUBLIC  _picture_plane_masks
 _picture_plane_masks db      1, 2, 4, 8                      ; SC_MAP_MASK bit of planes 0 to 3
-        EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
+        EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 color-remap tables, 256 bytes each
 _DATA   ENDS
 
 CLIPFRM_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -39,7 +39,7 @@ cs_columns_left EQU     <word ptr cs:L16450>
 ;                    int skip_rows, unsigned frame_off, unsigned frame_seg)
 ;
 ; Draws the clipped part of a picture's frame (format above), held in conventional memory and
-; without remap colours, onto the page at segment draw_page_seg. Draw_Clipped_Picture clips and
+; without remap colors, onto the page at segment draw_page_seg. Draw_Clipped_Picture clips and
 ; calls it.
 ;
 ; On the stack: pic_x and pic_y, the screen column and row of the first pixel drawn; pic_width
@@ -303,7 +303,7 @@ L165C3:
         jmp     short L16634
         db      90h                             ; TASM's pad after a short forward jump
 
-        ; A repeat code above the clip: skip its rows and its colour byte
+        ; A repeat code above the clip: skip its rows and its color byte
 L165CF:
         and     al, 1Fh
         inc     al
@@ -325,7 +325,7 @@ L165E6:
         jmp     short L1660B
         db      90h                             ; TASM's pad after a short forward jump
 
-        ; The clip top falls in a repeat: AL = its colour, CX = its rows below the clip
+        ; The clip top falls in a repeat: AL = its color, CX = its rows below the clip
 L165F2:
         dec     si
         lodsb
@@ -395,7 +395,7 @@ L1664D:
         add     di, VGA_ROW_BYTES - 1           ; down a row
         loop    L1664D
         pop     cx
-        dec     cx                              ; the code and colour bytes are used
+        dec     cx                              ; the code and color bytes are used
         loop    L1662C
         cmp     dx, 1
         jns     next_repeat_run
@@ -436,10 +436,10 @@ _Draw_Clipped_Frame ENDP
 ; void far Draw_Clipped_Remap_Frame(int pic_x, int pic_y, int pic_width, int pic_height,
 ;                    int skip_columns, int skip_rows, unsigned frame_off, unsigned frame_seg)
 ;
-; Draws a clipped frame of a picture with remap colours, as Draw_Clipped_Frame draws one without.
-; A pixel of colour E8h-FFh (in a column with repeat codes, only a repeated one) is not drawn
-; as itself: it recolours the pixel already on the page through colour-remap table
-; (colour - E8h), the 256-byte table at segment remap_tables_seg + 16 * that number. So each
+; Draws a clipped frame of a picture with remap colors, as Draw_Clipped_Frame draws one without.
+; A pixel of color E8h-FFh (in a column with repeat codes, only a repeated one) is not drawn
+; as itself: it recolors the pixel already on the page through color-remap table
+; (color - E8h), the 256-byte table at segment remap_tables_seg + 16 * that number. So each
 ; column also selects its plane for reading, in the graphics controller. Draw_Clipped_Picture
 ; clips and calls it.
 ;
@@ -527,7 +527,7 @@ L166FF:
 L16701:
         push    di
 
-        ; Read from this column's plane, for the remap colours
+        ; Read from this column's plane, for the remap colors
         mov     dx, GC_INDEX
         mov     al, GC_READ_MAP
         out     dx, al
@@ -702,7 +702,7 @@ L167FB:
         pop     bp
         ret
 
-        ; Remap colour: DS = table (AL - E8h), at remap_tables_seg + 16 * its number, read from DGROUP;
+        ; Remap color: DS = table (AL - E8h), at remap_tables_seg + 16 * its number, read from DGROUP;
         ; replace the page's pixel by its entry in the table
 L16801:
         sub     al, 0E8h
@@ -765,7 +765,7 @@ L1685D:
         jmp     short L168CE
         db      90h                             ; TASM's pad after a short forward jump
 
-        ; A repeat code above the clip: skip its rows and its colour byte
+        ; A repeat code above the clip: skip its rows and its color byte
 L16869:
         and     al, 1Fh
         inc     al
@@ -787,7 +787,7 @@ L16880:
         jmp     short L168A5
         db      90h                             ; TASM's pad after a short forward jump
 
-        ; The clip top falls in a repeat: AL = its colour, CX = its rows below the clip
+        ; The clip top falls in a repeat: AL = its color, CX = its rows below the clip
 L1688C:
         dec     si
         lodsb
@@ -865,7 +865,7 @@ L168EF:
         loop    L168EF
 L168F8:
         pop     cx
-        dec     cx                              ; the code and colour bytes are used
+        dec     cx                              ; the code and color bytes are used
         loop    L168C6
         cmp     dx, 1
         jns     L168A0
@@ -889,7 +889,7 @@ L16909:
         jns     L168A0
         jmp     near ptr L167BA
 
-        ; Remap colour, as at L16801; never reached (see L168C6)
+        ; Remap color, as at L16801; never reached (see L168C6)
 L16913:
         sub     al, 0E8h
         push    si
@@ -912,7 +912,7 @@ L16913:
         pop     si
         jmp     short L168D3
 
-        ; Repeated remap colour: DS = its table, as at L16801, then remap each pixel beneath
+        ; Repeated remap color: DS = its table, as at L16801, then remap each pixel beneath
         ; down the repeat
 L1693E:
         sub     al, 0E8h

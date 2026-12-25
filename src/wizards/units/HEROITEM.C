@@ -1,3 +1,7 @@
+/*
+ * The hero item screen: moving magic items among the heroes, the vault and the anvil that breaks
+ * them for mana, and placing new ones.
+ */
 #include "GLOBALS.H"
 int hero_items_picture_buf;
 int pending_items[6];      /* item_list indexes */
@@ -203,7 +207,7 @@ void far Hero_Items_Draw(void)
             Draw_Picture(x1 + 1, y1 + 1, hero_portrait_pictures[i]);
             font_colors[0] = 0xE1; font_colors[1] = 0xB3;
             Set_Font_Colors(1, font_colors);
-            Set_Font_Style_Shadow_Down(1, 15, 0, 0);
+            Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
             Set_Text_Shadow_Color(0);
             Draw_String(x1 + 37, y1, hero->name);
             for (j = 0; j < 3; j++) {
@@ -220,7 +224,7 @@ void far Hero_Items_Draw(void)
                 if (Same_Location_As_Item_Source(held_item_source, i) == 1) {
                     font_colors[0] = 0xE1; font_colors[1] = 0x9D;
                     Set_Font_Colors(1, font_colors);
-                    Set_Font_Style_Shadow_Down(1, 15, 0, 0);
+                    Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
                     Set_Text_Shadow_Color(0);
                     Draw_String(x1 + 37, y1 + 7, "Same Location");
                 } else {
@@ -319,7 +323,7 @@ int far Same_Location_As_Item_Source(int source, int destination)
     return same;
 }
 
-/* Draws the held item (an item_list index) glowing at (x, y) with its name centred below, clipped
+/* Draws the held item (an item_list index) glowing at (x, y) with its name centered below, clipped
    to the screen, since at the mouse pointer it may run off its edge. */
 void far Hero_Items_Draw_Held_Item(int x, int y, int item)
 {

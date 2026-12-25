@@ -1,3 +1,7 @@
+/*
+ * The names, pictures and help of a unit's abilities, items and enchantments, as the unit view lists
+ * them.
+ */
 #include "GLOBALS.H"
 struct Hero_Ability hero_abilities[23] = {
     {HERO_LEADERSHIP, 43, 515},

@@ -1,3 +1,7 @@
+/*
+ * The end of a combat: its undead, captured city, loot and fame, the loser's losses, and the combat
+ * report scroll.
+ */
 #include "GLOBALS.H"
 int combat_winner; /* the winning player, -1 while the combat goes on */
 int city_razed; /* 1 if the city is razed */

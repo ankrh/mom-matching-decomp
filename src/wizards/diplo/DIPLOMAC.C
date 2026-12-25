@@ -1,3 +1,7 @@
+/*
+ * Diplomacy's rules: the computer wizards' opening message and their answers to proposals, changes of
+ * relations, treaties made and broken, wars declared, and the trade of spells and tribute.
+ */
 #include "GLOBALS.H"
 unsigned char exchange_offers[10][10]; /* per choice, the player's spells that pay for it */
 unsigned char exchange_num_offers[10];
@@ -622,7 +626,7 @@ int far List_Exchange_Spells_And_Costs(int giver, int receiver, int min_cost)
 }
 /*
  * The player offers diplomacy_wizard tribute: up to four gold amounts scaled to the wizard's own
- * gold (those the player cannot pay greyed out), or one of up to four spells; either raises its
+ * gold (those the player cannot pay grayed out), or one of up to four spells; either raises its
  * Relations, a spell also its interest in peace and hidden relations, and is kept as the tribute
  * spell. With no spell to give, reply 71 ends the talk.
  * Changed in CP 1.60 (W072DIPL): a gold tribute raises the mood by 3-6 for the first amount up to

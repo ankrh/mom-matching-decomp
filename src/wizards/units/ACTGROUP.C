@@ -107,7 +107,7 @@ void far Build_Group_At_Square(int player, int plane, int x, int y)
     num_cur_group_units = count;
 }
 
-/* Brings square x, y into the map view (top left square *view_x, *view_y, 12 by 10 squares): centres
+/* Brings square x, y into the map view (top left square *view_x, *view_y, 12 by 10 squares): centers
    the view on it if it is out of view, else scrolls one square if it lies on the edge; redraws the plane's map. */
 void far Show_Square_In_Map_View(int * view_x, int * view_y, int x, int y, int plane)
 {
@@ -166,7 +166,7 @@ int far Scroll_Map_View_At_Edge(int * view_x, int * view_y, int x, int y, int wi
     }
     /* BUG: a unit on the map view's bottom edge in the map's next-to-last row does not scroll the
        view down, so the map's last row stays out of view. The "+ 1" in the test stops this scroll
-       with the view's top row at 29, one short of the 30 that Show_Square_In_Map_View's centring
+       with the view's top row at 29, one short of the 30 that Show_Square_In_Map_View's centering
        allows. */
     if (*view_y + height - 1 == y && *view_y + height + 1 < MAP_HEIGHT) {
         *view_y = *view_y + 1;

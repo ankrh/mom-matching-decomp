@@ -1,3 +1,7 @@
+/*
+ * The computer's choice of spells in combat: which spell a wizard or unit casts, scored by the odds
+ * and by what it would do to the units in play.
+ */
 #include "GLOBALS.H"
 
 /*
@@ -91,7 +95,7 @@ int far AI_Choose_Combat_Spell(int caster)
  * computer's side counts for nothing.
  * Changed in CP 1.60 (W258AI): Black Sleep scores by the odds of protective spells instead of
  * curses, Mass Invisibility 16 less but adds the odds score of offensive spells and 3 for each unit
- * of the computer's, Darkness 5 instead of 3 for each unit it favours, and Lightning Bolt, Warp
+ * of the computer's, Darkness 5 instead of 3 for each unit it favors, and Lightning Bolt, Warp
  * Lightning, Doom Bolt, Disintegrate, Word of Death, Black Sleep and High Prayer get bigger
  * bonuses.
  * Changed in CP 1.60 (W289AI): Guardian Wind scores a quarter of the enemy's missile strength times

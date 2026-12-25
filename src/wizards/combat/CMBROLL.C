@@ -1,3 +1,7 @@
+/*
+ * The dice of combat: hits, blocks and resistance rolls, the damage of an attack, immunities, and an
+ * attack from start to end; and the computer's rating of its targets.
+ */
 #include "GLOBALS.H"
 
 /* Rolls one d10 per point of attack strength and returns the hits: a roll of 8 or more, less the
@@ -946,7 +950,7 @@ int far AI_Rate_Attack_Target(int unit, int target, int ranged)
         score += 10;
 
     /* City Walls: in melee, an attacker that cannot fly or pass them shuns targets on a standing
-       wall, save one in the gate (8, 12) which it favours, and those at (6-7, 11-12) */
+       wall, save one in the gate (8, 12) which it favors, and those at (6-7, 11-12) */
     if ((ai_wall_flags & AI_WALLS_CITY_WALLS) && ranged == 0 &&
         battle_units[unit].owner == combat_attacker &&
         (battle_units[unit].movement_flags & ABILITY_FLYING) == 0

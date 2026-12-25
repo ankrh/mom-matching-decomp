@@ -1,8 +1,8 @@
-; Segment at file offset 0x9490, written in assembly (ASSEMBLY.md: files written in assembly).
 ; The expanded memory (LIM EMS 4.0) driver calls under the EMM loaders of EMMLOAD.C: detect the
 ; driver and its page frame, count handles and free pages, allocate, name and free handles, map a
 ; handle's logical pages into the 64K page frame, and copy bytes between conventional memory and
 ; a handle's pages through the frame.
+; Written in assembly (ASSEMBLY.md: files written in assembly).
 ;
 ; Every routine is far and takes its arguments on the stack in C's order. All but EMM_Get_Page_Frame and
 ; EMM_Map_Four_Pages_Multiple save ES and DS (most also SI and DI) whether or not they change them. EMS reports

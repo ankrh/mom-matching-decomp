@@ -1,3 +1,6 @@
+/*
+ * Distances and straight lines between points, on a plain grid or on a map that wraps east-west.
+ */
 #include "GLOBALS.H"
 /* Moves the point (*x, *y) a distance of step straight toward (target_x, target_y), stopping
    on it rather than overshooting. Returns 0 if step <= 0 or the point is already there. */

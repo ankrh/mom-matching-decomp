@@ -1,3 +1,7 @@
+/*
+ * The scenes of a wizard's end: the conquest of a fortress, banishment and the Spell of Return, and
+ * the human player's victory or defeat.
+ */
 #include "GLOBALS.H"
 int combat_effect_pictures[NUM_COMBAT_EFFECTS]; /* by COMBAT_EFFECT_ constant */
 int active_unit_attack_icons[9]; /* by STAT_ICON_ constant */

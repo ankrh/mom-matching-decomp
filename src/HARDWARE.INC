@@ -26,13 +26,13 @@ INT_EMS         EQU 67h         ; expanded memory manager (LIM EMS)
 
 ; BIOS video functions (INT_VIDEO, number in AH)
 VIDEO_SET_MODE  EQU 00h         ; set video mode: AL = mode
-VIDEO_TELETYPE  EQU 0Eh         ; write character AL as a teletype on page BH (colour BL in graphics
+VIDEO_TELETYPE  EQU 0Eh         ; write character AL as a teletype on page BH (color BL in graphics
                                 ; modes); ASCII_BEL beeps the speaker instead
 VIDEO_PALETTE   EQU 10h         ; palette and DAC services: subfunction in AL
 
 ; BIOS video modes
-VIDEO_MODE_TEXT EQU 03h         ; 80x25 colour text, the DOS prompt's mode
-VIDEO_MODE_13H  EQU 13h         ; 320x200, 256 colours, chain-4 (linear)
+VIDEO_MODE_TEXT EQU 03h         ; 80x25 color text, the DOS prompt's mode
+VIDEO_MODE_13H  EQU 13h         ; 320x200, 256 colors, chain-4 (linear)
 
 ; DOS functions (INT_DOS, number in AH)
 DOS_GET_DTA     EQU 2Fh         ; get disk transfer area: returns ES:BX
@@ -64,11 +64,11 @@ DOS_DRIVE_SEP   EQU ':'         ; follows the drive letter in a path
 DOS_PATH_SEP    EQU '\'         ; separates directories in a path
 
 ; Video memory
-TEXT_SEGMENT    EQU 0B800h      ; colour text mode's screen: per cell a character byte, then its
-                                ; attribute (background colour * 16 + foreground colour); 160 bytes
+TEXT_SEGMENT    EQU 0B800h      ; color text mode's screen: per cell a character byte, then its
+                                ; attribute (background color * 16 + foreground color); 160 bytes
                                 ; (10 paragraphs) per row of 80 cells
 VGA_SEGMENT     EQU 0A000h      ; the VGA's graphics memory
-VGA_PLANES      EQU 4           ; planes of unchained 256-colour mode: pixel x is in plane x mod 4
+VGA_PLANES      EQU 4           ; planes of unchained 256-color mode: pixel x is in plane x mod 4
 VGA_ROW_BYTES   EQU 80          ; bytes per screen row in each plane, 320 pixels unchained
 VGA_ROW_PARAS   EQU VGA_ROW_BYTES / 16 ; paragraphs per screen row (5): row y starts at segment
                                 ; page + y * VGA_ROW_PARAS
@@ -78,7 +78,7 @@ VGA_PAGE_BYTES  EQU VGA_ROW_BYTES * 200 ; bytes of a 320x200 screen in each plan
 VGA_PAGE_PARAS  EQU 0400h       ; paragraphs (16 KB) per screen page in each plane: page n starts
                                 ; at VGA_SEGMENT + n * VGA_PAGE_PARAS, at CRTC address n * 4000h
 DAC_BYTES       EQU 300h        ; the whole palette: 256 DAC entries of red, green, blue
-DAC_ENTRIES     EQU 100h        ; entries (colours) of the DAC
+DAC_ENTRIES     EQU 100h        ; entries (colors) of the DAC
 
 ; VGA ports
 SC_INDEX        EQU 3C4h        ; sequencer: register index
@@ -148,7 +148,7 @@ GC_BM_CPU       EQU 0FFh        ; bit mask: every bit from the CPU, the BIOS def
 KEYBOARD_READ   EQU 00h         ; wait for a keystroke and take it from the buffer: AH = scan code,
 KEYBOARD_READ_EXT EQU 10h       ; KEYBOARD_READ for the enhanced (101-key) keyboard: also F11, F12
 KEYBOARD_PEEK_EXT EQU 11h       ; enhanced keyboard: is a keystroke waiting? ZF clear and AX = the
-KEY_GREY_ASCII  EQU 0E0h        ; AL of the grey cursor keys, apart from the keypad's
+KEY_GRAY_ASCII  EQU 0E0h        ; AL of the gray cursor keys, apart from the keypad's
 KEY_ESC         EQU 011Bh       ; Esc
 KEY_BACKSPACE   EQU 0E08h       ; Backspace
 KEY_TAB         EQU 0F09h       ; Tab
@@ -168,16 +168,16 @@ KEY_F9          EQU 4300h
 KEY_F10         EQU 4400h
 KEY_F11         EQU 8500h       ; F11 (enhanced keyboard)
 KEY_F12         EQU 8600h       ; F12 (enhanced keyboard)
-KEY_GREY_HOME   EQU 47E0h       ; the grey keys between the main keys and the keypad
-KEY_GREY_UP     EQU 48E0h
-KEY_GREY_PGUP   EQU 49E0h
-KEY_GREY_LEFT   EQU 4BE0h
-KEY_GREY_RIGHT  EQU 4DE0h
-KEY_GREY_END    EQU 4FE0h
-KEY_GREY_DOWN   EQU 50E0h
-KEY_GREY_PGDN   EQU 51E0h
-KEY_GREY_INS    EQU 52E0h
-KEY_GREY_DEL    EQU 53E0h
+KEY_GRAY_HOME   EQU 47E0h       ; the gray keys between the main keys and the keypad
+KEY_GRAY_UP     EQU 48E0h
+KEY_GRAY_PGUP   EQU 49E0h
+KEY_GRAY_LEFT   EQU 4BE0h
+KEY_GRAY_RIGHT  EQU 4DE0h
+KEY_GRAY_END    EQU 4FE0h
+KEY_GRAY_DOWN   EQU 50E0h
+KEY_GRAY_PGDN   EQU 51E0h
+KEY_GRAY_INS    EQU 52E0h
+KEY_GRAY_DEL    EQU 53E0h
 KEY_CTRL_LEFT   EQU 7300h       ; Ctrl with a keypad cursor key (Num Lock off)
 KEY_CTRL_RIGHT  EQU 7400h
 KEY_CTRL_END    EQU 7500h
@@ -186,10 +186,10 @@ KEY_CTRL_HOME   EQU 7700h
 KEY_CTRL_PGUP   EQU 8400h
 KEY_CTRL_UP     EQU 8D00h
 KEY_CTRL_DOWN   EQU 9100h
-KEY_CTRL_GREY_LEFT EQU 73E0h    ; Ctrl with a grey arrow key
-KEY_CTRL_GREY_RIGHT EQU 74E0h
-KEY_CTRL_GREY_UP EQU 8DE0h
-KEY_CTRL_GREY_DOWN EQU 91E0h
+KEY_CTRL_GRAY_LEFT EQU 73E0h    ; Ctrl with a gray arrow key
+KEY_CTRL_GRAY_RIGHT EQU 74E0h
+KEY_CTRL_GRAY_UP EQU 8DE0h
+KEY_CTRL_GRAY_DOWN EQU 91E0h
 KEY_ALT_A       EQU 1E00h       ; Alt with a letter: the letter key's scan code, ASCII 0
 KEY_ALT_B       EQU 3000h
 KEY_ALT_C       EQU 2E00h

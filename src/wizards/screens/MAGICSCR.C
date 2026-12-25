@@ -499,7 +499,7 @@ void far Draw_Magic_Screen(void)
                 font_colors[0] = 0xB6;
                 font_colors[1] = 0xB1;
                 Set_Font_Colors(0, font_colors);
-                Set_Font_Style_Outline(0, 15, 0, 0);
+                Set_Font_Style_Outline(0, COLOR_SET_CUSTOM, 0, 0);
                 Set_Text_Background_Color(0xB6);
                 Set_Text_Shadow_Color(1);
                 Draw_Far_String_Centered(i * 77 + 45, 4,
@@ -527,7 +527,7 @@ void far Draw_Magic_Screen(void)
             font_colors[5] = banner_colors[wizard_records[active_enchantment_owners[i
                 + first_shown_enchantment]].banner];
             Set_Font_Colors(2, font_colors);
-            Set_Font_Style_Shadow_Down(2, 15, 0, 0);
+            Set_Font_Style_Shadow_Down(2, COLOR_SET_CUSTOM, 0, 0);
             Set_Text_Shadow_Color(0x13);
             Set_Text_Background_Color(0xB9);
             Draw_Far_String(171, i * 10 + 80, spell_data[active_enchantment_spells[i + first_shown_enchantment]].name);
@@ -550,7 +550,7 @@ void far Draw_Magic_Screen(void)
                 font_colors[5] = banner_colors[wizard_records[active_enchantment_owners[i
                     + first_shown_enchantment]].banner];
                 Set_Font_Colors(0, font_colors);
-                Set_Font_Style_Shadow_Down(0, 15, 0, 0);
+                Set_Font_Style_Shadow_Down(0, COLOR_SET_CUSTOM, 0, 0);
                 Set_Text_Shadow_Color(0x13);
                 Set_Text_Background_Color(0xB9);
                 Draw_Far_String(i % 2 * 69 + 171, i / 2 * 9 + 81,
@@ -641,7 +641,7 @@ void far Load_Magic_Screen(void)
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(30);
     /* BUG: with more than 96 global enchantments active, the magic screen shows some in the wrong
-       wizard's colours and offers to cancel rivals' enchantments as the player's own. These buffers hold
+       wizard's colors and offers to cancel rivals' enchantments as the player's own. These buffers hold
        only 96, though five wizards of 24 each can hold 120; past 96, List_Active_Enchantments writes the
        later spells over the first ones' active_enchantment_owners and the later owners over
        enchantment_controls. */
@@ -767,7 +767,7 @@ void far Draw_Alchemy_Panel(void)
     Draw_Picture(alchemy_x - 5, alchemy_y, alchemy_panel_picture);
     Set_Font_Colors(1, font_colors);
     Set_Text_Shadow_Color(0);
-    Set_Font_Style_Shadow_Down(3, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM, 0, 0);
     if (alchemy_gold_to_mana == 1) {
         if (wizard_records[PLAYER_HUMAN].gold <= 1) {
             Set_Font_Style_Shadow_Down(4, 2, 0, 0);
@@ -780,7 +780,7 @@ void far Draw_Alchemy_Panel(void)
             alchemy_slider = 3;
         }
     }
-    Set_Font(1, 15, 0, 0);
+    Set_Font(1, COLOR_SET_CUSTOM, 0, 0);
     if (alchemy_gold_to_mana == 1) {
         divisor = 50;
         if ((int)(wizard_records[PLAYER_HUMAN].gold * 50L / divisor) > 999)

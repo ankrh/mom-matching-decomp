@@ -1,3 +1,7 @@
+/*
+ * ITEMMAKE.EXE's own version of LBX.C, a little different from the other programs': loading entries
+ * and records of LBX files.
+ */
 #include "GLOBALS.H"
 int required_free_memory;  /* in K */
 int lbx_num_entries;

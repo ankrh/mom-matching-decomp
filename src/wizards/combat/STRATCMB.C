@@ -1,3 +1,7 @@
+/*
+ * Strategic combat: battles settled without the combat map, and the worth of a unit's attacks and
+ * defense by which they are.
+ */
 #include "GLOBALS.H"
 int far *leadership_bonus;    /* per player: best Leadership attack bonus in this combat */
 int far *resistance_to_all_bonus;    /* per player: best Resistance To All / Prayermaster bonus, plus holy_bonus */

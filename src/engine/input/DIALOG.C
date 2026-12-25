@@ -1,3 +1,8 @@
+/*
+ * Boxes shown over a screen: the Yes/No confirmation, warnings, notices and list boxes to pick from;
+ * the Expanding Help zoom that opens a window with a beam; and the setting aside of screen_space while
+ * a box uses it.
+ */
 #include "GLOBALS.H"
 int zoom_draw_beam; /* nonzero: draw the beam between zoom_start_left..zoom_start_bottom and each zoom step */
 int zoom_start_bottom;
@@ -65,7 +70,7 @@ char *message_box_text;
 int message_box_y;
 int message_box_x;
 int warning_alt_style; /* 1: warning_alt_box_picture, warning_alt_bottom_picture and
-                          warning_alt_shadow_colors colours, 0: warning_box_picture, warning_bottom_picture,
+                          warning_alt_shadow_colors colors, 0: warning_box_picture, warning_bottom_picture,
                           warning_shadow_colors */
 int saved_map_y; /* used by MAPDRAW.C, in WIZARDS.EXE only */
 char message_shadow_colors[5] = {0x11, 0x11, 0x11, 0x11, 0x11};
@@ -121,7 +126,7 @@ int far Show_Confirm_Box(char *question)
     confirm_left_button = Append_LBX_Entry_To_Space("RESOURCE", 4, screen_space);
     Copy_Shown_Page_To_Back_Page();
     message_box_text = question;
-    Set_Font(4, 4, 15);
+    Set_Font(4, 4, COLOR_SET_CUSTOM);
     text_height = Get_Wrapped_Text_Height(166, question);
     box_height = text_height + 34;
     message_box_x = confirm_box_x_offset + 68;
@@ -160,13 +165,13 @@ int far Show_Confirm_Box(char *question)
 }
 /*
  * Draws Show_Confirm_Box's Yes/No confirmation box on the back page: its frame cut to the height of
- * message_box_text, its bottom with the buttons' places, and the text in shadow and face colours.
+ * message_box_text, its bottom with the buttons' places, and the text in shadow and face colors.
  */
 void far Draw_Confirm_Box(void)
 {
     int text_height;
 
-    Set_Font(4, 4, 15);
+    Set_Font(4, 4, COLOR_SET_CUSTOM);
     text_height = Get_Wrapped_Text_Height(166, message_box_text);
     Set_Draw_To_Back_Page();
     Set_Window(0, 0, 319, message_box_y + text_height + 12);
@@ -174,12 +179,12 @@ void far Draw_Confirm_Box(void)
     Reset_Window();
     Draw_Picture(message_box_x, message_box_y + text_height + 10, confirm_box_bottom_picture);
     Set_Font_Colors(4, message_shadow_colors);
-    Set_Font(4, 15, 15);
+    Set_Font(4, COLOR_SET_CUSTOM, COLOR_SET_CUSTOM);
     Draw_Wrapped_Text(message_box_x + 10, message_box_y + 10, 166, message_box_text, ALIGN_LEFT);
     Draw_Wrapped_Text(message_box_x + 9, message_box_y + 10, 166, message_box_text, ALIGN_LEFT);
     Set_Text_Background_Color(0x12);
     Set_Font_Colors(4, message_text_colors);
-    Set_Font(4, 4, 15);
+    Set_Font(4, 4, COLOR_SET_CUSTOM);
     Draw_Wrapped_Text(message_box_x + 9, message_box_y + 9, 166, message_box_text, ALIGN_LEFT);
 }
 
@@ -196,7 +201,7 @@ void far Show_Warning(char *msg)
     Show_Warning_Box(msg);
 }
 /*
- * Shows the message in the warning box of the style warning_alt_style sets (Draw_Warning_Box), centred
+ * Shows the message in the warning box of the style warning_alt_style sets (Draw_Warning_Box), centered
  * on screen, with the warning sound, until a key or click; the screen's pictures are saved and restored.
  */
 void far Show_Warning_Box(char *msg)
@@ -231,7 +236,7 @@ void far Show_Warning_Box(char *msg)
 }
 /*
  * Draws Show_Warning_Box's warning box on the back page: its frame cut to the height of message_box_text,
- * the text in shadow and face colours and its bottom, in the alternate style if warning_alt_style is set.
+ * the text in shadow and face colors and its bottom, in the alternate style if warning_alt_style is set.
  */
 void far Draw_Warning_Box(void)
 {
@@ -247,7 +252,7 @@ void far Draw_Warning_Box(void)
         Draw_Clipped_Picture(message_box_x, message_box_y, warning_alt_box_picture);
     Reset_Window();
     Set_Font_Colors(4, warning_alt_style == 0 ? warning_shadow_colors : warning_alt_shadow_colors);
-    Set_Font(4, 15, 15);
+    Set_Font(4, COLOR_SET_CUSTOM, COLOR_SET_CUSTOM);
     Draw_Wrapped_Text(message_box_x + 11, message_box_y + 11, 166, message_box_text, ALIGN_CENTER);
     Draw_Wrapped_Text(message_box_x + 10, message_box_y + 11, 166, message_box_text, ALIGN_CENTER);
     Set_Text_Background_Color(0xB8);
@@ -521,7 +526,7 @@ void far Draw_List_Box(void)
 
 /*
  * Counts a list box's items (into list_box_num_items; the list ends with an empty string) and
- * centres on screen a box sized to its widest item or title and the given rows (list_box_left..list_box_bottom).
+ * centers on screen a box sized to its widest item or title and the given rows (list_box_left..list_box_bottom).
  */
 void far Center_List_Box(int rows, char **items, char *title)
 {
@@ -592,7 +597,7 @@ void far Load_Notice_Pictures(int style, unsigned keep_picture)
         notice_realm_pictures[i] = Append_LBX_Entry_To_Space("RESOURCE", i + 51, screen_space);
 }
 /*
- * Shows the message in a notice box of the given style (Draw_Notice_Box) centred on center_x at top, with
+ * Shows the message in a notice box of the given style (Draw_Notice_Box) centered on center_x at top, with
  * up to two pictures by its side, until a key or click; color_cycle (a NOTICE_CYCLE_ constant) cycles part of the
  * palette, darken 1 darkens the screen behind. NOTICE_GREEN shows the player's main realm's picture.
  */
@@ -728,16 +733,16 @@ void far Draw_Notice_Box(void)
     }
     if (notice_style == NOTICE_BROWN) {
         Set_Font_Colors(4, message_shadow_colors);
-        Set_Font(4, 15, 15);
+        Set_Font(4, COLOR_SET_CUSTOM, COLOR_SET_CUSTOM);
         Draw_Wrapped_Text(message_box_x + realm_space + 11, message_box_y + 9, text_width + 1,
             message_box_text, ALIGN_LEFT);
         Draw_Wrapped_Text(message_box_x + realm_space + 10, message_box_y + 9, text_width + 1,
             message_box_text, ALIGN_LEFT);
-        Set_Font(4, 4, 15);
+        Set_Font(4, 4, COLOR_SET_CUSTOM);
         Set_Text_Background_Color(0x15);
     } else {
         Set_Font_Colors(4, notice_shadow_colors[notice_style]);
-        Set_Font(4, 15, 15);
+        Set_Font(4, COLOR_SET_CUSTOM, COLOR_SET_CUSTOM);
         Draw_Wrapped_Text(message_box_x + realm_space + 11, message_box_y + 9, text_width + 1,
             message_box_text, ALIGN_LEFT);
         Draw_Wrapped_Text(message_box_x + realm_space + 10, message_box_y + 9, text_width + 1,
@@ -889,7 +894,7 @@ void far Draw_Realm_Notice_Box(void)
         Draw_Bitmap(notice_picture2_x + side_x + 7, message_box_y + notice_picture2_y, work_picture_buf);
     }
     Set_Font_Colors(4, notice_shadow_colors[notice_style]);
-    Set_Font(4, 15, 15);
+    Set_Font(4, COLOR_SET_CUSTOM, COLOR_SET_CUSTOM);
     Draw_Wrapped_Text(message_box_x + notice_realm_text_x[notice_realm] + 1, message_box_y + 9,
         text_width + 1, message_box_text, ALIGN_LEFT);
     Draw_Wrapped_Text(message_box_x + notice_realm_text_x[notice_realm], message_box_y + 9, text_width + 1,
@@ -915,7 +920,7 @@ void far Zoom_Window(int left, int top, int right, int bottom, int start_left, i
 }
 /*
  * Expanding Help: grabs the window just drawn at left..bottom and zooms it in 5 steps out of the start
- * rectangle, growing towards the window's size and moving towards the end rectangle, with Draw_Zoom_Beam's
+ * rectangle, growing toward the window's size and moving toward the end rectangle, with Draw_Zoom_Beam's
  * beam between if draw_beam; returns 0 if the option is off (and nothing useful otherwise).
  */
 int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,
@@ -983,7 +988,7 @@ int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,
     for (step = 0; step < 5; step++) {
         Mark_Time();
         Restore_Back_Page_From_Page_2();
-        /* the size: from the start rectangle towards the window's */
+        /* the size: from the start rectangle toward the window's */
         step_left = (left - start_left) * step / 5 + start_left;
         step_top = (top - start_top) * step / 5 + start_top;
         step_right = (right - start_right) * step / 5 + start_right;
@@ -998,7 +1003,7 @@ int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,
         percent_y = height * 100 / full_height;
         Scale_Bitmap(bitmap, percent_x, percent_y);
         Set_Draw_To_Back_Page();
-        /* the place: from the start rectangle towards the end one */
+        /* the place: from the start rectangle toward the end one */
         step_left = (end_left - start_left) * step / 5 + start_left;
         step_top = (end_top - start_top) * step / 5 + start_top;
         step_right = (end_right - start_right) * step / 5 + start_right;
@@ -1036,7 +1041,7 @@ int far Redraw_Zoom_Beam(void)
 }
 /*
  * Draws the Expanding Help beam joining the start rectangle to the end one, hatched every 2 pixels
- * with speckled patterns of the colour pairs; a fixed random seed makes every redraw the same.
+ * with speckled patterns of the color pairs; a fixed random seed makes every redraw the same.
  */
 void far Draw_Zoom_Beam(int start_left, int start_top, int start_right, int start_bottom,
                    int end_left, int end_top, int end_right, int end_bottom,
@@ -1077,7 +1082,7 @@ void far Draw_Zoom_Beam(int start_left, int start_top, int start_right, int star
                 patterns[2][pattern][pixel] = color3;
         }
     }
-    /* every 2 pixels from the start rectangle towards the end one, draws sides of the rectangle between */
+    /* every 2 pixels from the start rectangle toward the end one, draws sides of the rectangle between */
     if (start_top < end_top) {
         /* the end lies below */
         if (start_left < end_left) {
@@ -1184,7 +1189,7 @@ void far Draw_Zoom_Beam(int start_left, int start_top, int start_right, int star
 /*
  * Takes a bitmap one step (step bitmap_growth_step of steps) in its growth out of the point x, y, as the
  * item popup grows out of the item clicked: scales it to the step's size and gives in draw_x, draw_y
- * where to draw it, on the way from the point to its full-size place centred above the point and
+ * where to draw it, on the way from the point to its full-size place centered above the point and
  * kept 5 pixels inside the screen; from the last step on it is drawn there unscaled.
  */
 void far Step_Bitmap_Growth(int x, int y, unsigned bitmap, int steps, int *draw_x, int *draw_y)

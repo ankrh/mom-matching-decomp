@@ -1,13 +1,13 @@
-; Segment at file offset 0x16970, written in assembly (ASSEMBLY.md: files written in assembly).
 ; Picture drawing from expanded memory: one frame of a picture kept in EMS, already clipped,
-; onto the off-screen page of the unchained 256-colour screen, column by column, one plane per
+; onto the off-screen page of the unchained 256-color screen, column by column, one plane per
 ; column. The frame format and the drawing loops are those of CLIPFRM.ASM (Draw_Clipped_Frame and
 ; Draw_Clipped_Remap_Frame), which draw a picture in conventional memory; these read the frame through the
 ; EMS page frame (segment emm_page_frame) instead, mapping four 16K pages of the picture at a time.
+; Written in assembly (ASSEMBLY.md: files written in assembly).
 ;
 ; A picture in EMS has a header in conventional memory whose byte 0Ah is its EMS handle, byte
 ; 0Bh the logical page it starts in and word 0Ch its offset in that page. In EMS, the picture's
-; own header holds at 11h a byte, nonzero if its frames use remap colours, and at 12h a table
+; own header holds at 11h a byte, nonzero if its frames use remap colors, and at 12h a table
 ; of dword offsets of its frames from the picture's start; a frame's columns start one byte
 ; after its offset.
 
@@ -22,7 +22,7 @@ _DATA   SEGMENT WORD PUBLIC 'DATA'
 _ems_picture_plane_masks db      1, 2, 4, 8                      ; SC_MAP_MASK bit of planes 0 to 3
         EXTRN   _emm_page_frame:WORD                    ; segment of the EMS page frame
         EXTRN   _draw_page_seg:WORD                    ; segment of the page drawn to
-        EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
+        EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 color-remap tables, 256 bytes each
 _DATA   ENDS
 
 EMMFRM_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -59,7 +59,7 @@ cs_pic_width    EQU     <word ptr cs:L1697E>
 ; columns of rows rows, starting skip_columns columns and skip_rows rows into the frame (the
 ; part clipped off at the left and top). Maps the frame's pages into the page frame, then draws
 ; as Draw_Clipped_Frame does, moving the mapping on by three pages (Advance_Clipped_EMM_Pages)
-; whenever a column starts past the third; a picture with remap colours goes to
+; whenever a column starts past the third; a picture with remap colors goes to
 ; Draw_Clipped_EMM_Remap_Frame instead. Draw_Clipped_Picture clips and calls it for pictures whose
 ; header has an EMS handle.
 ;
@@ -166,7 +166,7 @@ L169F5:
         call    _EMM_Map_Four_Pages_Multiple
         add     sp, 4
 
-        ; Remap colours: Draw_Clipped_EMM_Remap_Frame draws it, from DS:SI, with the first six arguments
+        ; Remap colors: Draw_Clipped_EMM_Remap_Frame draws it, from DS:SI, with the first six arguments
         cmp     di, 0
         je      L16A43
         push    skip_rows
@@ -428,7 +428,7 @@ L16BB4:
         jmp     short L16C25
         db      90h                             ; TASM's pad after a short forward jump
 
-        ; A repeat code above the clip: skip its rows and its colour byte
+        ; A repeat code above the clip: skip its rows and its color byte
 L16BC0:
         and     al, 1Fh
         inc     al
@@ -450,7 +450,7 @@ L16BD7:
         jmp     short L16BFC
         db      90h                             ; TASM's pad after a short forward jump
 
-        ; The clip top falls in a repeat: AL = its colour, CX = its rows below the clip
+        ; The clip top falls in a repeat: AL = its color, CX = its rows below the clip
 L16BE3:
         dec     si
         lodsb
@@ -520,7 +520,7 @@ L16C3E:
         add     di, VGA_ROW_BYTES - 1           ; down a row
         loop    L16C3E
         pop     cx
-        dec     cx                              ; the code and colour bytes are used
+        dec     cx                              ; the code and color bytes are used
         loop    L16C1D
         cmp     dx, 1
         jns     L16BF7
@@ -601,15 +601,15 @@ _Advance_Clipped_EMM_Pages ENDP
 
 ; void far Draw_Clipped_EMM_Remap_Frame(int x, int y, int columns, int rows, int skip_columns, int skip_rows)
 ;
-; Draws part of a frame with remap colours of a picture held in EMM, clipped to a window, onto the drawing page.
+; Draws part of a frame with remap colors of a picture held in EMM, clipped to a window, onto the drawing page.
 ;
 ; Draws as Draw_Clipped_Remap_Frame does the frame whose first column is at DS:SI, which
 ; Draw_Clipped_EMM_Frame has mapped into the EMS page frame: at screen column x, row y of the
 ; page at segment draw_page_seg, columns columns of rows rows, starting skip_columns columns and
-; skip_rows rows into the frame; a pixel of colour E8h-FFh recolours the pixel already on the page
-; through colour-remap table (colour - E8h), at segment remap_tables_seg + 16 * that number. It
+; skip_rows rows into the frame; a pixel of color E8h-FFh recolors the pixel already on the page
+; through color-remap table (color - E8h), at segment remap_tables_seg + 16 * that number. It
 ; never moves the EMS mapping, so the frame must lie in the four pages Draw_Clipped_EMM_Frame
-; mapped. Draw_Clipped_EMM_Frame calls it for pictures with remap colours.
+; mapped. Draw_Clipped_EMM_Frame calls it for pictures with remap colors.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags and the code segment's variables; saves SI,
 ; DI, ES and DS. Expects the direction flag clear. Leaves the sequencer's index at SC_MAP_MASK,
@@ -692,7 +692,7 @@ L16D23:
 L16D25:
         push    di
 
-        ; Read from this column's plane, for the remap colours
+        ; Read from this column's plane, for the remap colors
         mov     dx, GC_INDEX
         mov     al, GC_READ_MAP
         out     dx, al
@@ -713,7 +713,7 @@ L16D25:
         and     al, SC_MAP_ALL
         out     dx, al
 
-        ; LATENT BUG: a frame with remap colours of a picture in EMS would be drawn as garbage from
+        ; LATENT BUG: a frame with remap colors of a picture in EMS would be drawn as garbage from
         ; the first column starting past offset FC00h of the page frame on. Meant to move DS on by
         ; FC0h paragraphs and SI back by FC00h, the code, as in Draw_Clipped_Remap_Frame, has the
         ; first and last moves the wrong way round, so DS gets CX (0 to 30h here) and the columns are
@@ -867,7 +867,7 @@ L16E1F:
         pop     bp
         ret
 
-        ; Remap colour: DS = table (AL - E8h), at remap_tables_seg + 16 * its number, read from DGROUP;
+        ; Remap color: DS = table (AL - E8h), at remap_tables_seg + 16 * its number, read from DGROUP;
         ; replace the page's pixel by its entry in the table
 L16E25:
         sub     al, 0E8h
@@ -930,7 +930,7 @@ L16E81:
         jmp     short L16EF2
         db      90h                             ; TASM's pad after a short forward jump
 
-        ; A repeat code above the clip: skip its rows and its colour byte
+        ; A repeat code above the clip: skip its rows and its color byte
 L16E8D:
         and     al, 1Fh
         inc     al
@@ -952,7 +952,7 @@ L16EA4:
         jmp     short L16EC9
         db      90h                             ; TASM's pad after a short forward jump
 
-        ; The clip top falls in a repeat: AL = its colour, CX = its rows below the clip
+        ; The clip top falls in a repeat: AL = its color, CX = its rows below the clip
 L16EB0:
         dec     si
         lodsb
@@ -1030,7 +1030,7 @@ L16F13:
         loop    L16F13
 L16F1C:
         pop     cx
-        dec     cx                              ; the code and colour bytes are used
+        dec     cx                              ; the code and color bytes are used
         loop    L16EEA
         cmp     dx, 1
         jns     L16EC4
@@ -1054,7 +1054,7 @@ L16F2D:
         jns     L16EC4
         jmp     near ptr L16DDE
 
-        ; Remap colour, as at L16E25; never reached (see L16EEA)
+        ; Remap color, as at L16E25; never reached (see L16EEA)
 L16F37:
         sub     al, 0E8h
         push    si
@@ -1077,7 +1077,7 @@ L16F37:
         pop     si
         jmp     short L16EF7
 
-        ; Repeated remap colour: DS = its table, as at L16E25, then remap each pixel beneath
+        ; Repeated remap color: DS = its table, as at L16E25, then remap each pixel beneath
         ; down the repeat
 L16F62:
         sub     al, 0E8h

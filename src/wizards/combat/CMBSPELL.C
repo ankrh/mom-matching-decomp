@@ -484,7 +484,7 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
                 spell = -1;
             /* a spell over the casting limit only from the hero's item, which pays with a charge */
             /* BUG: a hero whose item's charges are spent may still cast the item's spell beyond their
-               mana if their book holds it, though the book greys it out; and a unit that is no hero may
+               mana if their book holds it, though the book grays it out; and a unit that is no hero may
                cast beyond its mana a spell that a stray item holds. The item's charges are not checked
                as Cast_Combat_Spell checks them, and for hero_idx -1 heroes[-1] is read, whose items[0]
                is the wizard's Divine Power and Sage Master bytes */
@@ -774,7 +774,7 @@ int far Combat_Cost_Multiplier(int player)
    Changed in CP 1.60 (W714AI): it picks the square that slows the enemy most: each unit up to 3
    squares from it counts (3 - distance) times its moves, Entangle allowed for, the enemy's for and
    its own against, units with a ranged attack not counted, each square mud cannot cover 5 against,
-   and a road at the centre deciding whether units of 1 move count. */
+   and a road at the center deciding whether units of 1 move count. */
 int far Pick_Earth_To_Mud_Target(int player, int *target_x, int *target_y)
 {
     int dx, dy, result, x, y, best, i, score;

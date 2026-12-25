@@ -1,3 +1,7 @@
+/*
+ * ITEMMAKE.EXE: the editor of the game's 250 premade magic items (ITEMDATA.LBX), with its start-up,
+ * screens, controls and spell list.
+ */
 #include "TYPES.H"
 #include "GAMEDEF.H"
 /* The rest of the globals: from premade_items_used up, an older version of those in SCRNDEF.H and the
@@ -12,7 +16,7 @@ int transition_zoom_y;   /* screen y the zoom transition starts from */
 int transition_zoom_steps;   /* frames of the zoom transition */
 int cur_screen;
 int screen_space;   /* the current screen's pictures and sounds are loaded here */
-int work_picture_buf;   /* a picture is decoded here to be recoloured and drawn */
+int work_picture_buf;   /* a picture is decoded here to be recolored and drawn */
 char unused_main_screen_pictures[106];   /* unused here: the space of WIZARDS.EXE's
                                             main_screen_background_picture through unused_998A, mostly
                                             Load_Main_Screen_Pictures' */
@@ -93,8 +97,8 @@ unsigned char realm_glow_colors[5][8][8] =
     {"DCBA@ABC", "CBA@ABCD", "BA@ABCDC", "A@ABCDCB", "@ABCDCBA", "ABCDCBA@", "BCDCBA@A", "CDCBA@AB"},
     {"dcba`abc", "cba`abcd", "ba`abcdc", "a`abcdcb", "`abcdcba", "abcdcba`", "bcdcba`a", "cdcba`ab"}};
 int item_type_bit = 1;   /* 1 << the edited item's type (sword 0 ... plate mail 9) */
-char item_editor_text_colors[4] = {0x11, 0x09, 0x08, 0x08};   /* font colours of the name field, cost and item number */
-/* one colour per row of the name field's cursor */
+char item_editor_text_colors[4] = {0x11, 0x09, 0x08, 0x08};   /* font colors of the name field, cost and item number */
+/* one color per row of the name field's cursor */
 char item_name_cursor_colors[16] = {
     0xB1, 0xB2, 0xB3, 0xB4, 0xB1, 0xB2, 0xB3, 0xB4,
     0xB1, 0xB2, 0xB3, 0xB4, 0xB1, 0xB2, 0xB3, 0xB4
@@ -315,7 +319,7 @@ void far Draw_Item_Editor(void)
             if (listed_power_selected[i + first] == 1) {
                 Set_Text_Shadow_Color(0x12);
                 Set_Font_Colors(3, chosen_colors);
-                Set_Font_Style_Shadow_Up(3, 15, 0, 0);
+                Set_Font_Style_Shadow_Up(3, COLOR_SET_CUSTOM, 0, 0);
                 if (listed_powers[i + first] == ITEM_POWER_CHARGES) {
                     Far_String_Copy(spell_name, 0, spelldat_records[item_data[cur_item].spell].name);
                     n = Draw_String(x, y, spell_name);
@@ -332,7 +336,7 @@ void far Draw_Item_Editor(void)
                 }
                 Set_Text_Shadow_Color(0x10);
                 Set_Font_Colors(3, chosen_colors);
-                Set_Font_Style_Shadow_Down(3, 15, 0, 0);
+                Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM, 0, 0);
                 if (listed_powers[i + first] == ITEM_POWER_CHARGES) {
                     Far_String_Copy(spell_name, 0, spelldat_records[item_data[cur_item].spell].name);
                     n = Draw_String(x, y, spell_name);
@@ -349,7 +353,7 @@ void far Draw_Item_Editor(void)
             } else {
                 Set_Text_Shadow_Color(0x12);
                 Set_Font_Colors(3, unchosen_colors);
-                Set_Font_Style_Shadow_Up(3, 15, 0, 0);
+                Set_Font_Style_Shadow_Up(3, COLOR_SET_CUSTOM, 0, 0);
                 if (column != 2) {
                     item_power_records[listed_powers[i + first]].name[3] = 0;
                     Draw_String_Right(x + 10, y, item_power_records[listed_powers[i + first]].name);
@@ -360,7 +364,7 @@ void far Draw_Item_Editor(void)
                 }
                 Set_Text_Shadow_Color(0x10);
                 Set_Font_Colors(3, unchosen_colors);
-                Set_Font_Style_Shadow_Down(3, 15, 0, 0);
+                Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM, 0, 0);
                 if (column != 2) {
                     item_power_records[listed_powers[i + first]].name[3] = 0;
                     Draw_String_Right(x + 10, y, item_power_records[listed_powers[i + first]].name);
@@ -374,7 +378,7 @@ void far Draw_Item_Editor(void)
         }
     }
     Set_Font_Colors(3, item_editor_text_colors);
-    Set_Font_Style_Shadow_Down(3, 15, 4, 4);
+    Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM, 4, 4);
     Set_Text_Shadow_Color(0x11);
     x = Draw_String(198, 185, "Cost: ");
     x = Draw_Number(x - 1, 185, item_cost);
@@ -524,7 +528,7 @@ void far Add_Item_Editor_Controls(void)
     register int column, j;
     Clear_Controls();
     Set_Font_Colors(1, item_editor_text_colors);
-    Set_Font(1, 15, 4, 4);
+    Set_Font(1, COLOR_SET_CUSTOM, 4, 4);
     Set_Text_Background_Color(0x11);
     name_field = Add_Text_Entry(30, 13, 118, item_name, 26, 0, 0, 0, item_name_cursor_colors,
         "", -1);
@@ -942,14 +946,14 @@ void far Draw_Embed_Spell_List(void)
     font_colors[4] = 0xB3;
     Set_Text_Shadow_Color(0x13);
     Set_Font_Colors(4, font_colors);
-    Set_Font_Style_Shadow_Down(4, 15);
+    Set_Font_Style_Shadow_Down(4, COLOR_SET_CUSTOM);
     Set_Text_Background_Color(0x13);
     Draw_String_Centered(160, 2, "Choose a spell to embed in this item");
     for (i = 1; i < 5; i++)
         font_colors[i] = 0x27;
     Set_Text_Shadow_Color(0xC0);
     Set_Font_Colors(3, font_colors);
-    Set_Font_Style_Shadow_Down(3, 15);
+    Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM);
     for (i = first_spell_entry; i < first_spell_entry + 26 && i < num_embeddable_spells; i++) {
         Far_String_Copy(spell_name, 0, spelldat_records[embeddable_spells[i]].name);
         Draw_String(x + (i - first_spell_entry) / 13 * 140 + 20, y + i % 13 * 10 + 17, spell_name);
@@ -992,7 +996,7 @@ unsigned char far Choose_Spell_To_Embed(void)
     prev_page_field = Add_Click_Area(42, 16, 57, 31, (char *)-1, -1);
     next_page_field = Add_Click_Area(286, 16, 301, 31, (char *)-1, -1);
     for (entry = 0; entry < 26; entry++) spell_fields[entry] = NO_CONTROL;
-    Set_Font_Style_Shadow_Down(3, 15);
+    Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM);
     /* BUG: after a page turn, a blank row of a page shorter than the first can be clicked, which
        asks for charges and then embeds nothing, and rows the first page lacked cannot be clicked.
        The click areas are laid out once, for the page first_spell_entry shows as the list opens

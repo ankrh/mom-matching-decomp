@@ -1,3 +1,7 @@
+/*
+ * Expanded memory (EMM): loading LBX files and entries into it and out of it again, the named handles
+ * that hold them, the reserve kept for the game, and the EMMDATAH block allocator.
+ */
 #include <dos.h>
 #include "GLOBALS.H"
 int saved_emm_data_used;   /* emm_data_used as Unused_Mark_EMM_Data saved it */
@@ -902,7 +906,7 @@ void far Unused_Reload_LBX_To_EMM(char *name, int handle)
     num_pages = size / EMM_PAGE_SIZE;
     if (size % EMM_PAGE_SIZE)
         num_pages++;
-    /* Pseudo-registers: EMS function 4Ch called in the routine itself (ASSEMBLY.md). */
+    /* Pseudo-registers: EMS function 0x4C called in the routine itself (ASSEMBLY.md). */
     _AH = 0x4C;
     _DX = handle;
     geninterrupt(0x67);

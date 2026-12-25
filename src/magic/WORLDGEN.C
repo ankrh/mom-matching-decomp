@@ -1,10 +1,7 @@
 /*
- * Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their high nibbles, the counts at the start.
- * Clear_Landmasses clears a plane's square_landmass and starts the landmass numbers again at 1.
- * Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura, of either plane.
- * Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8
- * neighbours has one, else the first found, merging every other landmass found into it. Pick_City_Name
- * selects a random city name, retrying names already in use.
+ * Making the worlds of a new game: each plane's land, climate, rivers and tiles, its nodes, towers,
+ * lairs and terrain specials, the wizards' fortresses, and the neutral cities with their roads; and
+ * tests of the terrain of a square.
  */
 #include "GLOBALS.H"
 int landmass_races[200]; /* race of each square_landmass number, for neutral cities */
@@ -105,7 +102,7 @@ void far Build_The_Worlds(void)
 char *unused_lair_type_names[11] = { "tower", "chaos node", "nature node", "sorcery node",
     "mysterious cave", "dungeon", "ancient temple", "abandoned keep", "monster lair", "ancient ruins",
     "fallen temple" };
-int river_tiles[16][4] = { /* 4 river tiles for each mask of river or water neighbours (SIDE_ constants) */
+int river_tiles[16][4] = { /* 4 river tiles for each mask of river or water neighbors (SIDE_ constants) */
     { TERRAIN_GRASSLANDS, TERRAIN_GRASSLANDS, TERRAIN_GRASSLANDS, TERRAIN_GRASSLANDS },
     { 0xBB, 0xBB, 0xBB, 0xBB }, { 0xBC, 0xBC, 0xBC, 0xBC }, { 0xBD, 0xC1, 0xE9, 0xBD },
     { 0xB9, 0xB9, 0xB9, 0xB9 }, { 0xED, 0xEE, 0xEF, 0xED }, { 0xBF, 0xC3, 0xEB, 0xBF }, { 0xFB, 0xFC, 0xFD, 0xFE },
@@ -130,7 +127,7 @@ void far Set_Lair_Starting_Guard_Counts(void)
 void far Add_Land_Around_Island_Sites(int plane)
 {
     int x, y;
-    int tile, i, on_tower, num_tries, dx, dy, add_land, neighbour;
+    int tile, i, on_tower, num_tries, dx, dy, add_land, neighbor;
     for (y = 1; y < MAP_HEIGHT - 1; y++) {
         for (x = 1; x < MAP_WIDTH - 1; x++) {
             tile = square_terrain[plane][y][x];
@@ -152,13 +149,13 @@ void far Add_Land_Around_Island_Sites(int plane)
                             /* the cases number the 3 by 3 squares 1-9 from the northwest, the site
                                itself 5: a side square is always land, a corner only beside land. */
                             /* BUG: the land added around a lone node or tower only ever grows east,
-                               south or southwest of it, never north, west or southeast. neighbour is
+                               south or southwest of it, never north, west or southeast. neighbor is
                                dx + dy * 3 + 1 where dx + dy * 3 + 5 was meant, so only cases 2 (east),
                                3 (southwest, when a square beyond it is land), 4 (south) and 5 (southeast,
                                never turned) are reached. Fixed in CP 1.60. */
-                            neighbour = dx + dy * 3 + 1;
+                            neighbor = dx + dy * 3 + 1;
                             add_land = 0;
-                            switch (neighbour) {
+                            switch (neighbor) {
                             case 1:
                                 if (square_terrain[plane][y + dy + 1][x + dx] != TERRAIN_OCEAN
                                     || square_terrain[plane][y + dy][x + dx + 1] != TERRAIN_OCEAN)
@@ -579,7 +576,7 @@ void far Add_Tundra_Desert_And_Swamp(int plane)
             }
         }
     }
-    /* Desert: from the centre and the four squares beside it, a walk of 5-10 steps each */
+    /* Desert: from the center and the four squares beside it, a walk of 5-10 steps each */
     for (patch = 0; patch < 8; patch++) {
         x = Roll_Die(54) + 2;
         y = Roll_Die(24) + 8;
@@ -1016,7 +1013,7 @@ void far Choose_Node_Realm(int num_squares, signed char far *aura_x, signed char
 }
 
 /* Puts land square (x, y) of the plane on a landmass: a new one if neither it nor any of its 8
-   neighbours is on one, else the first found, into which every other landmass found is merged. */
+   neighbors is on one, else the first found, into which every other landmass found is merged. */
 void far Set_Square_Landmass(int plane, int x, int y)
 {
     int landmass;
@@ -1400,12 +1397,12 @@ int far Unused_Random_Unit_Type_Of_Race(int race, int max_upkeep)
     return 0;
 }
 
-/* On both planes puts each 0x134 Desert square on a neighbouring landmass, then gives each plain Desert
-   square the TERRTYPE edge tile for its non-Desert neighbours (0xA5 with none). */
+/* On both planes puts each 0x134 Desert square on a neighboring landmass, then gives each plain Desert
+   square the TERRTYPE edge tile for its non-Desert neighbors (0xA5 with none). */
 void far Fit_Desert_Tiles(void)
 {
     int plane;
-    int mask;  /* one bit per non-Desert neighbour, clockwise from the northwest */
+    int mask;  /* one bit per non-Desert neighbor, clockwise from the northwest */
     int dx;
     int dy;
     int *terrain_types;  /* the TERRTYPE records; this uses the first, the Shore, Desert and Tundra one */
@@ -1465,12 +1462,12 @@ void far Fit_Desert_Tiles(void)
 }
 
 /* On both planes gives Ocean squares their Shore tiles, then Mountain, Tundra and Hills squares their
-   edge tiles, each by a mask of its eight neighbours and the TERRTYPE records. */
+   edge tiles, each by a mask of its eight neighbors and the TERRTYPE records. */
 void far Fit_Shore_Mountain_Tundra_Hills(void)
 {
     int col;
     int plane;
-    int mask;        /* one bit per neighbour, clockwise from the northwest */
+    int mask;        /* one bit per neighbor, clockwise from the northwest */
     int wrapped_col;
     int (*terrain_types)[256];  /* the TERRTYPE records: 0 Shore, Desert and Tundra, 1 Mountain and Hills */
     int row;
@@ -1681,7 +1678,7 @@ void far Fit_Shore_Mountain_Tundra_Hills(void)
  * between them, unless a path square holds tile 0, 2-0xA1, 0xD9-0xE8 or 0x1C4-0x259; finally gives
  * every city's square a road (the Myrror enchantment there reuses the last path square).
  * Add_Land_Around_Island_Sites(plane): for each
- * inner square of square_terrain plane holding 0xA8-0xAA or a tower_sites site, whose 4 neighbours
+ * inner square of square_terrain plane holding 0xA8-0xAA or a tower_sites site, whose 4 neighbors
  * all pass Square_Is_Ocean_Or_Shore, on a 2-in-3 roll tries 1-8 random offsets (-1..1 each way,
  * skipping sites and magic_nodes records) and turns the chosen square to 0xA2 (joining regions
  * with Set_Square_Landmass) when a 3x3 switch on dx+3*dy+1 accepts it (cases 1-9 suit offsets
@@ -1849,9 +1846,9 @@ int far Try_Lay_River(int plane)
 }
 
 /* Gives every river square of the plane (Try_Lay_River's new ones marked TERRAIN_NEW_RIVER among them) a random
-   one of its river_tiles by which of its neighbours are river or water, then turns each lake
+   one of its river_tiles by which of its neighbors are river or water, then turns each lake
    and shore tile (3-0x61) that a river meets into a River Mouth tile, and a lake that none meets
-   into Desert. Where a mouth also turns a river neighbour into Grasslands, ending the
+   into Desert. Where a mouth also turns a river neighbor into Grasslands, ending the
    river there, the scan goes back to the row above to tile the squares around it again. */
 void far Set_River_And_Mouth_Tiles(int plane)
 {
@@ -1877,7 +1874,7 @@ void far Set_River_And_Mouth_Tiles(int plane)
                     mask += SIDE_WEST;
                 square_terrain[plane][y][x] = river_tiles[mask][Roll_Die(4) - 1];
             }
-            /* from here on, the river neighbours only */
+            /* from here on, the river neighbors only */
             mask = 0;
             if (Is_River_Square(x, y - 1, plane) == 1) mask += SIDE_NORTH;
             if (Is_River_Square(x + 1, y, plane) == 1) mask += SIDE_EAST;

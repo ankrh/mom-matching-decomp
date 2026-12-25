@@ -1,7 +1,7 @@
-; Segment at file offset 0x117D0, written in assembly (ASSEMBLY.md: files written in assembly).
 ; Screen transitions of the unchained 320x200 mode: ways of bringing the back page's picture
 ; onto the shown page a piece at a time (a dissolve, wipes, slides and scrolls), a line copied
 ; from the back page, and a shifted copy of the screen stored in page 2.
+; Written in assembly (ASSEMBLY.md: files written in assembly).
 ;
 ; Pages 0 and 1 are the screens (HARDWARE.INC: VGA_PAGE_PARAS): shown_page is the one shown, the
 ; other the back page; page 2 (A800h) is an off-screen store. The routines copy a plane at a

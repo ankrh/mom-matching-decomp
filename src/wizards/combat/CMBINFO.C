@@ -1,3 +1,7 @@
+/*
+ * The combat info panel of the effects in play; which battle unit is active next; the movement of a
+ * confused unit; and a combat's work tables.
+ */
 #include "GLOBALS.H"
 int movement_icons[3];     /* walking, flying, swimming or sailing */
 int damage_bar_picture;
@@ -19,7 +23,7 @@ int combat_info_left;        /* screen x */
 
 /*
  * Shows the combat info panel of the combat screen's Info button: the effects in play for both sides and each
- * wizard's own combat enchantments, centred over the battlefield, until the player clicks anywhere or presses Esc.
+ * wizard's own combat enchantments, centered over the battlefield, until the player clicks anywhere or presses Esc.
  * Changed in CP 1.60 (W755FEAT): the panel also shows the global enchantments and retorts that act
  * in the battle, any Spell Ward, and each side's strongest unit and hero auras.
  */
@@ -67,7 +71,7 @@ void far Show_Combat_Info_Panel(void)
     } else {
         height = combat_info_top + num_enchantment_rows * 20 + height;
     }
-    combat_info_top = 100 - height / 2;  /* centred on the screen, the starting top taken as a margin */
+    combat_info_top = 100 - height / 2;  /* centered on the screen, the starting top taken as a margin */
     height = combat_info_top + height;   /* the panel's bottom, not used further */
     Clear_Help_Regions();
     for (i = 0; i < 20; i++) {
@@ -147,7 +151,7 @@ void far Draw_Combat_Info_Panel(void)
     colors[1] = 0xB1;
     Set_Text_Shadow_Color(0xFE);
     Set_Font_Colors(2, colors);
-    Set_Font_Style_Shadow_Down(2, 0xF, 0, 0);
+    Set_Font_Style_Shadow_Down(2, COLOR_SET_CUSTOM, 0, 0);
     Set_Font_Space_Width(2);
     if (num_enchantment_rows > 0) {
         if (num_common_effects > 0) {

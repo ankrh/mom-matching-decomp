@@ -1,3 +1,6 @@
+/*
+ * Showing a random event to the human player, and picking the wizard or city that it strikes.
+ */
 #include "GLOBALS.H"
 char *event_message_record;
 unsigned char *event_message_text;
@@ -174,7 +177,7 @@ void far Build_Event_Message(void)
 
 /*
  * Picks the wizard a random event strikes, weighted by Astrologer power (magic power, spell
- * research, army strength); a good event favours the weaker. Returns -1 if every weight is 0.
+ * research, army strength); a good event favors the weaker. Returns -1 if every weight is 0.
  */
 int far Pick_Event_Wizard(int good_event)
 {

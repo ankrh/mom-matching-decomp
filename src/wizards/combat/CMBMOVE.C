@@ -1,3 +1,7 @@
+/*
+ * The start of a combat turn, and battle units' moves: the squares a unit can reach, its movement
+ * costs, and carrying out the player's click on a square.
+ */
 #include "GLOBALS.H"
 
 /* Loads the battle unit's unit type figure pictures into the figure picture set numbered by the

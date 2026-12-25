@@ -1,11 +1,15 @@
+/*
+ * The block-exit map: which ways each 5 x 5 block of a plane can be left, for path finding over long
+ * distances.
+ */
 #include "GLOBALS.H"
 int tilexxx_emm_handle;
 int figurex_emm_handle;
 char unused_M9488[2];
 /* Builds a plane's 12 x 8 block-exit map of 5 x 5 blocks, of the kind Find_Block_Route searches, from
    its 60 x 40 square_costs (0xFF impassable): a block's edge is open (BLOCK_EDGE_*) where a passable
-   square of it touches a passable square of its neighbour, and its exit too (BLOCK_EXIT_*) where a path
-   also leads across the block into the neighbour; west and east wrap round the map. */
+   square of it touches a passable square of its neighbor, and its exit too (BLOCK_EXIT_*) where a path
+   also leads across the block into the neighbor; west and east wrap round the map. */
 void far Build_Block_Exits(unsigned char far *square_costs, unsigned char far *block_exits)
 {
     int block_y;
@@ -19,7 +23,7 @@ void far Build_Block_Exits(unsigned char far *square_costs, unsigned char far *b
     int start_y;
     int window_row;
     int path_found;
-    int neighbour_x;
+    int neighbor_x;
     int goal_x;
     int goal_y;
     unsigned char exits;
@@ -102,23 +106,23 @@ void far Build_Block_Exits(unsigned char far *square_costs, unsigned char far *b
                 if (path_found == 0) exits = exits & ~BLOCK_EXIT_SOUTH;
             }
             /* west, wrapping to the east edge of the map */
-            neighbour_x = left_x - 1;
-            if (neighbour_x < 0) neighbour_x += MAP_WIDTH;
+            neighbor_x = left_x - 1;
+            if (neighbor_x < 0) neighbor_x += MAP_WIDTH;
             if (*(square_costs + top_y * MAP_WIDTH + left_x) != COST_IMPASSABLE &&
-                (*(square_costs + top_y * MAP_WIDTH + neighbour_x) != COST_IMPASSABLE ||
-                 *(square_costs + (top_y + 1) * MAP_WIDTH + neighbour_x) != COST_IMPASSABLE))
+                (*(square_costs + top_y * MAP_WIDTH + neighbor_x) != COST_IMPASSABLE ||
+                 *(square_costs + (top_y + 1) * MAP_WIDTH + neighbor_x) != COST_IMPASSABLE))
                 exits = exits | BLOCK_EXIT_WEST;
             for (edge_y = top_y + 1; edge_y < top_y + 4 && (exits & BLOCK_EXIT_WEST) == 0; edge_y++) {
                 if (*(square_costs + edge_y * MAP_WIDTH + left_x) != COST_IMPASSABLE &&
-                    (*(square_costs + (edge_y - 1) * MAP_WIDTH + neighbour_x) != COST_IMPASSABLE ||
-                     *(square_costs + edge_y * MAP_WIDTH + neighbour_x) != COST_IMPASSABLE ||
-                     *(square_costs + (edge_y + 1) * MAP_WIDTH + neighbour_x) != COST_IMPASSABLE))
+                    (*(square_costs + (edge_y - 1) * MAP_WIDTH + neighbor_x) != COST_IMPASSABLE ||
+                     *(square_costs + edge_y * MAP_WIDTH + neighbor_x) != COST_IMPASSABLE ||
+                     *(square_costs + (edge_y + 1) * MAP_WIDTH + neighbor_x) != COST_IMPASSABLE))
                     exits = exits | BLOCK_EXIT_WEST;
             }
             if (*(square_costs + (top_y + 4) * MAP_WIDTH + left_x) != COST_IMPASSABLE &&
                 (exits & BLOCK_EXIT_WEST) == 0 &&
-                (*(square_costs + (top_y + 4) * MAP_WIDTH + neighbour_x) != COST_IMPASSABLE ||
-                 *(square_costs + (top_y + 3) * MAP_WIDTH + neighbour_x) != COST_IMPASSABLE))
+                (*(square_costs + (top_y + 4) * MAP_WIDTH + neighbor_x) != COST_IMPASSABLE ||
+                 *(square_costs + (top_y + 3) * MAP_WIDTH + neighbor_x) != COST_IMPASSABLE))
                 exits = exits | BLOCK_EXIT_WEST;
             if (exits & BLOCK_EXIT_WEST) exits = exits | BLOCK_EDGE_WEST;
             path_found = 0;
@@ -138,27 +142,27 @@ void far Build_Block_Exits(unsigned char far *square_costs, unsigned char far *b
             /* LATENT BUG: a block with a way across into the block east of it would get no east exit
                unless its two westmost columns of squares touch, and its east edge would be marked open or
                shut by those two columns, not by its east edge. The east test is the west one with only
-               - 1 made + 1: neighbour_x is left_x + 1, so it compares column left_x with left_x + 1, not
+               - 1 made + 1: neighbor_x is left_x + 1, so it compares column left_x with left_x + 1, not
                left_x + 4 with left_x + 5, and sets BLOCK_EXIT_EAST and BLOCK_EDGE_EAST from that. Only
                Find_Block_Route reads the block-exit maps, and only Unused_Find_Map_Path, which nothing
                calls, calls it. */
-            neighbour_x = left_x + 1;
-            if (neighbour_x >= MAP_WIDTH) neighbour_x -= MAP_WIDTH;
+            neighbor_x = left_x + 1;
+            if (neighbor_x >= MAP_WIDTH) neighbor_x -= MAP_WIDTH;
             if (*(square_costs + top_y * MAP_WIDTH + left_x) != COST_IMPASSABLE &&
-                (*(square_costs + top_y * MAP_WIDTH + neighbour_x) != COST_IMPASSABLE ||
-                 *(square_costs + (top_y + 1) * MAP_WIDTH + neighbour_x) != COST_IMPASSABLE))
+                (*(square_costs + top_y * MAP_WIDTH + neighbor_x) != COST_IMPASSABLE ||
+                 *(square_costs + (top_y + 1) * MAP_WIDTH + neighbor_x) != COST_IMPASSABLE))
                 exits = exits | BLOCK_EXIT_EAST;
             for (edge_y = top_y + 1; edge_y < top_y + 4 && (exits & BLOCK_EXIT_EAST) == 0; edge_y++) {
                 if (*(square_costs + edge_y * MAP_WIDTH + left_x) != COST_IMPASSABLE &&
-                    (*(square_costs + (edge_y - 1) * MAP_WIDTH + neighbour_x) != COST_IMPASSABLE ||
-                     *(square_costs + edge_y * MAP_WIDTH + neighbour_x) != COST_IMPASSABLE ||
-                     *(square_costs + (edge_y + 1) * MAP_WIDTH + neighbour_x) != COST_IMPASSABLE))
+                    (*(square_costs + (edge_y - 1) * MAP_WIDTH + neighbor_x) != COST_IMPASSABLE ||
+                     *(square_costs + edge_y * MAP_WIDTH + neighbor_x) != COST_IMPASSABLE ||
+                     *(square_costs + (edge_y + 1) * MAP_WIDTH + neighbor_x) != COST_IMPASSABLE))
                     exits = exits | BLOCK_EXIT_EAST;
             }
             if (*(square_costs + (top_y + 4) * MAP_WIDTH + left_x) != COST_IMPASSABLE &&
                 (exits & BLOCK_EXIT_EAST) == 0 &&
-                (*(square_costs + (top_y + 4) * MAP_WIDTH + neighbour_x) != COST_IMPASSABLE ||
-                 *(square_costs + (top_y + 3) * MAP_WIDTH + neighbour_x) != COST_IMPASSABLE))
+                (*(square_costs + (top_y + 4) * MAP_WIDTH + neighbor_x) != COST_IMPASSABLE ||
+                 *(square_costs + (top_y + 3) * MAP_WIDTH + neighbor_x) != COST_IMPASSABLE))
                 exits = exits | BLOCK_EXIT_EAST;
             if (exits & BLOCK_EXIT_EAST) exits = exits | BLOCK_EDGE_EAST;
             path_found = 0;
@@ -177,7 +181,7 @@ void far Build_Block_Exits(unsigned char far *square_costs, unsigned char far *b
             *(block_exits + block_y * PATH_BLOCKS_WIDE + block_x) = exits;
         }
     }
-    /* open each exit from the neighbouring block's side too */
+    /* open each exit from the neighboring block's side too */
     for (row = 0; row < PATH_BLOCKS_HIGH; row++) {
         for (col = 0; col < PATH_BLOCKS_WIDE; col++) {
             if ((*(block_exits + row * PATH_BLOCKS_WIDE + col) & BLOCK_EXIT_NORTH) && row != 0)

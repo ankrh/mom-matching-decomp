@@ -1,3 +1,6 @@
+/*
+ * The load and save screen of a game under way.
+ */
 #include "GLOBALS.H"
 int save_game_button;
 /*
@@ -143,7 +146,7 @@ void far Run_Load_Save_Screen(void)
 
 /*
  * Draws the in-game load/save screen (Run_Load_Save_Screen's redraw routine): the used save slots' boxes, the
- * buttons (Load greyed until a saved game is chosen, Save until a slot is) and the copyright line.
+ * buttons (Load grayed until a saved game is chosen, Save until a slot is) and the copyright line.
  */
 void far Draw_Load_Save_Screen(void)
 {

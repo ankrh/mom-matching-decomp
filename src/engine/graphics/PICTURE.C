@@ -1,14 +1,14 @@
 /*
  * Pictures and bitmaps. Both are held at the start of a paragraph and named by their segment.
  * A bitmap (BITMAP.ASM) is a 16-byte header (word 0 width, word 2 height, byte 8 nonzero if
- * colours E8h and up are remaps) and then its pixels column by column from offset 10h, each
+ * colors 0xE8 and up are remaps) and then its pixels column by column from offset 0x10, each
  * column height bytes from the top: so segment + 1 addresses the first pixel at offset 0.
- * Colour 0 is transparent. A picture (FRAME.ASM) has the same words 0 and 2, then word 4 the
- * frame to draw next, word 6 the number of frames, word 8 the frame to loop back to, byte 0Ah
- * its EMS handle (0 if it is in conventional memory), byte 0Bh and word 0Ch where its data
- * starts in EMS, word 0Eh nonzero if it carries a palette, byte 10h 0 if each frame only draws
- * its changes over the one before, byte 11h nonzero if its frames use remap colours, and from
- * 12h a dword per frame: the frame's offset from the picture's start, its columns starting one
+ * Color 0 is transparent. A picture (FRAME.ASM) has the same words 0 and 2, then word 4 the
+ * frame to draw next, word 6 the number of frames, word 8 the frame to loop back to, byte 0x0A
+ * its EMS handle (0 if it is in conventional memory), byte 0x0B and word 0x0C where its data
+ * starts in EMS, word 0x0E nonzero if it carries a palette, byte 0x10 0 if each frame only draws
+ * its changes over the one before, byte 0x11 nonzero if its frames use remap colors, and from
+ * 0x12 a dword per frame: the frame's offset from the picture's start, its columns starting one
  * byte after it.
  *
  * Of these routines only Draw_Picture_To_Bitmap works the hardware itself: it calls the EMS driver to map a
@@ -31,7 +31,7 @@ char emm_animation_lbx_name[16];
 int emm_animation_entry;
 
 /*
- * Copy_Bitmap: copies bitmap source, its header and all its pixels, over bitmap dest.
+ * Copies bitmap source, its header and all its pixels, over bitmap dest.
  */
 void far Copy_Bitmap(unsigned dest, unsigned source)
 {
@@ -41,8 +41,8 @@ void far Copy_Bitmap(unsigned dest, unsigned source)
 }
 
 /*
- * Create_Blank_Bitmap: makes the space at segment bitmap a blank bitmap of width by height, all colour 0
- * (header words 4, 6 and 8 DE0Ah, 0, 0, so no remap flag).
+ * Makes the space at segment bitmap a blank bitmap of width by height, all color 0
+ * (header words 4, 6 and 8 0xDE0A, 0, 0, so no remap flag).
  */
 void far Create_Blank_Bitmap(int width, int height, unsigned bitmap)
 {
@@ -56,7 +56,7 @@ void far Create_Blank_Bitmap(int width, int height, unsigned bitmap)
     /* Assembly: a string move, with ES saved around a far access (ASSEMBLY.md). */
     asm push es
     asm push di
-    /* Clear the count pixels from bitmap:10h, after the header, to colour 0. */
+    /* Clear the count pixels from bitmap:0x10, after the header, to color 0. */
     asm mov ax, bitmap
     asm mov es, ax
     asm mov di, 16
@@ -68,8 +68,8 @@ void far Create_Blank_Bitmap(int width, int height, unsigned bitmap)
 }
 
 /*
- * Shear_Bitmap_Columns: moves each column of bitmap from x1 to x2 down by an offset stepped evenly from y1
- * at x1 to y2 at x2 (up where it is negative), filling what it uncovers with colour 0.
+ * Moves each column of bitmap from x1 to x2 down by an offset stepped evenly from y1
+ * at x1 to y2 at x2 (up where it is negative), filling what it uncovers with color 0.
  */
 void far Shear_Bitmap_Columns(int x1, int y1, int x2, int y2, unsigned bitmap)
 {
@@ -134,8 +134,8 @@ void far Shear_Bitmap_Columns(int x1, int y1, int x2, int y2, unsigned bitmap)
 }
 
 /*
- * Shift_Bitmap_Columns: moves each column x of bitmap down by offsets[x] pixels (up where it is
- * negative), filling what it uncovers with colour 0.
+ * Moves each column x of bitmap down by offsets[x] pixels (up where it is
+ * negative), filling what it uncovers with color 0.
  */
 void far Shift_Bitmap_Columns(signed char *offsets, unsigned bitmap)
 {
@@ -181,8 +181,8 @@ void far Shift_Bitmap_Columns(signed char *offsets, unsigned bitmap)
 }
 
 /*
- * Shift_Bitmap_Rows: moves each row y of bitmap right by offsets[y] pixels (left where it is
- * negative), filling what it uncovers with colour 0.
+ * Moves each row y of bitmap right by offsets[y] pixels (left where it is
+ * negative), filling what it uncovers with color 0.
  */
 void far Shift_Bitmap_Rows(signed char *offsets, unsigned bitmap)
 {
@@ -231,7 +231,7 @@ void far Shift_Bitmap_Rows(signed char *offsets, unsigned bitmap)
 }
 
 /*
- * Create_Filled_Bitmap: as Create_Blank_Bitmap, makes the space at segment bitmap a bitmap of width by height, but
+ * As Create_Blank_Bitmap, makes the space at segment bitmap a bitmap of width by height, but
  * fills its pixels with color instead of 0.
  */
 void far Create_Filled_Bitmap(int width, int height, unsigned bitmap, int color)
@@ -246,7 +246,7 @@ void far Create_Filled_Bitmap(int width, int height, unsigned bitmap, int color)
     /* Assembly: a string move, with ES saved around a far access (ASSEMBLY.md). */
     asm push es
     asm push di
-    /* Fill the count pixels from bitmap:10h, after the header, with color (AL). */
+    /* Fill the count pixels from bitmap:0x10, after the header, with color (AL). */
     asm mov ax, bitmap
     asm mov es, ax
     asm mov di, 16
@@ -258,7 +258,7 @@ void far Create_Filled_Bitmap(int width, int height, unsigned bitmap, int color)
 }
 
 /*
- * Unused_Add_Bitmap_Rect_Color: adds amount to the colour of each pixel of bitmap in the rectangle from (left, top)
+ * Adds amount to the color of each pixel of bitmap in the rectangle from (left, top)
  * to (right, bottom) inclusive, wrapping at 256. The bitmap's height must be below 256.
  */
 void far Unused_Add_Bitmap_Rect_Color(int left, int top, int right, int bottom, unsigned bitmap, int amount)
@@ -267,7 +267,7 @@ void far Unused_Add_Bitmap_Rect_Color(int left, int top, int right, int bottom, 
     unused_width = Far_Peek_Word(bitmap, BMP_WIDTH);
     height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     rows = bottom - top + 1;
-    /* start: one column's skip before the rectangle's first pixel, left * height + top + 10h. */
+    /* start: one column's skip before the rectangle's first pixel, left * height + top + 0x10. */
     start = left * height + 16 - height + rows + top;
     skip = height - rows;
     columns = right - left + 1;
@@ -311,7 +311,7 @@ inner_loop:
 }
 
 /*
- * Unused_Replace_Bitmap_Rect_Color: recolours to new_color each pixel of old_color of bitmap in the rectangle from
+ * Recolors to new_color each pixel of old_color of bitmap in the rectangle from
  * (left, top) to (right, bottom) inclusive. The bitmap's height must be below 256.
  */
 void far Unused_Replace_Bitmap_Rect_Color(int left, int top, int right, int bottom, unsigned bitmap, int old_color,
@@ -321,7 +321,7 @@ void far Unused_Replace_Bitmap_Rect_Color(int left, int top, int right, int bott
     unused_width = Far_Peek_Word(bitmap, BMP_WIDTH);
     height = Far_Peek_Word(bitmap, BMP_HEIGHT);
     rows = bottom - top + 1;
-    /* start: one column's skip before the rectangle's first pixel, left * height + top + 10h. */
+    /* start: one column's skip before the rectangle's first pixel, left * height + top + 0x10. */
     start = left * height + 16 - height + rows + top;
     skip = height - rows;
     columns = right - left + 1;
@@ -330,7 +330,7 @@ void far Unused_Replace_Bitmap_Rect_Color(int left, int top, int right, int bott
     asm push si
     asm push es
     asm push di
-    /* SI = DI = start; BL = the new colour, BH = skip, CX = columns, DL = rows, AH = the colour
+    /* SI = DI = start; BL = the new color, BH = skip, CX = columns, DL = rows, AH = the color
        to replace. Read the locals before DS leaves DGROUP; ES = DS = bitmap. */
     asm mov si, start
     asm mov bx, new_color
@@ -373,8 +373,8 @@ replace_next:
 }
 
 /*
- * Silhouette_Bitmap: recolours every solid (nonzero) pixel of bitmap to color, leaving its silhouette;
- * the callers pass remap colour E9h, which recolours what lies under it, to show an invisible unit's
+ * Recolors every solid (nonzero) pixel of bitmap to color, leaving its silhouette;
+ * the callers pass remap color 0xE9, which recolors what lies under it, to show an invisible unit's
  * figure as a see-through shape.
  */
 void far Silhouette_Bitmap(unsigned bitmap, int color)
@@ -388,7 +388,7 @@ void far Silhouette_Bitmap(unsigned bitmap, int color)
     asm push si
     asm push es
     asm push di
-    /* DS:SI and ES:DI = the first pixel, bitmap:10h; CX = count pixels, DL = the colour. */
+    /* DS:SI and ES:DI = the first pixel, bitmap:0x10; CX = count pixels, DL = the color. */
     asm mov ax, bitmap
     asm mov es, ax
     asm mov di, 16
@@ -414,7 +414,7 @@ replace_nonzero_next:
 }
 
 /*
- * Load_Picture_Base_Palette: loads picture's own palette, the colours of its frame 0, if it carries one.
+ * Loads picture's own palette, the colors of its frame 0, if it carries one.
  */
 void far Load_Picture_Base_Palette(unsigned picture)
 {
@@ -425,7 +425,7 @@ void far Load_Picture_Base_Palette(unsigned picture)
 }
 
 /*
- * Draw_Picture: draws picture's next frame, unclipped, with its top left corner at screen (x, y)
+ * Draws picture's next frame, unclipped, with its top left corner at screen (x, y)
  * of the draw page, loading its palette first if it carries one, and moves the picture on a frame.
  */
 void far Draw_Picture(int x, int y, unsigned picture)
@@ -444,14 +444,14 @@ void far Draw_Picture(int x, int y, unsigned picture)
     if (header.emm_handle == 0) {
         /* Assembly: ES saved around a far access (ASSEMBLY.md). */
         asm push es
-        /* remap = the header's byte 11h, nonzero if the frames use remap colours. */
+        /* remap = the header's byte 0x11, nonzero if the frames use remap colors. */
         asm mov ax, picture
         asm mov es, ax
         asm mov bx, 0x11
         asm mov al, es:[bx]
         asm xor ah, ah
         asm mov remap, ax
-        /* DX:AX = the frame's dword at 12h + frame * 4: its offset from the picture's start. */
+        /* DX:AX = the frame's dword at 0x12 + frame * 4: its offset from the picture's start. */
         asm inc bx
         asm mov ax, frame
         asm shl ax, 1
@@ -486,7 +486,7 @@ void far Draw_Picture(int x, int y, unsigned picture)
 }
 
 /*
- * Draw_Clipped_Picture: as Draw_Picture, draws picture's next frame at screen (x, y), but clipped to the
+ * As Draw_Picture, draws picture's next frame at screen (x, y), but clipped to the
  * window clip_left, clip_top to clip_right, clip_bottom; returns 0, drawing nothing and not
  * moving the frame on, when the picture lies wholly outside it (no value otherwise).
  */
@@ -530,14 +530,14 @@ int far Draw_Clipped_Picture(int x, int y, unsigned picture)
     if (header.emm_handle == 0) {
         /* Assembly: ES saved around a far access (ASSEMBLY.md). */
         asm push es
-        /* remap = the header's byte 11h, nonzero if the frames use remap colours. */
+        /* remap = the header's byte 0x11, nonzero if the frames use remap colors. */
         asm mov ax, picture
         asm mov es, ax
         asm mov bx, 0x11
         asm mov al, es:[bx]
         asm xor ah, ah
         asm mov remap, ax
-        /* DX:AX = the frame's dword at 12h + frame * 4: its offset from the picture's start. */
+        /* DX:AX = the frame's dword at 0x12 + frame * 4: its offset from the picture's start. */
         asm inc bx
         asm mov ax, frame
         asm shl ax, 1
@@ -572,9 +572,9 @@ int far Draw_Clipped_Picture(int x, int y, unsigned picture)
 }
 
 /*
- * Draw_Picture_To_Bitmap: draws picture's next frame into bitmap instead of onto the screen, decoding the
+ * Draws picture's next frame into bitmap instead of onto the screen, decoding the
  * frames before it too when each only draws its changes, and moves the picture on a frame.
- * For a picture in EMS it maps the page holding byte 10h into physical page 0 and leaves it mapped.
+ * For a picture in EMS it maps the page holding byte 0x10 into physical page 0 and leaves it mapped.
  */
 void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)
 {
@@ -595,14 +595,14 @@ void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)
         for (i = first; i <= last; i++) {
             /* Assembly: ES saved around a far access (ASSEMBLY.md). */
             asm push es
-            /* remap = the header's byte 11h (read, but Decode_Frame_To_Bitmap does not take it). */
+            /* remap = the header's byte 0x11 (read, but Decode_Frame_To_Bitmap does not take it). */
             asm mov ax, picture
             asm mov es, ax
             asm mov bx, 0x11
             asm mov al, es:[bx]
             asm xor ah, ah
             asm mov remap, ax
-            /* DX:AX = frame i's dword at 12h + i * 4: its offset from the picture's start. */
+            /* DX:AX = frame i's dword at 0x12 + i * 4: its offset from the picture's start. */
             asm inc bx
             asm mov ax, i
             asm shl ax, 1
@@ -630,8 +630,8 @@ void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)
             Decode_Frame_To_Bitmap(frame_off, frame_seg, bitmap);
         }
     } else {
-        /* Byte 10h of the picture's data in EMS: 10h past where the data starts (byte 0Bh,
-           the logical page; word 0Ch, the offset in it), in the next 16K page if past its end.
+        /* Byte 0x10 of the picture's data in EMS: 0x10 past where the data starts (byte 0x0B,
+           the logical page; word 0x0C, the offset in it), in the next 16K page if past its end.
            The EMS call's status goes unchecked. */
         pos = header.emm_offset + 16;
         page = header.emm_page;
@@ -662,7 +662,7 @@ void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)
 }
 
 /*
- * Set_Picture_Frame: sets the frame picture draws next (bit 15 of frame ignored); a frame past the last
+ * Sets the frame picture draws next (bit 15 of frame ignored); a frame past the last
  * wraps round into the loop from the loop frame to the last.
  */
 void far Set_Picture_Frame(unsigned picture, unsigned frame)
@@ -678,7 +678,7 @@ void far Set_Picture_Frame(unsigned picture, unsigned frame)
 }
 
 /*
- * Reset_Picture_Frame: rewinds picture to draw its frame 0 next.
+ * Rewinds picture to draw its frame 0 next.
  */
 void far Reset_Picture_Frame(unsigned picture)
 {
@@ -686,7 +686,7 @@ void far Reset_Picture_Frame(unsigned picture)
 }
 
 /*
- * Get_Picture_Frame: returns the frame picture draws next, from 0.
+ * Returns the frame picture draws next, from 0.
  */
 int far Get_Picture_Frame(unsigned picture)
 {
@@ -694,7 +694,7 @@ int far Get_Picture_Frame(unsigned picture)
 }
 
 /*
- * Get_Picture_Frame_Count: returns picture's number of frames.
+ * Returns picture's number of frames.
  */
 int far Get_Picture_Frame_Count(unsigned picture)
 {
@@ -702,7 +702,7 @@ int far Get_Picture_Frame_Count(unsigned picture)
 }
 
 /*
- * Get_Bitmap_Width: returns the width of bitmap, or of a picture's frames.
+ * Returns the width of bitmap, or of a picture's frames.
  */
 int far Get_Bitmap_Width(unsigned bitmap)
 {
@@ -710,7 +710,7 @@ int far Get_Bitmap_Width(unsigned bitmap)
 }
 
 /*
- * Get_Bitmap_Height: returns the height of bitmap, or of a picture's frames.
+ * Returns the height of bitmap, or of a picture's frames.
  */
 int far Get_Bitmap_Height(unsigned bitmap)
 {
@@ -718,7 +718,7 @@ int far Get_Bitmap_Height(unsigned bitmap)
 }
 
 /*
- * Draw_Rotated_Bitmap: draws bitmap turned by angle degrees about its centre, its unturned top left
+ * Draws bitmap turned by angle degrees about its center, its unturned top left
  * corner at screen (x, y); the defeat scene spins the losing wizard's portrait with it.
  */
 void far Draw_Rotated_Bitmap(int x, int y, int angle, unsigned bitmap)
@@ -734,7 +734,7 @@ void far Draw_Rotated_Bitmap(int x, int y, int angle, unsigned bitmap)
 }
 
 /*
- * Draw_Bitmap_Quad: draws bitmap mapped onto the four-sided shape with corners (x1, y1) to (x4, y4),
+ * Draws bitmap mapped onto the four-sided shape with corners (x1, y1) to (x4, y4),
  * clockwise from the bitmap's top left, in up to three vertical strips (Draw_Quad_Strip, or
  * Draw_Quad_Remap_Strip for a remap bitmap), clipped to columns clip_left to clip_right but not
  * to rows. Draw_Rotated_Bitmap draws the defeat scene's spinning portrait with it. Returns 0 if
@@ -1188,8 +1188,8 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
 }
 
 /*
- * Unused_Draw_Bitmap_Along_Line: draws bitmap stretched along the line from (x1, y1) to (x2, y2), its height
- * across the line and centred on it (Draw_Bitmap_Quad), x scaled by 12/10 for the screen's aspect.
+ * Draws bitmap stretched along the line from (x1, y1) to (x2, y2), its height
+ * across the line and centered on it (Draw_Bitmap_Quad), x scaled by 12/10 for the screen's aspect.
  * Nothing calls it.
  */
 void far Unused_Draw_Bitmap_Along_Line(int x1, int y1, int x2, int y2, unsigned bitmap)
@@ -1204,8 +1204,8 @@ void far Unused_Draw_Bitmap_Along_Line(int x1, int y1, int x2, int y2, unsigned 
     angle = Vector_Angle(dx, dy);
     across = 90 - angle;
     if (across < 0) across += 360;
-    /* LATENT BUG: a bitmap drawn along a steep line would sit off centre across it, by up to a
-       tenth of its height. The shift to centre it, half_x, leaves out the 12/10 that x3 and x4
+    /* LATENT BUG: a bitmap drawn along a steep line would sit off center across it, by up to a
+       tenth of its height. The shift to center it, half_x, leaves out the 12/10 that x3 and x4
        get below; nothing calls Unused_Draw_Bitmap_Along_Line. */
     half_x = Scale_By_Cosine(across, height) / 2;
     half_y = Scale_By_Sine(across, height) / 2;
@@ -1221,8 +1221,8 @@ void far Unused_Draw_Bitmap_Along_Line(int x1, int y1, int x2, int y2, unsigned 
 }
 
 /*
- * Rotate_Box_Corners: turns the corners of a width by height box, its top left at (*x1, *y1), by angle
- * degrees about its centre, x scaled by 12/10 and y by 22/25 for the screen's aspect; returns
+ * Turns the corners of a width by height box, its top left at (*x1, *y1), by angle
+ * degrees about its center, x scaled by 12/10 and y by 22/25 for the screen's aspect; returns
  * the corners clockwise from the top left in *x1, *y1 to *x4, *y4.
  */
 void far Rotate_Box_Corners(int angle, int width, int height, int *x1, int *y1, int *x2, int *y2, int *x3, int *y3,
@@ -1255,7 +1255,7 @@ void far Rotate_Box_Corners(int angle, int width, int height, int *x1, int *y1, 
 }
 
 /*
- * Draw_Bitmap: draws bitmap whole, unclipped, with its top left at screen column x, row y of the
+ * Draws bitmap whole, unclipped, with its top left at screen column x, row y of the
  * page at draw_page_seg (Draw_Bitmap_Part).
  */
 void far Draw_Bitmap(int x, int y, unsigned bitmap)
@@ -1264,7 +1264,7 @@ void far Draw_Bitmap(int x, int y, unsigned bitmap)
 }
 
 /*
- * Draw_Bitmap_Clipped: draws bitmap with its top left at screen column x, row y of the page at
+ * Draws bitmap with its top left at screen column x, row y of the page at
  * draw_page_seg, clipped to the window clip_left, clip_top to clip_right, clip_bottom
  * (Draw_Bitmap_Part). Returns 0 if it lies wholly outside the window; otherwise nothing.
  */
@@ -1294,7 +1294,7 @@ int far Draw_Bitmap_Clipped(int x, int y, unsigned bitmap)
 }
 
 /*
- * Draw_Bitmap_To_Bitmap: draws bitmap src onto bitmap dst, colour 0 transparent, with src's top left at
+ * Draws bitmap src onto bitmap dst, color 0 transparent, with src's top left at
  * column x, row y of dst, clipped to dst (Copy_Bitmap_Part). Returns 0 if they do not
  * overlap; otherwise nothing.
  */
@@ -1326,7 +1326,7 @@ int far Draw_Bitmap_To_Bitmap(int x, int y, unsigned dst, unsigned src)
 }
 
 /*
- * Mask_Bitmap: masks bitmap dst by bitmap mask placed at column x, row y of dst, clipped as
+ * Masks bitmap dst by bitmap mask placed at column x, row y of dst, clipped as
  * Draw_Bitmap_To_Bitmap clips: clears (to 0) each pixel of dst under a transparent pixel of mask
  * (Mask_Bitmap_Columns). Returns 0 if they do not overlap; otherwise nothing.
  */
@@ -1358,7 +1358,7 @@ int far Mask_Bitmap(int x, int y, unsigned dst, unsigned mask)
 }
 
 /*
- * Clear_Bitmap_Color_Range: makes transparent (0) every pixel of bitmap whose colour lies in first_color to
+ * Makes transparent (0) every pixel of bitmap whose color lies in first_color to
  * last_color inclusive. The assembly saves DS, ES, SI and DI.
  */
 void far Clear_Bitmap_Color_Range(unsigned bitmap, int first_color, int last_color)
@@ -1372,7 +1372,7 @@ void far Clear_Bitmap_Color_Range(unsigned bitmap, int first_color, int last_col
     asm push es
     asm push si
     asm push di
-    /* DS:SI and ES:DI = the first pixel, bitmap:10h; CX = count pixels, BL = first_color,
+    /* DS:SI and ES:DI = the first pixel, bitmap:0x10; CX = count pixels, BL = first_color,
        DL = last_color. */
     asm mov si, 16
     asm mov di, 16
@@ -1402,7 +1402,7 @@ clear_range_next:
 }
 
 /*
- * Unused_Clear_Bitmap_Outside_Rect: clears (to 0) every pixel of bitmap outside the rectangle from (left, top) to
+ * Clears (to 0) every pixel of bitmap outside the rectangle from (left, top) to
  * (right, bottom) inclusive, clipped to the bitmap. Clears the whole bitmap and returns 0 if
  * the rectangle lies outside it; otherwise nothing. Nothing calls it.
  */
@@ -1435,7 +1435,7 @@ int far Unused_Clear_Bitmap_Outside_Rect(int left, int top, int right, int botto
 }
 
 /*
- * Clear_Bitmap_Rectangle: clears (to 0) the pixels of bitmap inside the rectangle from (left, top) to
+ * Clears (to 0) the pixels of bitmap inside the rectangle from (left, top) to
  * (right, bottom) inclusive, clipped to the bitmap. Clears the whole bitmap and returns 0 if
  * the rectangle lies outside it; otherwise nothing. The assembly saves DI and ES, and Borland
  * saves SI, which it uses.
@@ -1486,7 +1486,7 @@ clear_rectangle:
 }
 
 /*
- * Unused_Recolor_Bmp_By_Brightness: recolours bitmap by brightness into all num_steps colours of the table colors,
+ * Recolors bitmap by brightness into all num_steps colors of the table colors,
  * darkest to brightest (Recolor_Bitmap_Brightness_Steps with every step). Nothing calls it.
  */
 void far Unused_Recolor_Bmp_By_Brightness(unsigned bitmap, unsigned char *colors, int num_steps)
@@ -1495,7 +1495,7 @@ void far Unused_Recolor_Bmp_By_Brightness(unsigned bitmap, unsigned char *colors
 }
 
 /*
- * Unused_Recolor_Bmp_Bright_Range: as Unused_Recolor_Bmp_By_Brightness, but recolours only the colours in
+ * As Unused_Recolor_Bmp_By_Brightness, but recolors only the colors in
  * brightness steps first_step to last_step, clamped to 0 to num_steps - 1. Nothing calls it.
  */
 void far Unused_Recolor_Bmp_Bright_Range(unsigned bitmap, unsigned char *colors, int num_steps,
@@ -1507,9 +1507,9 @@ void far Unused_Recolor_Bmp_Bright_Range(unsigned bitmap, unsigned char *colors,
 }
 
 /*
- * Recolor_Bitmap_Brightness_Steps: divides the brightness of the colours bitmap uses (Get_Bitmap_Color_Brightness),
- * from the least to the greatest, into num_steps steps and recolours (Replace_Bitmap_Color) each
- * colour in steps first_step to last_step to colors[its step]; all to colors[0] if they are equally
+ * Divides the brightness of the colors bitmap uses (Get_Bitmap_Color_Brightness),
+ * from the least to the greatest, into num_steps steps and recolors (Replace_Bitmap_Color) each
+ * color in steps first_step to last_step to colors[its step]; all to colors[0] if they are equally
  * bright. Returns 0 if num_steps is 0, otherwise nothing (the int is for that return's bytes).
  * Only Unused_Recolor_Bmp_By_Brightness and Unused_Recolor_Bmp_Bright_Range call it, and nothing
  * calls them.
@@ -1549,10 +1549,10 @@ int far Recolor_Bitmap_Brightness_Steps(unsigned bitmap, unsigned char *colors, 
             if (brightness[color] != BRIGHT_UNUSED) brightness[color] = colors[0];
         }
     }
-    /* brightness[] now holds each colour's new colour, FFh to leave it. */
-    /* LATENT BUG: pixels given a new colour that the bitmap also uses, and that this loop reaches
-       later, would be recoloured again, to that colour's new colour. Replace_Bitmap_Color
-       recolours the whole bitmap one colour at a time; nothing calls the routines that call this
+    /* brightness[] now holds each color's new color, 0xFF to leave it. */
+    /* LATENT BUG: pixels given a new color that the bitmap also uses, and that this loop reaches
+       later, would be recolored again, to that color's new color. Replace_Bitmap_Color
+       recolors the whole bitmap one color at a time; nothing calls the routines that call this
        one. */
     for (color = 0; color < NUM_COLORS; color++) {
         if (brightness[color] != BRIGHT_UNUSED) Replace_Bitmap_Color(bitmap, color, brightness[color]);
@@ -1560,7 +1560,7 @@ int far Recolor_Bitmap_Brightness_Steps(unsigned bitmap, unsigned char *colors, 
 }
 
 /*
- * Scale_Bitmap: scales bitmap in place to x_percent of its width and y_percent of its height,
+ * Scales bitmap in place to x_percent of its width and y_percent of its height,
  * enlarging (Enlarge_Bitmap) and then shrinking (Shrink_Bitmap) as each needs; blanks it instead
  * (Create_Blank_Bitmap) if either would come to less than one pixel.
  */
@@ -1584,8 +1584,8 @@ void far Scale_Bitmap(unsigned bitmap, int x_percent, int y_percent)
 }
 
 /*
- * Open_EMM_Animation: opens the animation in entry entry of LBX file lbx_name to play from EMS: loads its
- * header and frame table (its first 3FACh bytes) into EMS handle vga_file_handle from page 0, and
+ * Opens the animation in entry entry of LBX file lbx_name to play from EMS: loads its
+ * header and frame table (its first 0x3FAC bytes) into EMS handle vga_file_handle from page 0, and
  * copies its header to emm_animation_seg, pointed at that EMS data.
  */
 void far Open_EMM_Animation(char *lbx_name, int entry)
@@ -1599,7 +1599,7 @@ void far Open_EMM_Animation(char *lbx_name, int entry)
 }
 
 /*
- * Draw_EMM_Animation: draws the next frame of the animation Open_EMM_Animation opened at (0, 0), loading its palette
+ * Draws the next frame of the animation Open_EMM_Animation opened at (0, 0), loading its palette
  * first if it carries one, and moves the animation on a frame. Only that frame is read from the LBX
  * file, into EMS page 1, with its frame table entry pointed there while it is drawn.
  */
@@ -1608,20 +1608,20 @@ void far Draw_EMM_Animation(void)
     register int frame;
     unsigned next_frame;
     long frame_start;
-    long frame_in_page_1;  /* 4000h: the start of EMS page 1 */
+    long frame_in_page_1;  /* 0x4000: the start of EMS page 1 */
     long frame_end;
     long frame_size;
 
     frame = Far_Peek_Word(emm_animation_seg, PIC_NEXT_FRAME);
     next_frame = frame + 1;
-    /* Words 4, 6, 8 and 0Eh of the header: next_frame, num_frames, loop_frame, palette_offset. */
+    /* Words 4, 6, 8 and 0x0E of the header: next_frame, num_frames, loop_frame, palette_offset. */
     if (Far_Peek_Word(emm_animation_seg, PIC_NUM_FRAMES) <= next_frame)
         Far_Poke_Word(emm_animation_seg, PIC_NEXT_FRAME, Far_Peek_Word(emm_animation_seg, PIC_LOOP_FRAME));
     else
         Far_Poke_Word(emm_animation_seg, PIC_NEXT_FRAME, next_frame);
     if (Far_Peek_Word(emm_animation_seg, PIC_HAS_PALETTE))
         Load_Picture_Palette(emm_animation_seg, frame);
-    /* The frame table, a dword offset per frame, follows the 12h-byte header. */
+    /* The frame table, a dword offset per frame, follows the 0x12-byte header. */
     EMM_Read(&frame_start, 0, (long)(frame * 4 + 0x12), 4, vga_file_handle);
     EMM_Read(&frame_end, 0, (long)(frame * 4 + 0x16), 4, vga_file_handle);
     frame_size = frame_end - frame_start;
@@ -1635,7 +1635,7 @@ void far Draw_EMM_Animation(void)
 }
 
 /*
- * Load_EMM_Animation_Data: reads up to max_size bytes, from offset skip on, of the animation Open_EMM_Animation opened
+ * Reads up to max_size bytes, from offset skip on, of the animation Open_EMM_Animation opened
  * into EMS handle vga_file_handle, 16K page by page from first_page.
  */
 void far Load_EMM_Animation_Data(long skip, long max_size, int first_page)
@@ -1685,7 +1685,7 @@ void far Load_EMM_Animation_Data(long skip, long max_size, int first_page)
 }
 
 /*
- * Get_EMM_Animation_Frame: returns the frame the EMS animation that Open_EMM_Animation opened draws next (word 4 of
+ * Returns the frame the EMS animation that Open_EMM_Animation opened draws next (word 4 of
  * its header at emm_animation_seg).
  */
 int far Get_EMM_Animation_Frame(void)
@@ -1694,7 +1694,7 @@ int far Get_EMM_Animation_Frame(void)
 }
 
 /*
- * Set_EMM_Animation_Frame: sets the frame the EMS animation that Open_EMM_Animation opened draws next (word 4 of its
+ * Sets the frame the EMS animation that Open_EMM_Animation opened draws next (word 4 of its
  * header at emm_animation_seg).
  */
 void far Set_EMM_Animation_Frame(int frame)
@@ -1703,9 +1703,9 @@ void far Set_EMM_Animation_Frame(int frame)
 }
 
 /*
- * Get_Picture_Full_Frames_Flag: returns picture's byte 10h: nonzero if each frame is drawn whole, 0 if it only
- * draws its changes over the one before. Reads it from the header, or, if byte 0Ah names an
- * EMS handle, from the picture's data in EMS (EMM_Read), at byte 0Bh's 16K page, word 0Ch's offset.
+ * Returns picture's byte 0x10: nonzero if each frame is drawn whole, 0 if it only
+ * draws its changes over the one before. Reads it from the header, or, if byte 0x0A names an
+ * EMS handle, from the picture's data in EMS (EMM_Read), at byte 0x0B's 16K page, word 0x0C's offset.
  */
 int far Get_Picture_Full_Frames_Flag(unsigned picture)
 {
@@ -1726,7 +1726,7 @@ int far Get_Picture_Full_Frames_Flag(unsigned picture)
 }
 
 /*
- * Set_Bitmap_Remap_Flag: sets bitmap's remap flag (byte 8), so that its colours E8h and up draw as remaps
+ * Sets bitmap's remap flag (byte 8), so that its colors 0xE8 and up draw as remaps
  * of the pixels beneath.
  */
 void far Set_Bitmap_Remap_Flag(unsigned bitmap)
@@ -1735,7 +1735,7 @@ void far Set_Bitmap_Remap_Flag(unsigned bitmap)
 }
 
 /*
- * Outline_Bitmap: outlines bitmap in color: every transparent (0) pixel next to a solid one, above or
+ * Outlines bitmap in color: every transparent (0) pixel next to a solid one, above or
  * below it in its column and then left or right of it in its row, becomes color. Pixels already
  * color count as transparent, so the outline does not grow.
  */
@@ -1749,7 +1749,7 @@ void far Outline_Bitmap(unsigned bitmap, int color)
     asm push ds
     asm push si
     asm push di
-    /* Down the columns. CX = count pixels, DX = height, AH = the outline colour; DS:SI = the
+    /* Down the columns. CX = count pixels, DX = height, AH = the outline color; DS:SI = the
        first pixel, at segment bitmap + 1; DI = the row in the column; BL = 1 after a solid
        pixel, BH = 1 after a transparent one (both 0 at a column's top). */
     asm mov cx, count
@@ -1853,8 +1853,8 @@ outline_row_loop:
 }
 
 /*
- * Outline_Bitmap_Skip_Remaps: as Outline_Bitmap, outlines bitmap in color, but pixels above DFh (repeat codes and
- * remap colours) also count as transparent: they make no outline, and one next to a solid
+ * As Outline_Bitmap, outlines bitmap in color, but pixels above 0xDF (repeat codes and
+ * remap colors) also count as transparent: they make no outline, and one next to a solid
  * pixel becomes color. The realm glow of enchanted units starts with it.
  */
 void far Outline_Bitmap_Skip_Remaps(unsigned bitmap, int color)
@@ -1867,7 +1867,7 @@ void far Outline_Bitmap_Skip_Remaps(unsigned bitmap, int color)
     asm push ds
     asm push si
     asm push di
-    /* Down the columns. CX = count pixels, DX = height, AH = the outline colour; DS:SI = the
+    /* Down the columns. CX = count pixels, DX = height, AH = the outline color; DS:SI = the
        first pixel, at segment bitmap + 1; DI = the row in the column; BL = 1 after a solid
        pixel, BH = 1 after a transparent one (both 0 at a column's top). */
     asm mov cx, count
@@ -1975,8 +1975,8 @@ edge_row_loop:
 }
 
 /*
- * Replace_Bitmap_Color_Scattered: recolours every pixel of color in bitmap with a colour of the 8-byte table colors,
- * the index moving on by 0, 1, 2, ... 7, 0, ... (mod 8) at each pixel, so that the colours
+ * Recolors every pixel of color in bitmap with a color of the 8-byte table colors,
+ * the index moving on by 0, 1, 2, ... 7, 0, ... (mod 8) at each pixel, so that the colors
  * scatter: the shimmer of the realm glow on an outline Outline_Bitmap_Skip_Remaps or Outline_Bitmap drew.
  */
 void far Replace_Bitmap_Color_Scattered(unsigned bitmap, int color, unsigned char *colors)
@@ -1989,7 +1989,7 @@ void far Replace_Bitmap_Color_Scattered(unsigned bitmap, int color, unsigned cha
     asm push es
     asm push si
     asm push di
-    /* CX = count pixels, AH = the colour to replace, DS:SI = the table; ES:DI = the first
+    /* CX = count pixels, AH = the color to replace, DS:SI = the table; ES:DI = the first
        pixel, at segment bitmap + 1; BX = the table index, DX = its step. */
     asm mov cx, count
     asm mov ax, color
@@ -2022,7 +2022,7 @@ remap_next:
 }
 
 /*
- * Unused_Draw_Rectangle_To_Bitmap: draws the outline of a box_width by box_height rectangle with its top left at
+ * Draws the outline of a box_width by box_height rectangle with its top left at
  * (left, top) in color into bitmap, skipping pixels outside it and on its row 0 and column 0.
  */
 void far Unused_Draw_Rectangle_To_Bitmap(unsigned bitmap, int left, int top, int box_width, int box_height, int color)
@@ -2067,7 +2067,7 @@ void far Unused_Draw_Rectangle_To_Bitmap(unsigned bitmap, int left, int top, int
 }
 
 /*
- * Get_Bitmap_Solid_Bounds: finds the smallest rectangle holding every solid (nonzero) pixel of bitmap, its
+ * Finds the smallest rectangle holding every solid (nonzero) pixel of bitmap, its
  * left column, top row, width and height; callers place a picture drawn into a bitmap by it (a new
  * building, a battle unit's figure, a help entry's picture, the wizard losing to Spell of Mastery).
  */

@@ -1,3 +1,7 @@
+/*
+ * Text wrapped to a width: breaking it into lines around boxes left free for pictures, measuring it,
+ * and drawing it to the screen or a bitmap.
+ */
 #include "GLOBALS.H"
 int far *text_line_starts;   /* offset in the string where each laid-out line starts */
 int far *text_line_tops;   /* screen y of each line */
@@ -44,7 +48,7 @@ void far Draw_Wrapped_Text(int x, int y, int width, char *text, int align)
     num_wrap_boxes = 0;
 }
 /* Draws text wrapped as Draw_Wrapped_Text does, clipped to the clip window, its lines aligned left, right
-   or centred; it has no justified alignment. No routine calls it. */
+   or centered; it has no justified alignment. No routine calls it. */
 void far Unused_Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, int align)
 {
     int i;
@@ -480,7 +484,7 @@ void far Draw_Wrapped_Text_To_Bitmap(int x, int y, int width, char *text, int al
             Draw_String_To_Bitmap(text_line_lefts[i], text_line_tops[i], text + text_line_starts[i], bitmap_seg);
             break;
         case ALIGN_RIGHT:
-            /* LATENT BUG: right-aligned or centred text would be drawn into the memory at
+            /* LATENT BUG: right-aligned or centered text would be drawn into the memory at
                segment width, not into the bitmap. Draw_String_Right_To_Bitmap and
                Draw_String_Centered_To_Bitmap are passed width where they take the bitmap's
                segment; every caller aligns its text left. */

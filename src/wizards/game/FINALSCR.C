@@ -276,7 +276,7 @@ void far Draw_Final_Score_Screen(void)
     /* a framed bar below it, one pixel per 40 points, at most 200 */
     points = total / 40;
     if (points > 200) points = 200;  /* BUG: a Final Score of -80 or less (late years cost points) floods the
-                                      *   screen with the bar's colour. points = total / 40 is capped at 200
+                                      *   screen with the bar's color. points = total / 40 is capped at 200
                                       *   but not kept from going below 0, so the bar's right end, points + 49,
                                       *   lies left of its start at 49, and VGA_Fill_Rectangle fills far
                                       *   beyond it */

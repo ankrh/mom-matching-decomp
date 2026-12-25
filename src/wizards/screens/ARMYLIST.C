@@ -271,7 +271,7 @@ void far Army_List_Draw(void)
     colors[1] = 0x81;
     colors[2] = 0x81;
     Set_Font_Colors(1, colors);
-    Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
+    Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
     Draw_Number_Centered(45, 173, army_gold_upkeep);
     Draw_Number_Centered(45, 183, army_mana_upkeep);
     Draw_Number_Centered(45, 192, army_food_upkeep);
@@ -317,7 +317,7 @@ void far Army_List_Draw(void)
             colors[1] = 0x81;
             colors[2] = 0x81;
             Set_Font_Colors(0, colors);
-            Set_Font_Style_Shadow_Down(0, 0xF, 0, 0);
+            Set_Font_Style_Shadow_Down(0, COLOR_SET_CUSTOM, 0, 0);
             Set_Font_Line_Spacing(0);
             Set_Font_Space_Width(1);
             Draw_String_Centered(x1 + 15, y1 + 37, wizard_records[human_player].heroes[i].name);
@@ -362,12 +362,12 @@ void far Army_List_Draw(void)
         colors[1] = 0x81;
         colors[2] = 0x81;
         Set_Font_Colors(1, colors);
-        Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
+        Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
         String_To_Upper(text_buf);
         Draw_String_Centered(188, 161, text_buf);
         Get_Unit_Enchantment_Names(unit, army_enchantment_names, &num_enchantments);
         if (num_enchantments > 0) {
-            Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
+            Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
             n = num_enchantments;
             if (n > 4)
                 n = 4;

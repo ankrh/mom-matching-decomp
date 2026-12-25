@@ -1,3 +1,7 @@
+/*
+ * The picture of the battlefield: the draw list of terrain, structures, walls, units, vortexes, spells
+ * and missiles, sorted by depth and drawn over the ground.
+ */
 #include "GLOBALS.H"
 int tilexxx_emm_handle;
 int figurex_emm_handle;
@@ -420,7 +424,7 @@ void far Add_Combat_Terrain_Features(void)
 }
 
 /* Adds the combat map's structures to the combat draw list: the outpost, fortress, lair or nature
-   node picture at its centre, a city's houses, then the far and the near sections of the City Walls,
+   node picture at its center, a city's houses, then the far and the near sections of the City Walls,
    Wall of Darkness and Wall of Fire that stand. */
 void far Add_Combat_Structures(void)
 {
@@ -1069,7 +1073,7 @@ void far Clear_Combat_Draw_List(void)
 }
 /*
  * Draws frame frame of figure picture set figure_pictures_idx's picture facing facing (0-7) into
- * work_picture_buf, in player's banner colours, with realm's enchantment outline (none if -1).
+ * work_picture_buf, in player's banner colors, with realm's enchantment outline (none if -1).
  */
 void far Draw_Figure_Picture_To_Bitmap(int figure_pictures_idx, int facing, int player, int realm, int frame)
 {
@@ -1364,7 +1368,7 @@ void far Unused_Combat_Draw_Stub(void)
 /*
  * Draws each battle unit still in combat into its figure_pictures bitmap, which the combat draw list
  * draws for each of its figures: facing its facing square, at its walking, melee or standing frame,
- * coloured as Draw_Figure_Picture_To_Bitmap does, with its picture effect and highlighted under the mouse.
+ * colored as Draw_Figure_Picture_To_Bitmap does, with its picture effect and highlighted under the mouse.
  */
 void far Draw_Battle_Unit_Figure_Bitmaps(void)
 {

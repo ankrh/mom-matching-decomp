@@ -1,3 +1,8 @@
+/*
+ * Overland summoning of heroes and champions, Incarnation and Resurrection; Plane Shift, Floating
+ * Island, Lycanthropy, Wall of Stone and the Spell of Return; and what lasting spells such as Chaos
+ * Rift and Armageddon do each turn.
+ */
 #include "GLOBALS.H"
 
 /*

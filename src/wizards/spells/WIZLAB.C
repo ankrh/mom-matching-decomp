@@ -1,3 +1,7 @@
+/*
+ * A newly learned spell: the scene in the wizard's lab and its place in the spell book; the
+ * Apprentice's spell book, and the choice of the next spell to research.
+ */
 #include "GLOBALS.H"
 int spell_book_mode; /* a SPELL_BOOK_ constant; while the new spell sparkles, its side (0 left, 1 right) */
 int cur_spell_book_page; /* left-hand page of the open pair */
@@ -131,7 +135,7 @@ void far Animate_Spell_Book_Page_Turn(int direction)
 /*
  * Draws the spell book screen's open pair of pages from cur_spell_book_page, with the page arrows
  * when browsing (spell_book_mode 2) and "Choose a new spell to research" when choosing research
- * (0), cycling the spell being researched's colour; also the screen's redraw routine.
+ * (0), cycling the spell being researched's color; also the screen's redraw routine.
  */
 void far Draw_Spell_Book_Screen(void)
 {
@@ -323,7 +327,7 @@ int far Show_Learned_Spell(int spell, int was_researched)
         work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x708);
         work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x145);
         spell_animation = Append_LBX_Entry_To_Space("SPECFX", 49, screen_space);
-        /* the spell's entry as it first appears, all in the highlight colour: name, cost, description */
+        /* the spell's entry as it first appears, all in the highlight color: name, cost, description */
         Far_String_Copy(description, 0, spell_descriptions[side * 4 + j - 1]);
         Create_Blank_Bitmap(129, 37, work_picture_buf1);
         cost = Calculate_Spell_Cost(PLAYER_HUMAN, cur_spell, 0);
@@ -601,7 +605,7 @@ void far Run_Apprentice_Screen(void)
 /*
  * Draws spell book page `page` into bitmap: each spell's name (highlighted if being researched, in
  * other font styles if only learnable), its casting cost and turns, or on the research pages its
- * research cost and turns, and its description, then the page's title, centred for a left page
+ * research cost and turns, and its description, then the page's title, centered for a left page
  * (left_page 1) or a right one.
  */
 void far Draw_Spell_Book_Page(int page, unsigned bitmap, int left_page)
@@ -703,7 +707,7 @@ void far Draw_Spell_Book_Page(int page, unsigned bitmap, int left_page)
         }
     }
     if (spell_book_pages[page].num_spells > 0 || page >= research_spell_book_page) {
-        /* the title's colours */
+        /* the title's colors */
         colors[0] = 0xB8;
         colors[8] = 0x2E;
         colors[1] = 0x37;

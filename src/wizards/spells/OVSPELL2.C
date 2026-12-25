@@ -1,3 +1,8 @@
+/*
+ * Overland spells, second part: Death Wish, Great Unsummoning, Black Wind, Drain Power, Subversion and
+ * Spell Binding, those that change the terrain, Word of Recall, Enchant Road, Spell Ward, Consecration
+ * and Nature Awareness.
+ */
 #include "GLOBALS.H"
 
 /* Sets a hero's three item slots (ITEM_SLOT_ constants) from its unit type's slot kind (a HERO_SLOTS_

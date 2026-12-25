@@ -1,3 +1,7 @@
+/*
+ * Music and digitized sound through the Audio Interface Library (AIL.ASM): starting and stopping the
+ * drivers, playing LBX entries with their timbres, fading, and the BLASTER settings.
+ */
 #include "GLOBALS.H"
 unsigned timbre_size;
 char unused_E8B2[12];

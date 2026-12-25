@@ -1,3 +1,6 @@
+/*
+ * The Mirror: a page on a wizard, with its fame, spell books, retorts and treaties.
+ */
 #include "GLOBALS.H"
 int mirror_wizard;
 int *mirror_book_pictures;    /* pictures, one per spell book, by realm */
@@ -115,7 +118,7 @@ void far Draw_Mirror_Page(void)
     for (i = 1; i < 6; i++)
         font_colors[i] = i + 0xB1;
     Set_Font_Colors(4, font_colors);
-    Set_Font_Style_Shadow_Down(4, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(4, COLOR_SET_CUSTOM, 0, 0);
     Draw_String_Centered(mirror_left + 114, mirror_top + 11, wizard_records[mirror_wizard].name);
     help_regions[14].help_entry = HELP_NONE;
     help_regions[15].help_entry = HELP_NONE;
@@ -123,7 +126,7 @@ void far Draw_Mirror_Page(void)
     help_regions[17].help_entry = HELP_NONE;
     if (mirror_wizard != human_player) {
         relation = (wizard_records[mirror_wizard].relations[human_player] + 100) / 20;
-        Set_Font_Style_Shadow_Down(1, 15, 0, 0);
+        Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
         strcpy(text_buf, "Relations:");
         strcat(text_buf, space);
         strcat(text_buf, relation_treaty_names[relation]);
@@ -165,13 +168,13 @@ void far Draw_Mirror_Page(void)
         help_regions[17].x2 = mirror_left + 159;
         help_regions[17].y2 = mirror_top + 56;
     }
-    Set_Font_Style_Shadow_Down(1, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
     Draw_Number_Right(mirror_left + 31, mirror_top + 75, wizard_records[mirror_wizard].gold);
     Draw_Number_Right(mirror_left + 159, mirror_top + 75, wizard_records[mirror_wizard].mana);
-    Set_Font_Style_Shadow_Down(0, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(0, COLOR_SET_CUSTOM, 0, 0);
     Draw_String(mirror_left + 34, mirror_top + 75, "GP");
     Draw_String(mirror_left + 162, mirror_top + 75, "MP");
-    /* the spell books, 8 pixels apart, centred on the page */
+    /* the spell books, 8 pixels apart, centered on the page */
     i = mirror_num_books * 8 / 2;
     books_left = mirror_left + (90 - i);
     for (i = 0; i < mirror_num_books; i++)
@@ -180,7 +183,7 @@ void far Draw_Mirror_Page(void)
     fame = Wizard_Fame(mirror_wizard);
     if (fame > 0) {
         help_regions[7].help_entry = HELP_ON_FAME;
-        Set_Font_Style_Shadow_Down(2, 15, 0, 0);
+        Set_Font_Style_Shadow_Down(2, COLOR_SET_CUSTOM, 0, 0);
         Draw_Number_Right(mirror_left + 79, mirror_top + 96, fame);
         Draw_String(mirror_left + 85, mirror_top + 96, "Fame");
     }
@@ -200,7 +203,7 @@ void far Draw_Mirror_Page(void)
     if (count > 0) {
         /* "A, B and C.", wrapped to the page's width */
         Set_Text_Shadow_Color(0xEA);
-        Set_Font_Style_Shadow_Down(1, 15, 0, 0);
+        Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
         Set_Font_Space_Width(1);
         strcpy(text_buf, "");
         retorts_left = mirror_left + 13;
@@ -241,9 +244,9 @@ void far Draw_Mirror_Page(void)
         }
         Draw_String(x, y, ".");
     }
-    Set_Font_Style_Shadow_Down(2, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(2, COLOR_SET_CUSTOM, 0, 0);
     Draw_String(mirror_left + 74, mirror_top + 131, "Heroes");
-    Set_Font_Style_Shadow_Down(1, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
     count = 0;
     for (i = 0; i < MAX_HIRED_HEROES; i++) {
         hero_unit = wizard_records[mirror_wizard].heroes[i].unit_idx;
@@ -273,7 +276,7 @@ void far Load_Mirror_Pictures(void)
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(20);
     mirror_book_pictures = Near_Allocate_Next(40);
-    /* LILWIZ holds each portrait in the 5 banner colours */
+    /* LILWIZ holds each portrait in the 5 banner colors */
     wizard_portrait_pictures[0] = Load_LBX_Entry_Into_Space("LILWIZ",
         wizard_records[mirror_wizard].portrait * 5 + wizard_records[mirror_wizard].banner, screen_space);
     for (i = 0; i < 18; i++)

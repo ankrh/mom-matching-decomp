@@ -1,3 +1,7 @@
+/*
+ * What a square of the overland map is and gives: tests of its terrain, and the food, production,
+ * gold, power and unit cost cuts that it brings a city.
+ */
 #include "GLOBALS.H"
 /* Lifts Corruption from a square: clears its SQUARE_CORRUPTION flag. */
 void far Remove_Corruption(int x, int y, int plane)
@@ -104,7 +108,7 @@ int far Square_Gold_Bonus(int x, int y, int plane)
                     on_river = 1;
             } else if (y + dy >= 0 && y + dy < MAP_HEIGHT) {
                 /* BUG: x + dx is not wrapped, so for a city in the map's first or last column the
-                   neighbour across the edge is read as the square at the other end of the row above
+                   neighbor across the edge is read as the square at the other end of the row above
                    or below (or a word off the map): the city may gain or miss the 10% for the shore */
                 if (Square_Is_Sailable(x + dx, y + dy, plane))
                     by_water = 1;

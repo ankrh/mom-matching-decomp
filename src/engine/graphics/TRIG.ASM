@@ -1,8 +1,8 @@
-; Segment at file offset 0x17A00, written in assembly (ASSEMBLY.md: files written in assembly).
 ; Whole-degree trigonometry by table (Vector_Angle the angle of a vector, Scale_By_Cosine and Scale_By_Sine
 ; a length times its cosine and sine), and the drawing of a bitmap mapped onto a four-sided shape
-; on the off-screen page of the unchained 256-colour screen (Draw_Quad_Strip, and Draw_Quad_Remap_Strip, which
-; also draws colours E8h-FFh as remaps of the pixels beneath, for remap pictures), for Draw_Bitmap_Quad.
+; on the off-screen page of the unchained 256-color screen (Draw_Quad_Strip, and Draw_Quad_Remap_Strip, which
+; also draws colors E8h-FFh as remaps of the pixels beneath, for remap pictures), for Draw_Bitmap_Quad.
+; Written in assembly (ASSEMBLY.md: files written in assembly).
 
         INCLUDE HARDWARE.INC
         INCLUDE TYPES.INC
@@ -13,7 +13,7 @@ _DATA   SEGMENT WORD PUBLIC 'DATA'
         PUBLIC  _quad_plane_masks
         db      0, 0                            ; unused
 _quad_plane_masks db      SC_MAP_PLANE0, SC_MAP_PLANE1, SC_MAP_PLANE2, SC_MAP_PLANE3 ; planes 0 to 3
-        EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
+        EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 color-remap tables, 256 bytes each
 _DATA   ENDS
 
 TRIG_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -602,7 +602,7 @@ _Scale_By_Sine ENDP
 ; each column right moves the column's top on the page by col_dst_step and its fraction, its
 ; start in the bitmap by col_src_step and its fractions, and its height by col_rows_step / 256.
 ; A step's fraction is in 1/256 and adds its extra amount (col_dst_extra, col_src_extra1 and so
-; on) each time it carries; the column fractions start at one half. Colour 0 is transparent. A
+; on) each time it carries; the column fractions start at one half. Color 0 is transparent. A
 ; pixel is written only where clip_lo <= its page offset + 1 < clip_hi. A column is drawn only
 ; once skip_columns, counted down by one a column, is below 0: the first skip_columns + 1 columns
 ; are stepped through but not drawn, none for a negative skip_columns. A column less than 1 row
@@ -710,7 +710,7 @@ dq_column:
         mov     dx, 0
         mov     bx, 0
 
-        ; Copy the bitmap's pixel unless it is colour 0 or outside the clip, which is compared
+        ; Copy the bitmap's pixel unless it is color 0 or outside the clip, which is compared
         ; with the page offset + 1
 dq_row:
         lodsb
@@ -817,11 +817,11 @@ _Draw_Quad_Strip ENDP
 ;                    int row_src_extra2, int skip_columns, unsigned clip_lo, unsigned clip_hi)
 ;
 ; Draws one strip of a remap picture mapped onto a four-sided shape on the page at segment
-; draw_page_seg, for Draw_Bitmap_Quad: as Draw_Quad_Strip, but its remap colours shade the
+; draw_page_seg, for Draw_Bitmap_Quad: as Draw_Quad_Strip, but its remap colors shade the
 ; pixels beneath.
 ;
-; Takes the same arguments as Draw_Quad_Strip and draws the same way, but a colour PIC_REMAP-FFh
-; replaces the pixel beneath by its entry in colour-remap table (colour - PIC_REMAP) at
+; Takes the same arguments as Draw_Quad_Strip and draws the same way, but a color PIC_REMAP-FFh
+; replaces the pixel beneath by its entry in color-remap table (color - PIC_REMAP) at
 ; remap_tables_seg (shadows, tints), so each column also selects its plane for reading.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags and columns (to 0); saves SI, DI, ES and
@@ -912,7 +912,7 @@ dqr_column:
         js      dqr_draw_column
         jmp     near ptr dqr_column_done
 
-        ; Read from this column's plane, for the pixels that remap colours change
+        ; Read from this column's plane, for the pixels that remap colors change
 dqr_draw_column:
         mov     dx, GC_INDEX
         mov     al, GC_READ_MAP
@@ -950,8 +950,8 @@ dqr_draw_column:
         mov     dx, 0
         mov     bx, 0
 
-        ; Copy the bitmap's pixel unless it is colour 0 or outside the clip, which is compared
-        ; with the page offset + 1; remap colours go to dqr_remap
+        ; Copy the bitmap's pixel unless it is color 0 or outside the clip, which is compared
+        ; with the page offset + 1; remap colors go to dqr_remap
 dqr_row:
         lodsb
         dec     si                              ; read only: the row steps move SI
@@ -988,7 +988,7 @@ dqr_row_stepped:
         jmp     short dqr_column_done
         db      90h                             ; TASM's pad after a short forward jump
 
-        ; Remap colour: DS = its table, remap_tables_seg + (colour - PIC_REMAP) * 16 paragraphs
+        ; Remap color: DS = its table, remap_tables_seg + (color - PIC_REMAP) * 16 paragraphs
         ; (256 bytes); replace the pixel beneath by its entry in the table
 dqr_remap:
         sub     al, PIC_REMAP

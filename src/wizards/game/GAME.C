@@ -1,3 +1,7 @@
+/*
+ * WIZARDS.EXE's start and the loop that runs one screen after another; screen fades, the sounds of
+ * buttons and warnings, and random choices by weight. The globals the programs share are defined here.
+ */
 #include <dos.h>
 #include "TYPES.H"
 /* The globals the programs share, a header for each part of the game. */
@@ -120,7 +124,7 @@ void far main(void)
     Allocate_Game_Data(0x11F8);
     Load_Game(AUTOSAVE_SLOT);
     Load_Game_Resources();
-    /* Pseudo-registers: EMS function 59h called in the routine itself (ASSEMBLY.md). Subfunction 1 gives
+    /* Pseudo-registers: EMS function 0x59 called in the routine itself (ASSEMBLY.md). Subfunction 1 gives
        the unallocated raw pages in BX; the overlays get them all, once a handle "OVERXYZ" has taken and
        released them. */
     _AX = 0x5901;

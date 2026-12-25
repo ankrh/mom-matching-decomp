@@ -1,5 +1,9 @@
+/*
+ * Drawing the combat screen: the battlefield, buttons, active unit panel, the wizard's casting stats
+ * and the units' damage bars.
+ */
 #include "GLOBALS.H"
-/* [banner * 4 + n]: font colours 1-4 for a name in the combat status bar; banner 5 neutral */
+/* [banner * 4 + n]: font colors 1-4 for a name in the combat status bar; banner 5 neutral */
 char banner_font_colors[24] = {
     0x61, 0x62, 0x63, 0x64,
     0x42, 0x43, 0x44, 0x45,
@@ -12,7 +16,7 @@ char banner_font_colors[24] = {
 /*
  * Redraws the whole combat screen: the battlefield, the buttons, each side's combat enchantment
  * icons (the human's on the right), the opponent's name ("Monsters", "Raiders", the city or the
- * lair) and the human wizard's in their banner colours, the casting stats, the active unit's panel
+ * lair) and the human wizard's in their banner colors, the casting stats, the active unit's panel
  * (or "All units are immobilized..."); then steps the vortex, tile spell, cursor and mud animations.
  */
 void far Draw_Combat_Screen(void)
@@ -83,7 +87,7 @@ void far Draw_Combat_Screen(void)
             colors[i] = banner_font_colors[wizard_records[combat_opponent].banner * 4 + i - 1];
         }
         Set_Font_Colors(4, colors);
-        Set_Font_Style_Shadow_Down(4, 15, 0, 0);
+        Set_Font_Style_Shadow_Down(4, COLOR_SET_CUSTOM, 0, 0);
         Set_Text_Shadow_Color(0xF1);
         if (combat_opponent != PLAYER_NEUTRAL) {
             Draw_String_Centered(40, 168, wizard_records[combat_opponent].name);
@@ -99,7 +103,7 @@ void far Draw_Combat_Screen(void)
                 colors[i] = banner_font_colors[wizard_records[combat_opponent].banner * 4 + i - 1];
             }
             Set_Font_Colors(4, colors);
-            Set_Font_Style_Shadow_Down(4, 15, 0, 0);
+            Set_Font_Style_Shadow_Down(4, COLOR_SET_CUSTOM, 0, 0);
             Set_Text_Shadow_Color(0xF1);
             if (combat_opponent != PLAYER_NEUTRAL) {
                 Draw_String_Centered(40, 168, wizard_records[combat_opponent].name);
@@ -133,7 +137,7 @@ void far Draw_Combat_Screen(void)
                 colors[i] = banner_font_colors[combat_opponent * 4 + i - 1];
             }
             Set_Font_Colors(4, colors);
-            Set_Font_Style_Shadow_Down(4, 15, 0, 0);
+            Set_Font_Style_Shadow_Down(4, COLOR_SET_CUSTOM, 0, 0);
             Set_Text_Shadow_Color(0xF1);
             Draw_String_Centered(40, 167, text_buf + name_start);
             break;
@@ -143,7 +147,7 @@ void far Draw_Combat_Screen(void)
         colors[i] = banner_font_colors[wizard_records[human_player].banner * 4 + i - 1];
     }
     Set_Font_Colors(4, colors);
-    Set_Font_Style_Shadow_Down(4, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(4, COLOR_SET_CUSTOM, 0, 0);
     Set_Text_Shadow_Color(0xF1);
     Draw_String_Centered(278, 167, wizard_records[human_player].name);
     Draw_Combat_Casting_Stats();
@@ -159,7 +163,7 @@ void far Draw_Combat_Screen(void)
             colors[1] = 0xF3;
             Set_Font_Colors(0, colors);
             Set_Text_Shadow_Color(0xE3);
-            Set_Font_Style_Shadow_Down(0, 15, 0, 0);
+            Set_Font_Style_Shadow_Down(0, COLOR_SET_CUSTOM, 0, 0);
             Set_Font_Line_Spacing(1);
             Draw_Wrapped_Text(84, 167, 58, "All units are immobilized. Select an action.", ALIGN_LEFT);
         }
@@ -184,7 +188,7 @@ void far Draw_Combat_Screen(void)
     }
 }
 /*
- * Draws the active unit's panel in the combat status bar: its figure centred in a 32x25 box (outlined
+ * Draws the active unit's panel in the combat status bar: its figure centered in a 32x25 box (outlined
  * if its unit type has Invisibility), its Melee, Range and Moves, its hero or unit type name and its
  * damage bar; with no active unit (a Magic Vortex being moved) the vortex and "Move Magic Vortex 1 Space".
  */
@@ -225,7 +229,7 @@ void far Draw_Active_Unit_Panel(void)
         colors[1] = 0xF3;
         Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(0xE3);
-        Set_Font_Style_Shadow_Down(0, 15, 0, 0);
+        Set_Font_Style_Shadow_Down(0, COLOR_SET_CUSTOM, 0, 0);
         Set_Font_Space_Width(1);
         owner = unit_list[unit_idx].owner;
         hero_slot = unit_list[unit_idx].hero_idx;
@@ -252,7 +256,7 @@ void far Draw_Active_Unit_Panel(void)
         colors[1] = 0xF3;
         Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(0xE3);
-        Set_Font_Style_Shadow_Down(0, 15, 0, 0);
+        Set_Font_Style_Shadow_Down(0, COLOR_SET_CUSTOM, 0, 0);
         Set_Font_Space_Width(1);
         Draw_String(115, 172, "Move");
         Draw_String(115, 178, "Magic");
@@ -262,7 +266,7 @@ void far Draw_Active_Unit_Panel(void)
 }
 /*
  * Draws the combat screen's six buttons (Spell, Wait, Info, Auto, Flee, Done): in auto combat all but
- * Auto greyed; else Spell greyed unless the wizard or the active unit (with Moves left) can cast,
+ * Auto grayed; else Spell grayed unless the wizard or the active unit (with Moves left) can cast,
  * Info unless combat effects exist.
  */
 void far Draw_Combat_Buttons(void)
@@ -277,7 +281,7 @@ void far Draw_Combat_Buttons(void)
         Draw_Picture(144, 188, combat_flee_button_disabled);
     } else {
         /* LATENT BUG: while the human player moves their Magic Vortex, the Spell button would be
-           greyed or not by whatever lies before the battle unit table. Player_Move_Vortex sets
+           grayed or not by whatever lies before the battle unit table. Player_Move_Vortex sets
            active_battle_unit to -1, so this reads battle_units[-1]; nothing sets it off, as the
            vortex moves only from Start_Combat_Turn, which has just set wizard_can_cast to 1. */
         if ((battle_units[active_battle_unit].moves > 0
@@ -322,7 +326,7 @@ void far Draw_Combat_Casting_Stats(void)
     colors[1] = 0xF3;
     Set_Font_Colors(0, colors);
     Set_Text_Shadow_Color(0xE3);
-    Set_Font_Style_Shadow_Down(0, 0x0F, 0, 0);
+    Set_Font_Style_Shadow_Down(0, COLOR_SET_CUSTOM, 0, 0);
     Draw_Number_Right(236, 172, wizard_records[human_player].combat_skill_left);
     Draw_String(200, 172, "Skill:");
     Draw_Number_Right(236, 181, wizard_records[human_player].mana);
@@ -366,7 +370,7 @@ void far Draw_Active_Unit_Stats(void)
     colors[1] = 0xF3;
     Set_Font_Colors(0, colors);
     Set_Text_Shadow_Color(0xE3);
-    Set_Font_Style_Shadow_Down(0, 0x0F, 0, 0);
+    Set_Font_Style_Shadow_Down(0, COLOR_SET_CUSTOM, 0, 0);
     icon = Battle_Unit_Melee_Icon(active_battle_unit);
     if (icon != -1) {
         strength = battle_units[active_battle_unit].melee;
@@ -450,7 +454,7 @@ void far Build_Combat_Draw_List(void)
 }
 
 /* Draws battle unit `battle_unit`'s damage bar: a line from (x, y) up to 20 pixels long for the
-   share of its figures' Hit Points it has left, coloured by that length. */
+   share of its figures' Hit Points it has left, colored by that length. */
 void far Draw_Damage_Bar(int battle_unit, int x, int y)
 {
     int bar_length;

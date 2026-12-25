@@ -1,3 +1,7 @@
+/*
+ * Overland spells, first part: those that strike units and cities, Cruel Unminding, Chaos Channels,
+ * Warp Node, Stasis, Nature's Cures, Move Fortress, Earthquake and Nature's Wrath.
+ */
 #include "GLOBALS.H"
 int ai_refresh_needed; /* 1: the spell just cast reused the scratch memory or changed units; AI rebuilds its tables */
 char unused_C9F2[2];
@@ -266,9 +270,9 @@ int far Apply_Call_The_Void(int city)
 }
 
 /*
- * Whether caster's overland spell gets through city's defences: Consecration bars Death and Chaos,
+ * Whether caster's overland spell gets through city's defenses: Consecration bars Death and Chaos,
  * each Spell Ward its realm, and Nightshade (100 strength each) may dispel it. Returns 1 if it gets
- * through, else 0; with show_message, Show_Overland_Fizzle_Message tells of each defence that stops it.
+ * through, else 0; with show_message, Show_Overland_Fizzle_Message tells of each defense that stops it.
  */
 int far Spell_Passes_City_Defenses(int spell, int city, int caster, int show_message)
 {

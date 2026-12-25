@@ -1,33 +1,33 @@
 /*
- * The palette: the shadow copy of the VGA DAC that the game draws with, its colour-remap tables,
- * and colour cycling.
+ * The palette: the shadow copy of the VGA DAC that the game draws with, its color-remap tables,
+ * and color cycling.
  *
- * The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue (0-63 each) for the
+ * The shadow palette lives in segment palette_seg: 0x300 bytes of red, green, blue (0-63 each) for the
  * 256 DAC entries, then one flag byte per entry, 1 where the entry has changed since the DAC was
- * last loaded (palette_flags_seg = palette_seg + 30h addresses the flags from offset 0). Apply_Palette (0xF7E0)
+ * last loaded (palette_flags_seg = palette_seg + 0x30 addresses the flags from offset 0). Apply_Palette
  * writes the flagged entries to the DAC during vertical retrace and clears the flags, so most
  * routines here only change the shadow and flag what they changed. saved_palette_seg holds a saved copy of
- * the 300h colour bytes.
+ * the 0x300 color bytes.
  */
 #include "GLOBALS.H"
 
 #include "HARDWARE.H"
 
-int color_cycle_step; /* colour units (0-63) moved per call */
-int color_cycle_pos; /* colour value (0-63) of the component that changes most */
-int color_cycle_dir = -1; /* -1 restart at first colour, 0 toward second end, 1 back toward first */
+int color_cycle_step; /* color units (0-63) moved per call */
+int color_cycle_pos; /* color value (0-63) of the component that changes most */
+int color_cycle_dir = -1; /* -1 restart at first color, 0 toward second end, 1 back toward first */
 
 /*
- * Loads palette number palette (entry palette + 2 of FONTS.LBX) and copies its colours first..last
+ * Loads palette number palette (entry palette + 2 of FONTS.LBX) and copies its colors first..last
  * (all 256 if first is -1) into the shadow palette, then flags that range for the DAC.
- * The entry (palette_data_seg) holds the 300h colour bytes, from paragraph 30h the tables color_sets_seg,
- * palette_table_40_seg and cursor_shapes_seg, and from paragraph 150h the remap specifications remap_specs_seg.
+ * The entry (palette_data_seg) holds the 0x300 color bytes, from paragraph 0x30 the tables color_sets_seg,
+ * palette_table_40_seg and cursor_shapes_seg, and from paragraph 0x150 the remap specifications remap_specs_seg.
  * Every caller passes only palette and -1, leaving last unset, so GLOBALS.H declares it without parameters.
  */
 void far Load_Palette(int palette, int first, int last)
 {
     int count, start;
-    /* Load the entry and point the tables that follow its colours. */
+    /* Load the entry and point the tables that follow its colors. */
     palette_data_seg = Load_LBX_Entry_Into_Space(font_file_name, palette + 2, palette_buffer_seg);
     color_sets_seg = palette_data_seg + 0x30;
     palette_table_40_seg = color_sets_seg + 0x10;
@@ -40,7 +40,7 @@ void far Load_Palette(int palette, int first, int last)
     asm push di
     asm push es
     asm push ds
-    /* SI = DI = start * 3, the entry's colours; BX = its changed flag after the colours. */
+    /* SI = DI = start * 3, the entry's colors; BX = its changed flag after the colors. */
     asm mov di, start
     asm mov bx, di
     asm add bx, DAC_BYTES
@@ -81,7 +81,7 @@ same3:
     asm pop es
     asm pop di
     asm pop si
-    /* Rebuild the font colours from the new tables, then flag the whole range for the DAC
+    /* Rebuild the font colors from the new tables, then flag the whole range for the DAC
        anyway. */
     Set_Font(0, 0);
     if (first == -1) Flag_Palette_Range(0, 255);
@@ -89,10 +89,10 @@ same3:
 }
 
 /*
- * Builds colour-remap table 0 (remap_tables_seg), the shade Draw_Rectangle_Effect's mode 3 darkens
- * with: each colour flagged in the shadow palette maps to the flagged entry nearest that colour
- * shaded 50% toward black, and the table's other bytes stay as they were. Callers flag the colours
- * to shade (most often 0-DFh) just before.
+ * Builds color-remap table 0 (remap_tables_seg), the shade Draw_Rectangle_Effect's mode 3 darkens
+ * with: each color flagged in the shadow palette maps to the flagged entry nearest that color
+ * shaded 50% toward black, and the table's other bytes stay as they were. Callers flag the colors
+ * to shade (most often 0-0xDF) just before.
  */
 void far Build_Shade_Remap_Table(void)
 {
@@ -100,9 +100,9 @@ void far Build_Shade_Remap_Table(void)
 }
 
 /*
- * Builds all 24 colour-remap tables for the loaded palette: table 0 the shade (50% black), tables
+ * Builds all 24 color-remap tables for the loaded palette: table 0 the shade (50% black), tables
  * 1-23 tinted by their specification in remap_specs_seg, 4 bytes each: red, green, blue, percent.
- * As in Build_Shade_Remap_Table, a percent of 1-99 remaps only the colours flagged in the shadow
+ * As in Build_Shade_Remap_Table, a percent of 1-99 remaps only the colors flagged in the shadow
  * palette, onto flagged entries.
  */
 void far Build_Remap_Tables(void)
@@ -118,7 +118,7 @@ void far Build_Remap_Tables(void)
     }
 }
 
-/* Builds colour-remap tables first..last (either order) as Build_Remap_Tables does. */
+/* Builds color-remap tables first..last (either order) as Build_Remap_Tables does. */
 void far Build_Remap_Table_Range(int first, int last)
 {
     int table;
@@ -185,13 +185,13 @@ void far Unused_Blacken_Palette_Range(int first, int last)
     asm pop es
 }
 
-/* Saves the shadow palette's colours (300h bytes, not the flags) in saved_palette_seg. */
+/* Saves the shadow palette's colors (0x300 bytes, not the flags) in saved_palette_seg. */
 void far Unused_Save_Palette(void)
 {
     Far_Copy(0, saved_palette_seg, 0, palette_seg, 0x300);
 }
 
-/* Restores the shadow palette's colours from the copy Unused_Save_Palette saved and flags all 256 entries. */
+/* Restores the shadow palette's colors from the copy Unused_Save_Palette saved and flags all 256 entries. */
 void far Unused_Restore_Palette(void)
 {
     Far_Copy(0, palette_seg, 0, saved_palette_seg, 0x300);
@@ -199,7 +199,7 @@ void far Unused_Restore_Palette(void)
 }
 
 /*
- * Copies count colours (3 bytes each: red, green, blue, 0-63) from colors into the shadow palette
+ * Copies count colors (3 bytes each: red, green, blue, 0-63) from colors into the shadow palette
  * from entry first on, and flags those entries for the DAC.
  */
 void far Unused_Set_Palette_Colors(int first, int count, unsigned char *colors)
@@ -212,14 +212,14 @@ void far Unused_Set_Palette_Colors(int first, int count, unsigned char *colors)
     Flag_Palette_Range(first, first + count - 1);
 }
 
-/* Restarts colour cycling: the next Cycle_Palette_Color starts from the first colour of its gradient. */
+/* Restarts color cycling: the next Cycle_Palette_Color starts from the first color of its gradient. */
 void far Reset_Color_Cycle(void)
 {
     color_cycle_dir = -1;
 }
 
 /*
- * Sets DAC entry dac_entry, through the BIOS rather than the shadow palette, to the next colour of the
+ * Sets DAC entry dac_entry, through the BIOS rather than the shadow palette, to the next color of the
  * gradient (r1, g1, b1)..(r2, g2, b2) (0-63 each), cycling back and forth step units per call.
  */
 void far Cycle_Palette_Color(int dac_entry, int r1, int g1, int b1, int r2, int g2, int b2, int step)
@@ -250,9 +250,9 @@ void far Cycle_Palette_Color(int dac_entry, int r1, int g1, int b1, int r2, int 
         case 2: color_cycle_pos = b1; break;
         }
     }
-    /* LATENT BUG: a gradient whose two ends are the same colour would stop the game with a
+    /* LATENT BUG: a gradient whose two ends are the same color would stop the game with a
        divide error. dr, dg and db are then all 0, main_component is 0 and r2 - r1 is the
-       divisor; every caller passes two different colours. */
+       divisor; every caller passes two different colors. */
     switch (main_component) {
     case 0:
         red = color_cycle_pos;
@@ -275,7 +275,7 @@ void far Cycle_Palette_Color(int dac_entry, int r1, int g1, int b1, int r2, int 
     case 1: Step_Color_Cycle(&g1, &g2); break;
     case 2: Step_Color_Cycle(&b1, &b2); break;
     }
-    /* Assembly: BIOS call, int 10h set-DAC with mov dh, dl in the inline assembler's 88 encoding. */
+    /* Assembly: BIOS call, int 0x10 set-DAC with mov dh, dl in the inline assembler's 88 encoding. */
     /* BIOS: set DAC entry BX = dac_entry to red DH, green CH, blue CL. */
     asm mov dx, red
     asm mov dh, dl
@@ -337,14 +337,14 @@ void far Unused_Fill_Palette_Gradient(int first, int count, int r1, int g1, int 
 {
     int data_seg; /* DS, stored but not used */
     int red, green, blue;
-    int offset; /* the entry's first colour byte */
+    int offset; /* the entry's first color byte */
     int i;
     /* Assembly: DS copy (ASSEMBLY.md). */
     asm mov ax, ds
     asm mov data_seg, ax
     for (i = 0; i < count; i++) {
         /* LATENT BUG: a gradient of one entry would stop the game with a divide error. Each
-           colour is divided by count - 1, which is 0 for a count of 1; nothing calls
+           color is divided by count - 1, which is 0 for a count of 1; nothing calls
            Unused_Fill_Palette_Gradient. */
         red = (r2 - r1) * i / (count - 1) + r1;
         green = (g2 - g1) * i / (count - 1) + g1;

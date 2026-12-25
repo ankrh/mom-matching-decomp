@@ -1,3 +1,6 @@
+/*
+ * The Road Building screen, where the human player plots a road for a group's Engineers.
+ */
 #include "GLOBALS.H"
 int road_construction_total;
 int unused_road_builder_unit; /* the group's last unit with Construction (else its first); set but never read */
@@ -191,7 +194,7 @@ void far Draw_Road_Building_Panel(void)
     Draw_String_Centered(280, 90, "Building");
     colors[0] = 8; colors[1] = 0xA1; colors[2] = 0xA1;
     Set_Font_Colors(1, colors);
-    Set_Font_Style_Shadow_Down(1, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
     Set_Text_Shadow_Color(0x94);
     strcpy(text_buf, "");
     if (road_turns == -1)
@@ -208,7 +211,7 @@ void far Draw_Road_Building_Panel(void)
     Draw_Wrapped_Text(250, 106, 60, text_buf, ALIGN_LEFT);
 }
 
-/* Draws the planned road on the map, square centre to square centre, in 4 colors that cycle each frame
+/* Draws the planned road on the map, square center to square center, in 4 colors that cycle each frame
    (another 4 if road_turns is -1, blocked by water); a step to view column 29 is left undrawn. */
 void far Draw_Road_Path(void)
 {
@@ -234,7 +237,7 @@ void far Draw_Road_Path(void)
     if (start_col < -30) /* wrap around the world */
         start_col = start_col + MAP_WIDTH;
     start_row = road_start_y - map_view_y;
-    from_x = start_col * 20; /* the screen point of the start square's centre */
+    from_x = start_col * 20; /* the screen point of the start square's center */
     from_y = start_row * 18 + 20;
     from_x += center_x;
     from_y += center_y;

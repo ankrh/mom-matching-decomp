@@ -1,3 +1,7 @@
+/*
+ * Leaving the game, with a message or the memory report, or for another of the game's programs; and
+ * text written straight to the text-mode screen.
+ */
 #include "GLOBALS.H"
 
 #include "HARDWARE.H"
@@ -5,7 +9,7 @@
 unsigned worst_free_kb = 64000; /* lowest DOS largest free block seen, in KB */
 
 /*
- * Quit_With_Memory_Report: Leaves the game with the memory report, "Data Free: n bytes   Memory Free: nk
+ * Leaves the game with the memory report, "Data Free: n bytes   Memory Free: nk
  * Worst Free: nk   EMM: n blocks": the near heap's free bytes (coreleft), DOS's largest free
  * block now and at its lowest (worst_free_kb), and reserved_emm_left. Does not return.
  */
@@ -40,7 +44,7 @@ void far Quit_With_Memory_Report(void)
 }
 
 /*
- * Quit_With_Message: Leaves the game with a message: stops the music, shuts the mouse and sound drivers
+ * Leaves the game with a message: stops the music, shuts the mouse and sound drivers
  * down, frees the EMM handles, goes back to text mode and prints message (which needs five bytes
  * of room after its NUL, see Exit_With_Message). Does not return.
  */
@@ -56,7 +60,7 @@ void far Quit_With_Message(char *message)
 }
 
 /*
- * Unused_Quit_With_Number: Leaves the game as Quit_With_Message does, with value in decimal as its message. Does not
+ * Leaves the game as Quit_With_Message does, with value in decimal as its message. Does not
  * return.
  */
 void far Unused_Quit_With_Number(int value)
@@ -74,7 +78,7 @@ void far Unused_Quit_With_Number(int value)
 }
 
 /*
- * Run_Game_Program: Runs another of the game's programs (such as MAGIC.EXE or WIZARDS.EXE) in this one's
+ * Runs another of the game's programs (such as MAGIC.EXE or WIZARDS.EXE) in this one's
  * place: shuts the game down, then runs name with arguments arg1 to arg3 (execl); should DOS not
  * run it, quits with "Error- game file <name> could not be found". Does not return.
  */
@@ -114,7 +118,7 @@ void far Run_Game_Program(char *name, char *arg1, char *arg2, char *arg3)
 }
 
 /*
- * Update_Worst_Free: Keeps the memory report's "Worst Free", the low-water mark of DOS's largest free
+ * Keeps the memory report's "Worst Free", the low-water mark of DOS's largest free
  * block: lowers worst_free_kb (KB) to Dos_Free_KB's value when that is smaller.
  */
 void far Update_Worst_Free(void)
@@ -126,9 +130,9 @@ void far Update_Worst_Free(void)
 }
 
 /*
- * Unused_Quit_With_Text_Screen: Leaves the game as Quit_With_Message does, showing the text screen in file
+ * Leaves the game as Quit_With_Message does, showing the text screen in file
  * name first. The file is 82-byte records, each a column word and 80 bytes of text: a first byte below 16 sets
- * the foreground colour to it and the background to the second byte; 16 goes back to the top
+ * the foreground color to it and the background to the second byte; 16 goes back to the top
  * row; 17 is a blank row; any other is text for the next row. Does not return.
  */
 void far Unused_Quit_With_Text_Screen(char *name)
@@ -154,8 +158,8 @@ void far Unused_Quit_With_Text_Screen(char *name)
         fread(&column, 2, 1, file);
         fread(text, 80, 1, file);
         /* LATENT BUG: a row beginning with a character 128-255 (such as a box-drawing one) would
-           not be shown, and the rows after it would get wrong colours. text is signed char, so
-           text[0] < 16 takes such a row for a colour record. Nothing calls this routine. */
+           not be shown, and the rows after it would get wrong colors. text is signed char, so
+           text[0] < 16 takes such a row for a color record. Nothing calls this routine. */
         if (text[0] < 16) {
             color = text[0];
             background = text[1];
@@ -177,7 +181,7 @@ void far Unused_Quit_With_Text_Screen(char *name)
 }
 
 /*
- * Text_Mode_Print: Prints text at (column 0-79, row 0-24) straight into text-mode screen memory
+ * Prints text at (column 0-79, row 0-24) straight into text-mode screen memory
  * (TEXT_SEGMENT) in foreground color 0-15 on background 0-7 (8-15 blinks); text_seg is the
  * text's segment, 0 for DS. Neither moves the cursor nor wraps: past column 79 it runs on into
  * the next row.
@@ -190,7 +194,7 @@ void far Text_Mode_Print(int column, int row, int color, int background, char *t
         asm mov ax, ds
         asm mov text_seg, ax
     }
-    /* The attribute: background colour in the high nibble, foreground in the low. */
+    /* The attribute: background color in the high nibble, foreground in the low. */
     asm mov ax, background
     asm shl ax, 1
     asm shl ax, 1

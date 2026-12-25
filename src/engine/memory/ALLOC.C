@@ -1,3 +1,7 @@
+/*
+ * Memory allocation: the near buffer, handed out in order and freed back to a mark, and spaces from
+ * the far heap, whose blocks are allocated the same way.
+ */
 #include <dos.h>
 #include "GLOBALS.H"
 unsigned near_buffer_saved_used;

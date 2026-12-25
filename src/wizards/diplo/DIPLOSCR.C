@@ -1,3 +1,7 @@
+/*
+ * The diplomacy screen: the other wizard's portrait and mood, and the human player's menus of
+ * treaties, threats, tribute and spell exchange.
+ */
 #include "GLOBALS.H"
 int num_allies;
 int *ally_list; /* wizard indexes of the diplomacy wizard's allies */

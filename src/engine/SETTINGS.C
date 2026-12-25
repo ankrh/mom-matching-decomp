@@ -1,3 +1,6 @@
+/*
+ * The settings screen, and the MAGIC.SET file that holds the settings and the Hall of Fame.
+ */
 #include "GLOBALS.H"
 int settings_control;
 char unused_C982[4];
@@ -223,7 +226,7 @@ void far Draw_Settings_Screen(void)
     Draw_String(208, 147, "Show Node Owners");
     Draw_String(208, 158, "Expanding Help");
     Set_Font_Colors(3, heading_colors);
-    Set_Font_Style_Shadow_Down(3, 0xF, 0x2D);
+    Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM, 0x2D);
     Draw_String(31, 42, "Sound and Music");
     Draw_String(31, 92, "Messages");
     Draw_String(192, 42, "Combat");

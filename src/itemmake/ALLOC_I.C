@@ -1,3 +1,7 @@
+/*
+ * ITEMMAKE.EXE's own version of ALLOC.C, a little different from the other programs': the near buffer
+ * and the spaces from the far heap.
+ */
 #include <dos.h>
 #include "GLOBALS.H"
 unsigned near_buffer_saved_used;           /* byte offset into near_buffer saved by Near_Allocate_Mark */

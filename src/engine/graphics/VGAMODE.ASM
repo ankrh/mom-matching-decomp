@@ -1,5 +1,5 @@
-; Segment at file offset 0xB980, written in assembly (ASSEMBLY.md: files written in assembly).
-; Switches the VGA into the game's unchained 320x200, 256-colour mode.
+; Switches the VGA into the game's unchained 320x200, 256-color mode.
+; Written in assembly (ASSEMBLY.md: files written in assembly).
 
         INCLUDE HARDWARE.INC
 
@@ -16,7 +16,7 @@ VGAMODE_TEXT SEGMENT WORD PUBLIC 'CODE'
 ; Sets BIOS mode 13h and then unchains it: the 256 KB of video memory become four planes of
 ; 64 KB, each byte of segment A000h addressing one byte in every plane (planar, "mode X"
 ; addressing), so the game can draw to an off-screen page and write up to four pixels at once.
-; Clears all four planes to colour 0.
+; Clears all four planes to color 0.
 ;
 ; Takes no arguments, returns nothing. Changes AX, CX, DX and the direction flag (cleared);
 ; saves SI, DI, ES and DS. Leaves the sequencer's index at its map mask register, so that a

@@ -1,3 +1,7 @@
+/*
+ * A unit's figures as the unit view shows them, the names of its enchantments and turning one off, and
+ * the units that drown when a Wind Walking unit no longer carries them.
+ */
 #include "GLOBALS.H"
 /* Fills a battle unit record with a unit type's own stats, without bonuses or penalties, for
    the city's build screen to show a unit it can build. */

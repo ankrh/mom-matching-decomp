@@ -1,5 +1,5 @@
-; Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: files written in assembly).
 ; DOS file services: searching a directory for files, and the free space on the current drive.
+; Written in assembly (ASSEMBLY.md: files written in assembly).
 
         INCLUDE HARDWARE.INC
 

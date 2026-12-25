@@ -1,3 +1,7 @@
+/*
+ * The movement paths of groups on the overland map: finding the cheapest by a group's move types, and
+ * keeping the computer wizards' paths from turn to turn.
+ */
 #include "GLOBALS.H"
 int unused_path_cache_hits;
 int unused_path_cache_misses;

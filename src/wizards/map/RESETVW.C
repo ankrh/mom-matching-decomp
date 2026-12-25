@@ -1,3 +1,6 @@
+/*
+ * Readying the overland view for play after a game is loaded.
+ */
 #include "GLOBALS.H"
 /* Readies the overland view for play after a game is loaded: places the main screen's group grid,
    marks that no combat is under way (combat_x, combat_y -1), works out the human player's sight,

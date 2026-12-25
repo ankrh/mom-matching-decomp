@@ -1,3 +1,7 @@
+/*
+ * How units move: the move types of a group, and whether a unit flies, sails, swims or is invisible,
+ * non corporeal or able to change planes, by its type, enchantments and items.
+ */
 #include "GLOBALS.H"
 
 /* Fills move_types[0..5], as Get_Group_Move_Types does, for the selected units of the map's group, or for

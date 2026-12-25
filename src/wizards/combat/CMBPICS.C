@@ -1,3 +1,7 @@
+/*
+ * Loading a battle's pictures: the ground, the terrain, structures and rising walls, the units'
+ * figures and the missiles; and the allocation of its map and draw list.
+ */
 #include "GLOBALS.H"
 
 /*

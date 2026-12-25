@@ -1,5 +1,9 @@
+/*
+ * Changing the terrain: volcanoes, spells that change a square, and the tiles refitted round it;
+ * minerals found and depleted; the roads that join cities; and names for new cities.
+ */
 #include "GLOBALS.H"
-int (*terrain_type_tables)[256];    /* TERRTYPE records: square_terrain value by neighbour mask; 0
+int (*terrain_type_tables)[256];    /* TERRTYPE records: square_terrain value by neighbor mask; 0
                                        desert/tundra, 1 mountain/hills */
 /* read at 1-2 by a Roll_Die(2) roll */
 int grasslands_terrains[3] = {0x4B, TERRAIN_GRASSLANDS, TERRAIN_GRASSLANDS_2};
@@ -100,7 +104,7 @@ void far Change_Square_To_Hills(int x, int y, int plane)
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
 /*
- * Re-fits the tiles of a changed square and its eight neighbours to their neighbours, first loading
+ * Re-fits the tiles of a changed square and its eight neighbors to their neighbors, first loading
  * the "TERRTYPE" tables (terrain_type_tables) that Fit_Terrain_To_Neighbors reads.
  */
 void far Fit_Terrain_Around_Square(int x, int y, int plane)
@@ -119,11 +123,11 @@ void far Fit_Terrain_Around_Square(int x, int y, int plane)
 }
 /*
  * Gives a Desert, Tundra, Mountain or Hills square the tile that joins it to the like squares among
- * its eight neighbours; other terrain stays. The return value means nothing.
+ * its eight neighbors; other terrain stays. The return value means nothing.
  */
 int far Fit_Terrain_To_Neighbors(int x, int y, int plane)
 {
-    int mask;    /* one bit per neighbour, clockwise from the northwest */
+    int mask;    /* one bit per neighbor, clockwise from the northwest */
 
     /* BUG: when a square at x 0 or 59 changes, the square at x 59 of the row above, or x 0 of the
        row below, can turn into Desert, Tundra, Mountain or Hills. Only Terrain_Class wraps x: for
@@ -135,7 +139,7 @@ int far Fit_Terrain_To_Neighbors(int x, int y, int plane)
     if (y >= MAP_HEIGHT) {
         return 0;
     }
-    if (Terrain_Class(x, y, plane) == TERRAIN_CLASS_DESERT) {    /* the mask is of the unlike neighbours */
+    if (Terrain_Class(x, y, plane) == TERRAIN_CLASS_DESERT) {    /* the mask is of the unlike neighbors */
         mask = 0;
         if (Terrain_Class(x - 1, y - 1, plane) != TERRAIN_CLASS_DESERT) mask += NEIGHBOR_NW;
         if (Terrain_Class(x, y - 1, plane) != TERRAIN_CLASS_DESERT) mask += NEIGHBOR_N;
@@ -169,7 +173,7 @@ int far Fit_Terrain_To_Neighbors(int x, int y, int plane)
             square_terrain[plane][y][x] = TERRAIN_TUNDRA_2;
         }
     }
-    if (Terrain_Class(x, y, plane) == TERRAIN_CLASS_MOUNTAIN) {    /* the mask is of the like neighbours */
+    if (Terrain_Class(x, y, plane) == TERRAIN_CLASS_MOUNTAIN) {    /* the mask is of the like neighbors */
         mask = 0;
         if (Terrain_Class(x - 1, y - 1, plane) == TERRAIN_CLASS_MOUNTAIN) mask += NEIGHBOR_NW;
         if (Terrain_Class(x, y - 1, plane) == TERRAIN_CLASS_MOUNTAIN) mask += NEIGHBOR_N;
@@ -213,7 +217,7 @@ int far Fit_Terrain_To_Neighbors(int x, int y, int plane)
 
 
 
-/* The terrain class Fit_Terrain_To_Neighbors matches neighbours by; x wraps, off the top
+/* The terrain class Fit_Terrain_To_Neighbors matches neighbors by; x wraps, off the top
    or bottom is TERRAIN_CLASS_NONE. */
 int far Terrain_Class(int x, int y, int plane)
 {

@@ -11,14 +11,14 @@ int remap_tables_seg;
 int saved_palette_seg;
 int palette_seg;
 char font_file_name[16];
-int grey_remap_seg;
+int gray_remap_seg;
 int palette_data_seg;
 int palette_buffer_seg;
 int clip_left = 0;
 int clip_top = 0;
 int clip_right = 319;
 int clip_bottom = 199;
-/* At start-up, sets up EMM, the unchained 256-colour screen, the fonts from font_file, the sound drivers (as
+/* At start-up, sets up EMM, the unchained 256-color screen, the fonts from font_file, the sound drivers (as
    Init_Sound_Drivers takes them) and the mouse or keyboard input (Init_Input's input_mode), then seeds the
    random numbers and leaves drawing on the back page; input_mode -1 asks for defaults. */
 void far Init_Graphics_Sound_And_Input(int input_mode, int sound_mode, char *font_file, int music_drv,
@@ -69,7 +69,7 @@ void far Unused_Init_Sound_And_Input(int input_mode, int music_drv, int sound_mo
 }
 
 /* Loads the fonts from font_file (FONTS.LBX), keeping its name for the palettes later loaded from it, allocates the
-   palette, remap and text-line tables, and sets the shadow palette all black with every colour flagged as changed. */
+   palette, remap and text-line tables, and sets the shadow palette all black with every color flagged as changed. */
 void far Load_Font_File(char *font_file)
 {
     int i;
@@ -77,14 +77,14 @@ void far Load_Font_File(char *font_file)
     fonts_seg = Load_LBX_Entry(font_file, 0);
     unused_fonts_entry_1_seg = Load_LBX_Entry(font_file, 1);
     /* Sizes in paragraphs of 16 bytes. */
-    /* a palette entry: colours, colour sets, cursors, remap specs */
+    /* a palette entry: colors, color sets, cursors, remap specs */
     palette_buffer_seg = Allocate_Far_Space(0x15C);
-    palette_seg = Allocate_Far_Space(0x40);             /* 300h colour bytes, then 100h flags */
+    palette_seg = Allocate_Far_Space(0x40);             /* 0x300 color bytes, then 0x100 flags */
     palette_flags_seg = palette_seg + 0x30;
     saved_palette_seg = Allocate_Far_Space(0x30);
     remap_tables_seg = Allocate_Far_Space(0x180);       /* 24 remap tables of 256 bytes */
     emm_animation_seg = Allocate_Far_Space(2);          /* an EMS animation's header */
-    grey_remap_seg = Allocate_Far_Space(0x60);
+    gray_remap_seg = Allocate_Far_Space(0x60);
     Allocate_Text_Line_Tables();
     for (i = 0; i < 0x300; i++)
         Far_Poke_Byte(palette_seg, i, 0);
@@ -150,7 +150,7 @@ void far Draw_Clipped_Line(int x1, int y1, int x2, int y2, int color)
     Clip_And_Draw_Line(x1, y1, x2, y2, 0, color, 0, 0, 0);
 }
 
-/* Draws the line from (x1, y1) to (x2, y2) in the len colours at pattern, from colour phase on,
+/* Draws the line from (x1, y1) to (x2, y2) in the len colors at pattern, from color phase on,
    clipped to the clip window. */
 void far Draw_Clipped_Pattern_Line(int x1, int y1, int x2, int y2, char *pattern, int len, int phase)
 {
@@ -158,7 +158,7 @@ void far Draw_Clipped_Pattern_Line(int x1, int y1, int x2, int y2, char *pattern
 }
 
 /* Clips the line from (x1, y1) to (x2, y2) to the clip window and draws what is left: mode 0 in color,
-   mode 1 in the len colours at pattern from colour phase on, moved on by the columns clipped off its left end. */
+   mode 1 in the len colors at pattern from color phase on, moved on by the columns clipped off its left end. */
 void far Clip_And_Draw_Line(int x1, int y1, int x2, int y2, int mode, int color, char *pattern, int len, int phase)
 {
     int outside;
@@ -288,8 +288,8 @@ void far Unused_Draw_Clip_Sized_Outline(int x, int y, int width, int height, int
 }
 
 /* Draws a two-pixel outline of the rectangle from (x1, y1) to (x2, y2), as Unused_Three_Button_Dialog's
-   frame, title and buttons have: Unused_Draw_Two_Color_Outline's outline in the outer colours and, one
-   pixel in, another in the inner colours. Unclipped. */
+   frame, title and buttons have: Unused_Draw_Two_Color_Outline's outline in the outer colors and, one
+   pixel in, another in the inner colors. Unclipped. */
 void far Draw_Double_Outline(int x1, int y1, int x2, int y2, int outer_top_left_color,
     int inner_top_left_color, int outer_bottom_right_color, int inner_bottom_right_color)
 {
@@ -307,8 +307,8 @@ void far Draw_Double_Outline(int x1, int y1, int x2, int y2, int outer_top_left_
     VGA_Draw_Line(x2, y1 + 1, x2, y2, inner_bottom_right_color);
 }
 
-/* Treats the rectangle from (x1, y1) to (x2, y2) by mode, a RECTANGLE_ constant: arg1 is the fill colour, the
-   remap table or the first grey; the bands, cycle and noise take all four as the routines called do.
+/* Treats the rectangle from (x1, y1) to (x2, y2) by mode, a RECTANGLE_ constant: arg1 is the fill color, the
+   remap table or the first gray; the bands, cycle and noise take all four as the routines called do.
    Callers pass only the args their mode uses, so it has no full prototype. */
 void far Draw_Rectangle_Effect(int x1, int y1, int x2, int y2, int mode, int arg1,
 int arg2, int arg3, int arg4)
@@ -321,11 +321,11 @@ int arg2, int arg3, int arg4)
     case RECTANGLE_VERTICAL_BANDS: Fill_Vertical_Color_Bands(x1, y1, x2, y2, arg1, arg2, arg3, arg4); break;
     case RECTANGLE_DIAGONAL_CYCLE: Fill_Diagonal_Color_Cycle(x1, y1, x2, y2, arg1, arg2, arg3, arg4); break;
     case RECTANGLE_TWO_COLOR_NOISE: Fill_Two_Color_Noise(x1, y1, x2, y2, arg1, arg2, arg3, arg4); break;
-    case RECTANGLE_GREYSCALE: Greyscale_Rectangle(x1, y1, x2, y2, arg1); break;
+    case RECTANGLE_GRAYSCALE: Grayscale_Rectangle(x1, y1, x2, y2, arg1); break;
     }
 }
 
-/* Prints a '$'-terminated message to the DOS console (INT 21h, function 9). */
+/* Prints a '$'-terminated message to the DOS console (INT 0x21, function 9). */
 void far DOS_Print_String(char *message)
 {
     /* Assembly: a DOS call, which also loads SI (ASSEMBLY.md). */

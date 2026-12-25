@@ -1,3 +1,7 @@
+/*
+ * What the computer wizards bring up with the human player at a turn's end, their turning on allies,
+ * their protests at units near their cities, and the timers of treaties and interest.
+ */
 #include "GLOBALS.H"
 /* Marks each wizard the human player has newly contacted as due a greeting, with no treaty either way.
    Changed in CP 1.60 (W517FIX): meeting a wizard no longer cancels a treaty or war already between

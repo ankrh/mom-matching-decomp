@@ -1,3 +1,7 @@
+/*
+ * Debug mode and its keys: leaving the game with a memory report and saving the screen as a one-frame
+ * animation file; and copying rectangles of the screen into bitmaps.
+ */
 #include "GLOBALS.H"
 
 #include "HARDWARE.H"
@@ -5,7 +9,7 @@
 int debug_disabled = 0;    /* 1: debug keys and debug output off; ITEMMAKE.EXE leaves it 0 */
 
 /*
- * Debug_Quit_With_Memory_Report: debug key (0x91 at the input loops): leaves the game with the memory report
+ * Debug key (0x91 at the input loops): leaves the game with the memory report
  * (Quit_With_Memory_Report). Does nothing, and returns 0, with debug off.
  */
 int far Debug_Quit_With_Memory_Report(void)
@@ -16,7 +20,7 @@ int far Debug_Quit_With_Memory_Report(void)
 }
 
 /*
- * Save_Screen_Dump: debug key (0x92 at the input loops): saves the shown screen and its palette as a
+ * Debug key (0x92 at the input loops): saves the shown screen and its palette as a
  * one-frame FLI animation in the first free SCRDMP00.FLI, SCRDMP01.FLI, ... Does nothing, and returns
  * 0, with debug off; returns no value otherwise (the callers use none).
  */
@@ -58,7 +62,7 @@ int far Save_Screen_Dump(void)
         strcat(file_name, ".FLI");
     }
     file = fopen(file_name, "wb");
-    /* FLI file header, 128 bytes: file size, magic AF11h, 1 frame, 320x200, 8 bits per pixel,
+    /* FLI file header, 128 bytes: file size, magic 0xAF11, 1 frame, 320x200, 8 bits per pixel,
        no flags, 5 ticks per frame, then 110 reserved bytes. */
     dword = 0xfdb0L;
     fwrite(&dword, 4, 1, file);
@@ -71,7 +75,7 @@ int far Save_Screen_Dump(void)
     word = 5; fwrite(&word, 2, 1, file);
     word = 0;
     for (i = 0; i < 55; i++) fwrite(&word, 2, 1, file);
-    /* Frame header: frame size, magic F1FAh, 2 chunks, 8 reserved bytes. */
+    /* Frame header: frame size, magic 0xF1FA, 2 chunks, 8 reserved bytes. */
     dword = 0xfd20L; fwrite(&dword, 4, 1, file);
     word = 0xF1FA; fwrite(&word, 2, 1, file);
     word = 2; fwrite(&word, 2, 1, file);
@@ -108,7 +112,7 @@ int far Save_Screen_Dump(void)
 }
 
 /*
- * Read_Palette_Quarter: reads palette colours quarter * 64 to quarter * 64 + 63 (quarter 0-3) from the VGA
+ * Reads palette colors quarter * 64 to quarter * 64 + 63 (quarter 0-3) from the VGA
  * DAC through the BIOS into buffer, a DS offset, as 192 bytes of red, green, blue (0-63 each).
  */
 void far Read_Palette_Quarter(int quarter, char *buffer)
@@ -116,7 +120,7 @@ void far Read_Palette_Quarter(int quarter, char *buffer)
     int first_color;
 
     first_color = quarter * 64;
-    /* Assembly: ES saved around a far access, here a BIOS int 10h call (ASSEMBLY.md). */
+    /* Assembly: ES saved around a far access, here a BIOS int 0x10 call (ASSEMBLY.md). */
     asm push es
     /* BIOS: read CX DAC entries from entry BX on into ES:DX = DS:buffer. */
     asm mov ah, VIDEO_PALETTE
@@ -131,7 +135,7 @@ void far Read_Palette_Quarter(int quarter, char *buffer)
 }
 
 /*
- * Read_Screen_Row: reads pixel row (0-199) of the planar (unchained) screen at draw_page_seg into
+ * Reads pixel row (0-199) of the planar (unchained) screen at draw_page_seg into
  * buffer, a DS offset, as 320 bytes left to right. Leaves the VGA read map at plane 3.
  */
 void far Read_Screen_Row(int row, char *buffer)
@@ -197,7 +201,7 @@ copy_planes:
 }
 
 /*
- * Disable_Debug: turns debug mode off, as WIZARDS.EXE and MAGIC.EXE do at startup: no debug keys
+ * Turns debug mode off, as WIZARDS.EXE and MAGIC.EXE do at startup: no debug keys
  * (memory report, screen dump, control outlines), no debug output, no fixed random seed.
  */
 void far Disable_Debug(void)
@@ -206,7 +210,7 @@ void far Disable_Debug(void)
 }
 
 /*
- * Is_Debug_Disabled: returns 1 while debug mode is off (Disable_Debug), else 0.
+ * Returns 1 while debug mode is off (Disable_Debug), else 0.
  */
 int far Is_Debug_Disabled(void)
 {
@@ -214,7 +218,7 @@ int far Is_Debug_Disabled(void)
 }
 
 /*
- * Copy_Screen_Rectangle_To_Bitmap: copies the rectangle (left, top)-(right, bottom) of the back page into
+ * Copies the rectangle (left, top)-(right, bottom) of the back page into
  * a new bitmap at segment bitmap, its pixels in the paragraph after the bitmap's header. Plane
  * Shift's animation and the warped nodes take a map square off the screen with it.
  */
@@ -237,7 +241,7 @@ void far Copy_Screen_Rectangle_To_Bitmap(int left, int top, int right, int botto
 }
 
 /*
- * Read_Screen_Rectangle: copies the rectangle (left, top)-(right, bottom) of the planar screen at
+ * Copies the rectangle (left, top)-(right, bottom) of the planar screen at
  * draw_page_seg to dest:0 (a segment), column by column, top to bottom: a picture's pixel layout.
  * Needs right >= left and bottom >= top; start is the offset of (left, top) in a plane.
  */

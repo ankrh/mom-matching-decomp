@@ -12,7 +12,7 @@
 #define VIDEO_TELETYPE          0x0E    /* write character AL as a teletype on page BH */
 #define VIDEO_PALETTE           0x10    /* palette and DAC services: subfunction in AL */
 #define ASCII_BEL               0x07    /* bell: VIDEO_TELETYPE beeps for it */
-#define VGA_PLANES              4       /* planes of unchained 256-colour mode */
+#define VGA_PLANES              4       /* planes of unchained 256-color mode */
 #define VGA_ROW_BYTES           80      /* bytes per screen row in each plane */
 #define VGA_SCREEN_ROWS         200     /* pixel rows of the 320x200 screen */
 #define DAC_BYTES               0x300   /* the whole palette: 256 entries of red, green, blue */
@@ -22,4 +22,4 @@
 #define KEYBOARD_READ           0x00    /* wait for a keystroke: AH = scan code, AL = ASCII */
 #define INT_DOS                 0x21    /* DOS services */
 #define DOS_CLOSE_FILE          0x3E    /* close file handle BX; CF on error */
-#define TEXT_SEGMENT            0xB800  /* colour text mode's screen: character, attribute per cell */
+#define TEXT_SEGMENT            0xB800  /* color text mode's screen: character, attribute per cell */

@@ -1,3 +1,6 @@
+/*
+ * The computer's targets for combat spells, and the effect of a combat spell on its target.
+ */
 #include "GLOBALS.H"
 
 /* The computer's target for a combat spell cast by player's wizard or one of its units (the human's too in

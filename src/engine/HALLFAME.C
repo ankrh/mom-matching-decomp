@@ -99,7 +99,7 @@ void far Draw_Hall_Of_Fame(void)
     Reset_Window();
     Restore_Back_Page_From_Page_2();
     Set_Font_Colors(2, colors);
-    Set_Font_Style_Shadow_Down(5, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(5, COLOR_SET_CUSTOM, 0, 0);
     Set_Text_Shadow_Color(0xFA);
     strcpy(text_buf, "Hall");
     strcat(text_buf, space);
@@ -111,7 +111,7 @@ void far Draw_Hall_Of_Fame(void)
         colors[i] = 0xB3;
     colors[0] = 0xF6;
     Set_Font_Colors(2, colors);
-    Set_Font_Style_Shadow_Down(2, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(2, COLOR_SET_CUSTOM, 0, 0);
     Set_Text_Shadow_Color(0xFA);
     x = 72;
     y = 42;

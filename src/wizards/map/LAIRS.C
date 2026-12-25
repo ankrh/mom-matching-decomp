@@ -514,7 +514,7 @@ int far Show_Treasure_Box(int unused_x, int unused_y, char *text, int picture, i
     notice_picture1_x = picture_x;
     notice_picture1_y = picture_y;
     notice_color_cycle = color_cycle;
-    Set_Font(4, 4, 15);
+    Set_Font(4, 4, COLOR_SET_CUSTOM);
     Add_Wrap_Box(0, 0, 57, 45);
     text_height = Get_Wrapped_Text_Height(166, message_box_text);
     box_height = text_height + 34;
@@ -568,7 +568,7 @@ void far Draw_Treasure_Box(void)
     int text_height;
     int bottom_y;
 
-    Set_Font(4, 4, 15);
+    Set_Font(4, 4, COLOR_SET_CUSTOM);
     Add_Wrap_Box(0, 0, 57, 45);
     text_height = Get_Wrapped_Text_Height(166, message_box_text);
     Clear_Wrap_Boxes();
@@ -586,7 +586,7 @@ void far Draw_Treasure_Box(void)
     else
         Draw_Picture(message_box_x, bottom_y, treasure_box_yes_no_picture);
     Set_Font_Colors(4, message_shadow_colors);
-    Set_Font(4, 15, 15);
+    Set_Font(4, COLOR_SET_CUSTOM, COLOR_SET_CUSTOM);
     Set_Font_Line_Spacing(2);
     Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 58, message_box_y + 55);
     Draw_Wrapped_Text(message_box_x + 10, message_box_y + 11, 166, message_box_text, ALIGN_LEFT);
@@ -594,7 +594,7 @@ void far Draw_Treasure_Box(void)
     Draw_Wrapped_Text(message_box_x + 9, message_box_y + 11, 166, message_box_text, ALIGN_LEFT);
     Set_Text_Background_Color(0x12);
     Set_Font_Colors(4, message_text_colors);
-    Set_Font(4, 4, 15);
+    Set_Font(4, 4, COLOR_SET_CUSTOM);
     Set_Font_Line_Spacing(2);
     Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 57, message_box_y + 55);
     Draw_Wrapped_Text(message_box_x + 9, message_box_y + 10, 166, message_box_text, ALIGN_LEFT);

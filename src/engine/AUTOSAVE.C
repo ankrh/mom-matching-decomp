@@ -1,3 +1,6 @@
+/*
+ * The autosave: writing the game to SAVE9.GAM, the game Continue resumes, every fourth turn.
+ */
 #include "GLOBALS.H"
 int unused_6E9C = 0;
 int unused_CA74;

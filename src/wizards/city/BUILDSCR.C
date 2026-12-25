@@ -39,7 +39,7 @@ int build_screen_x;
 /* Runs the build screen for city cur_city: lists what it can build, shows the chosen choice, and
    sets the city's producing on Ok or on a second click of the chosen choice.
    Changed in CP 1.60 (W040FIX): a city that already holds 9 units may still choose a unit to build,
-   with no warning and units not shown greyed. */
+   with no warning and units not shown grayed. */
 void far Run_Build_Screen(void)
 {
     int unused_hovered, input, skip_draw, choice, chosen, num_shown, unused_first_frame, escape_control;
@@ -360,7 +360,7 @@ void far Draw_Build_Screen_Contents(void)
             Set_Text_Shadow_Color(0xF4);
         }
         Set_Font_Colors(2, colors);
-        Set_Font_Style_Shadow_Down(2, 0xF, 0, 0);
+        Set_Font_Style_Shadow_Down(2, COLOR_SET_CUSTOM, 0, 0);
         Set_Font_Space_Width(1);
         if (build_choices[i] >= PRODUCING_UNIT) {
             unit_type = build_choices[i] - PRODUCING_UNIT;

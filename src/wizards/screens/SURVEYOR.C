@@ -538,8 +538,8 @@ int far Surveyor_City_At(int x, int y, int plane)
     return result;
 }
 
-/* Sets the surveyor panel's title font: font 1 in colours 8 and A1h (colour set 15) with a
-   shadow down-right. Set_Font_Colors reads sixteen colours; only the first three are set here. */
+/* Sets the surveyor panel's title font: font 1 in colors 8 and 0xA1 (COLOR_SET_CUSTOM) with a
+   shadow down-right. Set_Font_Colors reads sixteen colors; only the first three are set here. */
 void far Set_Surveyor_Title_Font(void)
 {
     char colors[4];
@@ -548,13 +548,13 @@ void far Set_Surveyor_Title_Font(void)
     colors[1] = 0xA1;
     colors[2] = 0xA1;
     Set_Font_Colors(1, colors);
-    Set_Font_Style_Shadow_Down(1, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
     Set_Text_Shadow_Color(0x94);
     Set_Font_Space_Width(1);
     Set_Font_Line_Spacing(1);
 }
 
-/* Sets the surveyor panel's detail font: font 1 in colour set 0 with a shadow down-right. */
+/* Sets the surveyor panel's detail font: font 1 in color set 0 with a shadow down-right. */
 void far Set_Surveyor_Detail_Font(void)
 {
     Set_Font_Style_Shadow_Down(1, 0, 0, 0);

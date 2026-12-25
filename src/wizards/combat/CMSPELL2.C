@@ -1,3 +1,7 @@
+/*
+ * Combat spells' animations and effects: bolts, walls, teleporting and summoning; Warp Creature,
+ * Wrack, Call Lightning, Life Drain and Call Chaos; Magic Vortexes; and spells that fizzle.
+ */
 #include "GLOBALS.H"
 
 /*

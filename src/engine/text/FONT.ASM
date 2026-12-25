@@ -1,23 +1,23 @@
-; Segment at file offset 0xDE20, written in assembly (ASSEMBLY.md: files written in assembly).
-; Text: picks the font and its colours, measures strings, and draws one character, to the
+; Text: picks the font and its colors, measures strings, and draws one character, to the
 ; screen in unchained 320x200 mode or to a bitmap in memory.
+; Written in assembly (ASSEMBLY.md: files written in assembly).
 ;
 ; The fonts are FONTS.LBX entry 0, loaded at segment fonts_seg. Its first paragraphs hold the
 ; current font, which Set_Font fills in from the tables of all eight fonts after it:
-;   00h-0Fh  the current colours: the DAC entry drawn for each of a glyph's 16 colour indices
+;   00h-0Fh  the current colors: the DAC entry drawn for each of a glyph's 16 color indices
 ;   10h      height in pixels
-;   12h      style (shadow or outline, byte), 13h the colour block in use (byte)
-;   14h-43h  colour blocks 0, 1 and 2, 16 bytes each, copied to 00h by the text's colour codes
+;   12h      style (shadow or outline, byte), 13h the color block in use (byte)
+;   14h-43h  color blocks 0, 1 and 2, 16 bytes each, copied to 00h by the text's color codes
 ;   44h      line advance (height + line gap), 46h line gap, 48h gap between characters
 ;   4Ah-A9h  widths of characters 20h-7Fh, a byte each
 ;   AAh-169h offsets of their glyphs in the segment, a word each
 ;   16Ah, 17Ah, 18Ah  height, gap between characters and line gap of fonts 0-7, a word each
 ;   19Ah, 49Ah        widths (96 bytes) and glyph offsets (96 words) of fonts 0-7
 ; A glyph is its columns from left to right, each a run of bytes from top to bottom:
-;   00h-7Fh  (byte >> 4) pixels of colour index (byte & 0Fh)
+;   00h-7Fh  (byte >> 4) pixels of color index (byte & 0Fh)
 ;   81h-FFh  (byte & 7Fh) pixels left as they are
 ;   80h      end of the column
-; color_sets_seg is the segment of the palette's 16 colour sets of 16 DAC entries each.
+; color_sets_seg is the segment of the palette's 16 color sets of 16 DAC entries each.
 ;
 ; The screen routines address video memory a row at a time: row y of the page that draw_page_seg
 ; points at starts at segment draw_page_seg + y * 5 (VGA_ROW_BYTES / 16 paragraphs per row), and
@@ -30,19 +30,19 @@
 GLYPH_SKIP      EQU     80h     ; bit 7: a skip of (byte & GLYPH_SKIP_ROWS) rows, or the end
 GLYPH_SKIP_ROWS EQU     7Fh     ; a skip's rows
 GLYPH_END       EQU     80h     ; the end of a column
-GLYPH_INDEX     EQU     0Fh     ; a run's colour index; its pixels are byte >> 4
+GLYPH_INDEX     EQU     0Fh     ; a run's color index; its pixels are byte >> 4
 
 CLIP_TRANSPARENT EQU    0FFh    ; VGA_Write_Clipped_Glyph: a pixel of cs_column that is not drawn
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _draw_page_seg:WORD                    ; segment the drawing routines write to
-        EXTRN   _font_color_set_2:WORD                    ; Set_Font's colour set 2
-        EXTRN   _font_color_set_1:WORD                    ; Set_Font's colour set 1
-        EXTRN   _font_color_set_0:WORD                    ; Set_Font's colour set 0
+        EXTRN   _font_color_set_2:WORD                    ; Set_Font's color set 2
+        EXTRN   _font_color_set_1:WORD                    ; Set_Font's color set 1
+        EXTRN   _font_color_set_0:WORD                    ; Set_Font's color set 0
         EXTRN   _cur_font:WORD                    ; Set_Font's font
         EXTRN   _fonts_seg:WORD                    ; segment of the fonts (FONTS.LBX entry 0)
-        EXTRN   _color_sets_seg:WORD                    ; segment of the palette's 16 colour sets
+        EXTRN   _color_sets_seg:WORD                    ; segment of the palette's 16 color sets
 _DATA   ENDS
 
 FONT_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -51,9 +51,9 @@ FONT_TEXT SEGMENT WORD PUBLIC 'CODE'
         PUBLIC  _VGA_Write_Glyph_Transparent, _Get_String_Width, _Draw_Clipped_Glyph, _VGA_Write_Clipped_Glyph
 
 ; Variables in the code segment, reached through CS while DS and ES point elsewhere
-cs_color_set_1 LABEL WORD                       ; Set_Font: colour set 1
+cs_color_set_1 LABEL WORD                       ; Set_Font: color set 1
         db      0, 0
-cs_color_set_2 LABEL WORD                       ; Set_Font: colour set 2
+cs_color_set_2 LABEL WORD                       ; Set_Font: color set 2
         db      0, 0
 cs_font LABEL WORD                              ; Set_Font: font, 0-7
         db      0, 0
@@ -90,15 +90,15 @@ cs_column LABEL BYTE                            ; VGA_Write_Clipped_Glyph: a col
 
 ; void far Set_Font(int font, int color_set_0, int color_set_1, int color_set_2)
 ;
-; Makes font (0-7) the current font, with its colour blocks 0-2 from colour sets color_set_0-2.
+; Makes font (0-7) the current font, with its color blocks 0-2 from color sets color_set_0-2.
 ;
 ; GLOBALS.H declares it without parameters, since callers pass two, three or four words; a
-; missing argument is whatever word lies there on the caller's stack. A colour set of 16 or more
+; missing argument is whatever word lies there on the caller's stack. A color set of 16 or more
 ; becomes 0. Records the font and sets in cur_font and font_color_set_0-2, and set 1, set 2 and the
 ; font also in cs_color_set_1, cs_color_set_2 and cs_font. Into the current font at fonts_seg it
-; copies colour set color_set_0 of color_sets_seg to the current colours and colour block 0,
+; copies color set color_set_0 of color_sets_seg to the current colors and color block 0,
 ; color_set_1 to block 1 and color_set_2 to block 2, the font's height, gaps, widths and glyph
-; offsets from its tables, and clears the style and the colour block in use. The locals
+; offsets from its tables, and clears the style and the color block in use. The locals
 ; unused_slot_1 and unused_slot_2 are reserved but never used.
 ;
 ; Takes font, color_set_0, color_set_1 and color_set_2 on the stack. Returns nothing. Assumes the
@@ -115,7 +115,7 @@ _Set_Font PROC FAR
         push    si
         push    di
 
-        ; Colour sets 16 and up become 0
+        ; Color sets 16 and up become 0
         mov     ax, color_set_0
         cmp     ax, COLOR_SETS
         jb      set_0_valid
@@ -153,7 +153,7 @@ set_2_valid:
         mov     ax, valid_set_2
         mov     word ptr _font_color_set_2, ax
 
-        ; Colour set 0 to the current colours: from color_sets_seg (DS), set n being the
+        ; Color set 0 to the current colors: from color_sets_seg (DS), set n being the
         ; COLOR_SET_BYTES at n * 16, to the font (ES); DX keeps the set's offset
         mov     ax, word ptr _fonts_seg
         mov     es, ax
@@ -170,13 +170,13 @@ set_2_valid:
         mov     cx, COLOR_SET_BYTES / 2
         rep movsw
 
-        ; and to colour block 0
+        ; and to color block 0
         mov     di, FONT_COLOR_BLOCKS
         mov     si, dx
         mov     cx, COLOR_SET_BYTES / 2
         rep movsw
 
-        ; Colour set 1 to block 1, straight after it
+        ; Color set 1 to block 1, straight after it
         mov     si, word ptr cs:cs_color_set_1
         and     si, COLOR_SETS - 1
         shl     si, 1
@@ -186,7 +186,7 @@ set_2_valid:
         mov     cx, COLOR_SET_BYTES / 2
         rep movsw
 
-        ; Colour set 2 to block 2, after that
+        ; Color set 2 to block 2, after that
         mov     si, word ptr cs:cs_color_set_2
         and     si, COLOR_SETS - 1
         shl     si, 1
@@ -224,7 +224,7 @@ set_2_valid:
         add     si, FONTS_CHAR_GAPS
         movsw
 
-        ; no style, and colour block 0 in use (the word's high byte)
+        ; no style, and color block 0 in use (the word's high byte)
         mov     di, FONT_STYLE
         mov     ax, 0
         stosw
@@ -270,8 +270,8 @@ _Set_Font ENDP
 
 ; int far Draw_Char(int x, int y, int character)
 ;
-; Draws a character of the current font on the drawing page, its top left at (x, y), with colour
-; index 0 drawn in current colour 0.
+; Draws a character of the current font on the drawing page, its top left at (x, y), with color
+; index 0 drawn in current color 0.
 ;
 ; Draws on the page that draw_page_seg points at, only characters 20h-7Dh (character's low byte),
 ; through VGA_Write_Glyph; the glyph must lie on the screen. The local unused_slot is reserved
@@ -351,7 +351,7 @@ _Draw_Char ENDP
 ; int far Draw_Char_Transparent(int x, int y, int character)
 ;
 ; Draws a character of the current font on the drawing page, its top left at (x, y), leaving the
-; pixels of its colour index 0 as they are.
+; pixels of its color index 0 as they are.
 ;
 ; Draw_Char with a transparent background: draws on the page that draw_page_seg points at, only
 ; characters 20h-7Dh (character's low byte), through VGA_Write_Glyph_Transparent; the glyph must
@@ -403,7 +403,7 @@ _Draw_Char_Transparent PROC FAR
         add     ax, word ptr cs:cs_x
         mov     word ptr cs:cs_next_x, ax
 
-        ; Write the glyph (DS:SI) at x (BX) into the planes, colour index 0 left out
+        ; Write the glyph (DS:SI) at x (BX) into the planes, color index 0 left out
         shl     bx, 1
         mov     si, word ptr [bx+FONT_GLYPHS]
         mov     bx, word ptr cs:cs_x
@@ -432,7 +432,7 @@ _Draw_Char_Transparent ENDP
 ; int far Draw_Char_To_Bitmap(int x, int y, int character, unsigned bitmap_seg)
 ;
 ; Draws a character of the current font into a bitmap in memory, its top left at (x, y), with
-; colour index 0 drawn in current colour 0.
+; color index 0 drawn in current color 0.
 ;
 ; The bitmap is at segment bitmap_seg: a header paragraph whose word BMP_HEIGHT is its height,
 ; then its pixels column by column from the next paragraph. Draws only characters 20h-7Dh
@@ -512,7 +512,7 @@ cb_next_byte:
         add     di, ax
         jmp     short cb_next_byte
 cb_run:
-        ; A run: byte >> 4 pixels in the current colour of index byte & 0Fh, down the column
+        ; A run: byte >> 4 pixels in the current color of index byte & 0Fh, down the column
         mov     cl, al
         xor     ch, ch
         shr     cx, 1
@@ -543,13 +543,13 @@ _Draw_Char_To_Bitmap ENDP
 
 ; VGA_Write_Glyph (far, called from Draw_Char with its inputs in registers)
 ;
-; Writes a glyph to video memory in unchained mode, opaque: the pixels of colour index 0 are
-; drawn in current colour 0 like the others.
+; Writes a glyph to video memory in unchained mode, opaque: the pixels of color index 0 are
+; drawn in current color 0 like the others.
 ;
 ; It goes column by column, each column into one plane, stepping a row (VGA_ROW_BYTES) down for
 ; each pixel.
 ;
-; Takes DS:SI = the glyph's columns, DS = the font's segment (current colours at DS:0),
+; Takes DS:SI = the glyph's columns, DS = the font's segment (current colors at DS:0),
 ; ES = segment of the screen row of the glyph's top, BX = x of its left column, DX = its number
 ; of columns. Assumes the direction flag clear. Returns nothing, with SI past the glyph.
 ; Changes AX, BX, CX, DX, DI and cs_columns_left. Leaves the sequencer's index at SC_MAP_MASK
@@ -585,7 +585,7 @@ wg_next_byte:
         cmp     al, 0
         js      wg_skip
 
-        ; A run: CX = byte >> 4 pixels in the current colour of index byte & 0Fh
+        ; A run: CX = byte >> 4 pixels in the current color of index byte & 0Fh
         mov     cl, al
         xor     ch, ch
         shr     cx, 1
@@ -639,14 +639,14 @@ _VGA_Write_Glyph ENDP
 
 ; VGA_Write_Glyph_Transparent (far, called from Draw_Char_Transparent with its inputs in registers)
 ;
-; Writes a glyph to video memory in unchained mode, leaving the pixels of colour index 0 as they
+; Writes a glyph to video memory in unchained mode, leaving the pixels of color index 0 as they
 ; are.
 ;
 ; VGA_Write_Glyph with a transparent background. Only a run's first pixel of index 0 is passed
-; over, though: the rest of such a run is written in colour (run << 4), the run's own byte (the
+; over, though: the rest of such a run is written in color (run << 4), the run's own byte (the
 ; LATENT BUG below).
 ;
-; Takes DS:SI = the glyph's columns, DS = the font's segment (current colours at DS:0),
+; Takes DS:SI = the glyph's columns, DS = the font's segment (current colors at DS:0),
 ; ES = segment of the screen row of the glyph's top, BX = x of its left column, DX = its number
 ; of columns. Assumes the direction flag clear. Returns nothing, with SI past the glyph.
 ; Changes AX, BX, CX, DX, DI and cs_columns_left. Leaves the sequencer's index at SC_MAP_MASK
@@ -682,7 +682,7 @@ wgt_next_byte:
         cmp     al, 0
         js      wgt_skip
 
-        ; A run: CX = byte >> 4 pixels in the current colour of index byte & 0Fh; index 0
+        ; A run: CX = byte >> 4 pixels in the current color of index byte & 0Fh; index 0
         ; is transparent
         mov     cl, al
         xor     ch, ch
@@ -703,7 +703,7 @@ wgt_run_pixel:
 wgt_transparent:
         ; Index 0: pass over a pixel, a row down
         add     di, VGA_ROW_BYTES
-        loop    wgt_run_pixel                   ; LATENT BUG: a run of colour index 0 longer than a
+        loop    wgt_run_pixel                   ; LATENT BUG: a run of color index 0 longer than a
                                                 ; pixel would streak the shadow or outline of styled
                                                 ; text in DAC entry (length << 4) below its first
                                                 ; pixel. This loop goes back to wgt_run_pixel, not
@@ -821,7 +821,7 @@ _Get_String_Width ENDP
 ; void far Draw_Clipped_Glyph(int x, int y, int glyph, int skip_cols, int cols, int first_row, int end_row)
 ;
 ; Draws the part of a character of the current font that lies inside the clip window, for
-; Draw_Clipped_Char, with colour index 0 drawn in current colour 0.
+; Draw_Clipped_Char, with color index 0 drawn in current color 0.
 ;
 ; Of glyph (the character less 20h) it draws columns skip_cols to skip_cols + cols - 1 and rows
 ; first_row to end_row - 1 on the page that draw_page_seg points at, the first of them at (x, y),
@@ -890,11 +890,11 @@ _Draw_Clipped_Glyph ENDP
 ; rows AX to CX - 1.
 ;
 ; Each column is first unpacked into cs_column, which starts as CLIP_TRANSPARENT (FFh) down to
-; row CX, and then its rows from AX on go down one plane, the FFh bytes left out. Colour index 0
-; is drawn, in current colour 0; a current colour of DAC entry FFh cannot be drawn. A column must
+; row CX, and then its rows from AX on go down one plane, the FFh bytes left out. Color index 0
+; is drawn, in current color 0; a current color of DAC entry FFh cannot be drawn. A column must
 ; be no taller than cs_column's 80 bytes.
 ;
-; Takes DS:SI = the glyph's first column drawn, DS = the font's segment (current colours at
+; Takes DS:SI = the glyph's first column drawn, DS = the font's segment (current colors at
 ; DS:0), ES = segment of the screen row of the first row drawn, BX = x of the first column,
 ; DX = columns, AX = first glyph row drawn, CX = glyph row to stop before. Assumes the direction
 ; flag clear. Returns nothing, with SI past the last column drawn. Changes AX, BX, CX, DX, DI,
@@ -948,7 +948,7 @@ wcg_next_byte:
         cmp     al, 0
         js      wcg_skip
 
-        ; A run: byte >> 4 pixels in the current colour of index byte & 0Fh
+        ; A run: byte >> 4 pixels in the current color of index byte & 0Fh
         mov     cl, al
         xor     ch, ch
         shr     cx, 1

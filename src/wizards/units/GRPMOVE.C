@@ -177,7 +177,7 @@ int far Continue_Group_Move(int player, int lead_unit, int dest_x, int dest_y, i
     return moved;
 }
 
-/* Moves on to the player's next unit to move (Select_Next_Unit) and centres the map view
+/* Moves on to the player's next unit to move (Select_Next_Unit) and centers the map view
    (*view_x, *view_y, *plane) on its group, first carrying each unit with a go-to order on
    along its path; when none is left, sets all_units_moved and redraws the map. */
 void far Advance_To_Next_Unit(int player, int *view_x, int *view_y, int *plane)

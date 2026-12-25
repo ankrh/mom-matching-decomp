@@ -1,3 +1,6 @@
+/*
+ * The help box: showing the records of HELP.LBX that a help region of the screen names.
+ */
 #include "GLOBALS.H"
 struct Help_Record *help_record;
 char help_title_colors[5] = {0xB9, 0x2F, 0x2F, 0x2F, 0x2F};
@@ -63,7 +66,7 @@ void far Show_Help(int first_record)
     }
     if (max_picture_width != 0) max_picture_width += 6;
     /* Each title line is as high as the larger of the font and the pictures; the smaller is
-       centred in it. */
+       centered in it. */
     font_height = 9;
     if (max_picture_height > font_height) {
         title_dy = (max_picture_height - font_height) / 2;
@@ -103,7 +106,7 @@ void far Show_Help(int first_record)
     Reset_Window();
     Draw_Clipped_Picture(box_x, box_top + top_margin + text_height, bottom_picture);
     Reset_Window();
-    /* Draws each record: its picture, centred left of its title, then its text below. */
+    /* Draws each record: its picture, centered left of its title, then its text below. */
     y = box_top + top_margin + 2;
     record = first_record;
     for (i = 0; i < record_count; i++) {
@@ -117,7 +120,7 @@ void far Show_Help(int first_record)
             Reset_Picture_Frame(pictures[i]);
             Draw_Picture_To_Bitmap(pictures[i], bitmap);
             Get_Bitmap_Solid_Bounds(bitmap, &picture_left, &picture_top, &picture_width, &picture_height);
-            /* The pictures of records below 250 draw their colours E8h and up as remaps of
+            /* The pictures of records below 250 draw their colors 0xE8 and up as remaps of
                the box beneath them. */
             if (this_record < 250) Set_Bitmap_Remap_Flag(bitmap);
             Draw_Bitmap(box_x + (max_picture_width - picture_width - 6) / 2 + 20 - picture_left,

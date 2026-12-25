@@ -1,3 +1,7 @@
+/*
+ * Whether a combat is over; how a unit's figures look under its banner, enchantments and spells such
+ * as Invisibility; and the Auto Unit Information box.
+ */
 #include "GLOBALS.H"
 
 /*
@@ -57,7 +61,7 @@ int far Check_Combat_End(void)
     return -1;
 }
 
-/* Recolours the figure picture in work_picture_buf to the player's banner: its colours 0xD6-0xDA
+/* Recolors the figure picture in work_picture_buf to the player's banner: its colors 0xD6-0xDA
    become the five banner_colors of that wizard's banner. */
 void far Set_Banner_Colors(int player)
 {
@@ -70,7 +74,7 @@ void far Set_Banner_Colors(int player)
     }
 }
 
-/* Highlights the figure picture in work_picture_buf (colour 1 becomes 0xC6) when the battle unit
+/* Highlights the figure picture in work_picture_buf (color 1 becomes 0xC6) when the battle unit
    it shows is the one under the mouse. */
 void far Highlight_Mouse_Battle_Unit(int unit)
 {
@@ -81,15 +85,15 @@ void far Highlight_Mouse_Battle_Unit(int unit)
 
 /*
  * Applies a battle unit's picture_effect to its figure picture in work_picture_buf. Each effect but
- * PICTURE_EFFECT_NONE also clears remap colour 0xE8.
+ * PICTURE_EFFECT_NONE also clears remap color 0xE8.
  */
 void far Apply_Picture_Effect(int effect)
 {
     Set_Bitmap_Remap_Flag(work_picture_buf);
     switch (effect) {
-    case PICTURE_EFFECT_GREY:
+    case PICTURE_EFFECT_GRAY:
         Clear_Bitmap_Color_Range(work_picture_buf, 0xE8, 0xE8);
-        Greyscale_Bitmap(work_picture_buf, 1);
+        Grayscale_Bitmap(work_picture_buf, 1);
         break;
     case PICTURE_EFFECT_UNUSED_TINT:
         Clear_Bitmap_Color_Range(work_picture_buf, 0xE8, 0xE8);
@@ -196,7 +200,7 @@ void far Set_Enchantment_Outline(int unit)
     battle_units[unit].enchantment_outline = outline;
 }
 
-/* Outlines the figure picture in work_picture_buf in the shimmering glow of a realm's colours at
+/* Outlines the figure picture in work_picture_buf in the shimmering glow of a realm's colors at
    glow_step; realm is a realm_glow_colors row, as a battle unit's enchantment_outline gives it, and
    -1 for none. */
 void far Add_Enchantment_Outline(int realm)
@@ -282,7 +286,7 @@ void far Set_Invisibility_Effect(int unit)
 int far Set_Combat_Spell_Effect(int unit)
 {
     if ((battle_units[unit].combat_spells & COMBAT_SPELL_BLACK_SLEEP) != 0) {
-        battle_units[unit].picture_effect = PICTURE_EFFECT_GREY;
+        battle_units[unit].picture_effect = PICTURE_EFFECT_GRAY;
     }
     if ((battle_units[unit].combat_spells & COMBAT_SPELL_WARP_MELEE) != 0 ||
         (battle_units[unit].combat_spells & COMBAT_SPELL_WARP_DEFENSE) != 0 ||
@@ -465,7 +469,7 @@ void far Draw_Auto_Unit_Information(void)
     colors[0] = 0xB6;
     colors[1] = 0xB1;
     Set_Font_Colors(0, colors);
-    Set_Font_Style_Shadow_Down(0, 0xF, 0, 0);
+    Set_Font_Style_Shadow_Down(0, COLOR_SET_CUSTOM, 0, 0);
     Set_Text_Background_Color(0xB6);
     Set_Text_Shadow_Color(2);
     unit_idx = battle_units[mouse_battle_unit].unit_idx;

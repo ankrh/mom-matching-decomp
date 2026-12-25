@@ -1,3 +1,7 @@
+/*
+ * The neutral player's raiders and rampaging monsters, the size of its garrisons, and the computer
+ * wizards' changes of mood and hostility.
+ */
 #include "GLOBALS.H"
 /* Disbands the cheapest unit of each neutral city whose garrison is larger than its population,
    plus 2 for a Granary  and 2 for a Farmers Market , built or replaced:
@@ -441,7 +445,7 @@ int far AI_Set_Hostility(int player)
         else
             chance += personality_hostility_bonus[wizard_records[player].personality];
         /* BUG: a wizard bearing the other a grudge (a negative hidden relation) is less likely to
-           turn hostile to it, and one that favours it more likely. chance adds
+           turn hostile to it, and one that favors it more likely. chance adds
            hidden_relations[other] where it should take it away. Fixed in CP 1.60 (W372FIX). */
         chance += wizard_records[player].hidden_relations[other];
         if (wizard_records[other].casting_spell == SPELL_SPELL_OF_MASTERY) chance += 50;

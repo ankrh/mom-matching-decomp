@@ -1,3 +1,7 @@
+/*
+ * The computer wizards' overland magic: what they research, what they cast next, the target of each
+ * spell, and the Enchantments they give up.
+ */
 #include "GLOBALS.H"
 int ai_spell_weights[NUM_AI_PICKS]; /* chance weight of each candidate spell, by its slot in the picking routine */
 int ai_needs_melder; /* 1 if a node on the summoning circle's plane is not the AI's and it has no Meld With
@@ -5,17 +9,17 @@ int ai_needs_melder; /* 1 if a node on the summoning circle's plane is not the A
 
 /*
  * A computer wizard picks the spell to research among its research_spells, by chance, the cheaper to
- * research the likelier, favouring AI groups it knows no spell of. Returns 0 with no candidates.
+ * research the likelier, favoring AI groups it knows no spell of. Returns 0 with no candidates.
  * Changed in CP 1.60 (IW141): each spell's weight is divided by its research priority from CP's
  * spell data (/2 + 2), Flight, Dispel Magic True, Invulnerability, Incarnation, Summon Hero and
- * Enchant Item are favoured (weight /5) in place of Consecration and Spell Ward (/2), Disenchant
+ * Enchant Item are favored (weight /5) in place of Consecration and Spell Ward (/2), Disenchant
  * Area /3 and Disenchant True /7, Summon Champion replaces Summon Hero, a known spell group counts
  * 4 times, long research is penalised less (x2, not x5), and the scale becomes 81 - weight x 80 /
  * highest.
  * Changed in CP 1.60 (W166DIPL): a spell's value counts half in the computer wizards' choice of
  * research.
- * Changed in CP 1.60 (W228AI): the spell group of Invulnerability is also favoured, and a
- * Militarist favours the group of Flame Strike, Holy Word and Call Chaos in place of Spell Lock's.
+ * Changed in CP 1.60 (W228AI): the spell group of Invulnerability is also favored, and a
+ * Militarist favors the group of Flame Strike, Holy Word and Call Chaos in place of Spell Lock's.
  */
 int far AI_Pick_Research_Spell(int player)
 {
@@ -3102,7 +3106,7 @@ int far AI_Pick_Disenchant_Square(int owner, int *out_x, int *out_y, int *out_pl
  * and has no corruption, nor for Raise Volcano a mountain, hills, river or node, found in 25 random
  * tries; stores that square and returns 1, else 0.
  * Changed in CP 1.60 (W286AI): the computer makes 100 tries, not 25, to find a square.
- * Changed in CP 1.60 (W441AI, W472FIX): the computer favours squares with a mineral (+100), takes
+ * Changed in CP 1.60 (W441AI, W472FIX): the computer favors squares with a mineral (+100), takes
  * the best of all its tries, and passes over cities of no enemy value.
  * Changed in CP 1.60 (W527AI): for Raise Volcano and Corruption the computer picks the enemy square
  * with the most food, and no longer passes over squares by the volcano test.

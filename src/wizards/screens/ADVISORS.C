@@ -1,3 +1,7 @@
+/*
+ * The advisors: the list to pick one from, and the Tax Collector's, Historian's, Astrologer's,
+ * Cartographer's and Grand Vizier's screens.
+ */
 #include "GLOBALS.H"
 int cartographer_plane;
 int cartographer_map_picture;
@@ -208,7 +212,7 @@ void far Run_Historian_Screen(void)
 }
 
 /* The Historian's redraw: the "History Of Wizards Power" graph of the last 24 years, the current
-   month and year, a line per met wizard whose fortress stands, and the names in banner colours.
+   month and year, a line per met wizard whose fortress stands, and the names in banner colors.
    Changed in CP 1.60 (W428FEAT): the graph is drawn for a wizard whose fortress has fallen too. */
 void far Draw_Historian_Screen(void)
 {
@@ -240,7 +244,7 @@ void far Draw_Historian_Screen(void)
     for (i = 1; i < 6; i++)
         font_colors[i] = i + 0xB1;
     Set_Font_Colors(4, font_colors);
-    Set_Font_Style_Shadow_Down(4, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(4, COLOR_SET_CUSTOM, 0, 0);
     Set_Text_Background_Color(0xF6);
     Set_Text_Shadow_Color(0xFE);
     Draw_String_Centered(160, 10, "History Of Wizards Power");
@@ -250,7 +254,7 @@ void far Draw_Historian_Screen(void)
     itoa(year + 1400, text_part_buf, 10);
     strcat(text_buf, space);
     strcat(text_buf, text_part_buf);
-    Set_Font_Style_Shadow_Down(2, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(2, COLOR_SET_CUSTOM, 0, 0);
     Set_Text_Shadow_Color(0xFE);
     Draw_String_Right(309, 11, text_buf);
     /* the time axis: a tick each year, labelled every fifth year */
@@ -294,7 +298,7 @@ void far Draw_Historian_Screen(void)
     font_colors[4] = banner_colors[wizard_records[PLAYER_HUMAN].banner];
     font_colors[5] = banner_colors[wizard_records[PLAYER_HUMAN].banner];
     Set_Font_Colors(3, font_colors);
-    Set_Font_Style_Shadow_Down(3, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM, 0, 0);
     Set_Text_Shadow_Color(0xFE);
     Draw_String(10, 23, wizard_records[PLAYER_HUMAN].name);
     for (i = 1; i < num_players; i++) {
@@ -306,7 +310,7 @@ void far Draw_Historian_Screen(void)
             font_colors[4] = banner_colors[wizard_records[i].banner];
             font_colors[5] = banner_colors[wizard_records[i].banner];
             Set_Font_Colors(3, font_colors);
-            Set_Font_Style_Shadow_Down(3, 15, 0, 0);
+            Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM, 0, 0);
             Set_Text_Shadow_Color(0xFE);
             Draw_String(10, i * 9 + 23, wizard_records[i].name);
         }
@@ -315,7 +319,7 @@ void far Draw_Historian_Screen(void)
 
 /* Draws the wizard player's line on the Historian graph: one pixel to the right per turn, from
    the score at historian[first_turn] up to that at historian[num_turns - 1], in the wizard's
-   banner colour. */
+   banner color. */
 void far Draw_Historian_Graph_Line(int player, int num_turns, int first_turn)
 {
     int prev_x, x, y, last, col;
@@ -395,7 +399,7 @@ void far Run_Astrologer_Screen(void)
 }
 
 /* The Astrologer's redraw: the "Current Status Of Wizards" window, with a bar in the wizard's
-   banner colour for each met wizard's Army Strength, Magic Power and Spell Research (capped at 200).
+   banner color for each met wizard's Army Strength, Magic Power and Spell Research (capped at 200).
    Changed in CP 1.60 (W428FEAT): the ratings are labelled Power Production and Spell Power, not
    Magic Power and Spell Research. */
 void far Draw_Astrologer_Screen(void)
@@ -420,7 +424,7 @@ void far Draw_Astrologer_Screen(void)
     for (i = 1; i < 6; i++)
         font_colors[i] = i + 0xB1;
     Set_Font_Colors(4, font_colors);
-    Set_Font_Style_Shadow_Down(4, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(4, COLOR_SET_CUSTOM, 0, 0);
     Set_Text_Background_Color(0xF6);
     Set_Text_Shadow_Color(0xFE);
     Draw_String_Centered(astrologer_screen_x + 138, astrologer_screen_y + 10, "Current Status Of Wizards");
@@ -439,7 +443,7 @@ void far Draw_Astrologer_Screen(void)
     strcat(text_buf, space);
     strcat(text_buf, "Research");
     Draw_String_Centered(astrologer_screen_x + 138, astrologer_screen_y + 121, text_buf);
-    Set_Font_Style_Shadow_Down(0, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(0, COLOR_SET_CUSTOM, 0, 0);
     Set_Text_Background_Color(0xF6);
     Set_Text_Shadow_Color(0xFE);
     row = 0;
@@ -467,7 +471,7 @@ void far Draw_Astrologer_Screen(void)
 
 /*
  * The Cartographer's screen: draws both planes' maps, then "N" flips the shown plane, "C" or Esc
- * leaves, and a click on the map centres the main map's view on that square of that plane and leaves.
+ * leaves, and a click on the map centers the main map's view on that square of that plane and leaves.
  */
 void far Run_Cartographer_Screen(void)
 {
@@ -534,7 +538,7 @@ void far Run_Cartographer_Screen(void)
 
 /*
  * The Cartographer's redraw: shows the saved map of plane cartographer_plane and, when the mouse
- * is over an explored city's square, that city's name above it in its owner's banner colour.
+ * is over an explored city's square, that city's name above it in its owner's banner color.
  * Returns 0 when the mouse is off the map, else nothing; as a redraw routine its value is unused.
  */
 int far Draw_Cartographer_Screen(void)
@@ -584,7 +588,7 @@ int far Draw_Cartographer_Screen(void)
             font_colors[1] = owner_colors[wizard_records[city_list[i].owner].banner];
             Set_Font_Colors(0, font_colors);
             Set_Text_Shadow_Color(1);
-            Set_Font_Style_Outline(0, 15, 0, 0);
+            Set_Font_Style_Outline(0, COLOR_SET_CUSTOM, 0, 0);
             /* a city record begins with its name */
             Draw_Far_String_Centered(square_left + 2, square_top - 6, city_list[i].name);
             break;
@@ -641,7 +645,7 @@ void far Draw_Cartographer_Map(int plane)
         font_colors[i] = 1;
     Set_Font_Colors(0, font_colors);
     Set_Text_Background_Color(0x19);
-    Set_Font_Style_Outline(5, 15, 0, 0);
+    Set_Font_Style_Outline(5, COLOR_SET_CUSTOM, 0, 0);
     Set_Text_Background_Color(0x19);
     Set_Text_Shadow_Color(0xEF);
     if (plane == PLANE_ARCANUS)

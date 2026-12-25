@@ -1,3 +1,7 @@
+/*
+ * What the computer wizards' units do on the overland map: garrisons, attacks, transports, settlers,
+ * engineers, purifying and melding, tower crossings, and the units they disband.
+ */
 #include "GLOBALS.H"
 signed char *ai_landmass_status;   /* this player's ai_landmass_plans status on the current plane, by landmass */
 signed char *ai_landmass_target_y;

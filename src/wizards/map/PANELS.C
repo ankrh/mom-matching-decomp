@@ -1,3 +1,7 @@
+/*
+ * The panels beside the overland map: income, Next Turn, disabled group buttons and the minimap; and
+ * the marks of a group's path on the map.
+ */
 #include "GLOBALS.H"
 int shortage_flash; /* 0: negative gold, food and mana cycle red; -1 off (end of turn, offers, spell book) */
 char unused_C094[4];
@@ -65,7 +69,7 @@ void far Draw_Income_Panel(void)
 
     if (gold < 0) {
         if (shortage_flash > -1)
-            Set_Font_Style_Outline(0, 15, 0, 0);
+            Set_Font_Style_Outline(0, COLOR_SET_CUSTOM, 0, 0);
         else
             Set_Font_Style_Outline(0, 2, 0, 0);
         Set_Text_Background_Color(0);
@@ -78,7 +82,7 @@ void far Draw_Income_Panel(void)
 
     if (food < 0) {
         if (shortage_flash > -1)
-            Set_Font_Style_Outline(0, 15, 0, 0);
+            Set_Font_Style_Outline(0, COLOR_SET_CUSTOM, 0, 0);
         else
             Set_Font_Style_Outline(0, 2, 0, 0);
         Set_Text_Background_Color(0);
@@ -91,7 +95,7 @@ void far Draw_Income_Panel(void)
 
     if (mana < 0) {
         if (shortage_flash > -1)
-            Set_Font_Style_Outline(0, 15, 0, 0);
+            Set_Font_Style_Outline(0, COLOR_SET_CUSTOM, 0, 0);
         else
             Set_Font_Style_Outline(0, 2, 0, 0);
         Set_Text_Background_Color(0);
@@ -119,7 +123,7 @@ void far Draw_Income_Panel(void)
         colors[1] = 0xAC;
         Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(0);
-        Set_Font_Style_Outline(0, 15, 0, 0);
+        Set_Font_Style_Outline(0, COLOR_SET_CUSTOM, 0, 0);
         Draw_String_Centered(280, 157, "Conjunction");
         event = 0;
     }
@@ -128,7 +132,7 @@ void far Draw_Income_Panel(void)
         colors[1] = 0xC9;
         Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(0);
-        Set_Font_Style_Outline(0, 15, 0, 0);
+        Set_Font_Style_Outline(0, COLOR_SET_CUSTOM, 0, 0);
         Draw_String_Centered(280, 158, "Conjunction");
         event = 1;
     }
@@ -137,7 +141,7 @@ void far Draw_Income_Panel(void)
         colors[1] = 0xD9;
         Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(0);
-        Set_Font_Style_Outline(0, 15, 0, 0);
+        Set_Font_Style_Outline(0, COLOR_SET_CUSTOM, 0, 0);
         Draw_String_Centered(280, 158, "Conjunction");
         event = 2;
     }
@@ -146,7 +150,7 @@ void far Draw_Income_Panel(void)
         colors[1] = 0x09;
         Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(0);
-        Set_Font_Style_Outline(0, 15, 0, 0);
+        Set_Font_Style_Outline(0, COLOR_SET_CUSTOM, 0, 0);
         Draw_String_Centered(280, 158, "Bad Moon");
         event = 3;
     }
@@ -155,7 +159,7 @@ void far Draw_Income_Panel(void)
         colors[1] = 0x0F;
         Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(0);
-        Set_Font_Style_Outline(0, 15, 0, 0);
+        Set_Font_Style_Outline(0, COLOR_SET_CUSTOM, 0, 0);
         Draw_String_Centered(280, 158, "Good Moon");
         event = 4;
     }
@@ -164,7 +168,7 @@ void far Draw_Income_Panel(void)
         colors[1] = 0x7B;
         Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(0);
-        Set_Font_Style_Outline(0, 15, 0, 0);
+        Set_Font_Style_Outline(0, COLOR_SET_CUSTOM, 0, 0);
         Draw_String_Centered(280, 158, "Mana Short");
         event = 5;
     }

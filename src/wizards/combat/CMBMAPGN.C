@@ -1,3 +1,8 @@
+/*
+ * Making the combat map of a battle: its structures and walls, terrain, roads, tiles and movement
+ * costs; converting between combat squares and the screen; and saving the overland map to disk
+ * meanwhile.
+ */
 #include "GLOBALS.H"
 int defender_floating_island; /* 1 if the defender has a Floating Island in the combat */
 int attacker_floating_island; /* 1 if the attacker has a Floating Island in the combat */
@@ -492,22 +497,22 @@ int far Scatter_Combat_Decorations(int terrain_kind, int site_kind)
     for (cluster = 0; cluster < num_clusters; cluster++) {
         /* the original retries with goto: a do-while compiles shorter, and a loop's continue
            goes by a jump at the loop's end */
-    pick_centre:
+    pick_center:
         if (misses > 500)
             return;
         cluster_x = Roll_Die(COMBAT_MAP_WIDTH) - 1;
         cluster_y = Roll_Die(COMBAT_MAP_HEIGHT) - 1;
         if (combat_map->roads[cluster_y][cluster_x] != 0)
-            goto pick_centre;
+            goto pick_center;
         if (combat_map->terrain[cluster_y][cluster_x] != COMBAT_SQUARE_OPEN)
-            goto pick_centre;
+            goto pick_center;
         /* BUG: a battlefield can get far fewer decorations than were wanted. A cluster may be
-           centred off the battlefield and the screen, where all its decorations miss, and one
+           centered off the battlefield and the screen, where all its decorations miss, and one
            such cluster can use up the 500 misses. This test never holds: Set_Combat_Map_Tiles
            stores only tile numbers below 0x44 in combat_map->tiles; walking_costs is what holds
            0xFF off the battlefield. Fixed in CP 1.60 (W685FIX). */
         if (combat_map->tiles[cluster_y][cluster_x] == 0xFF)
-            goto pick_centre;
+            goto pick_center;
         for (k = 0; k < per_cluster; k++) {
             x = Roll_Die(7) + cluster_x - 4;
             y = Roll_Die(7) + cluster_y - 4;
@@ -639,14 +644,14 @@ void far Place_Combat_Terrain_Features(int terrain_kind, int site_kind)
 
 /*
  * Lays the combat map's roads: if the battle's overland square has one, a winding road from the
- * middle (a city's houses) to each edge whose overland neighbours have one, road_flags giving the
+ * middle (a city's houses) to each edge whose overland neighbors have one, road_flags giving the
  * 3x3 squares around it as Lay_Combat_River's river_flags do. Then each road square gets the bits
- * of the pieces joining its road neighbours, and half of them, at random, the other road style.
+ * of the pieces joining its road neighbors, and half of them, at random, the other road style.
  */
 void far Lay_Combat_Roads(int site_kind, int *road_flags)
 {
-    int centre_x;
-    int centre_y;
+    int center_x;
+    int center_y;
     int dir;
     int next_x;
     int next_y;
@@ -671,12 +676,12 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
     /* each road keeps its direction for two steps, then mostly heads on toward its edge, at
        random turning aside but never back */
     if (road_flags[AROUND_MIDDLE] == 1) {
-        centre_x = 10;
-        centre_y = 10;
+        center_x = 10;
+        center_y = 10;
         /* to the east edge */
         if (road_flags[AROUND_EAST] == 1 || road_flags[AROUND_NORTH_EAST] == 1) {
-            x = centre_x;
-            y = centre_y;
+            x = center_x;
+            y = center_y;
             if (site_kind == COMBAT_SITE_CITY || site_kind == COMBAT_SITE_FORTRESS_CITY) {
                 x = 7;
                 y = 12;
@@ -712,8 +717,8 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
         }
         /* to the north edge */
         if (road_flags[AROUND_NORTH] == 1 || road_flags[AROUND_NORTH_WEST] == 1) {
-            x = centre_x;
-            y = centre_y;
+            x = center_x;
+            y = center_y;
             if (site_kind == COMBAT_SITE_CITY || site_kind == COMBAT_SITE_FORTRESS_CITY) {
                 x = 7;
                 y = 11;
@@ -749,8 +754,8 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
         }
         /* to the west edge */
         if (road_flags[AROUND_WEST] == 1 || road_flags[AROUND_SOUTH_WEST] == 1) {
-            x = centre_x;
-            y = centre_y;
+            x = center_x;
+            y = center_y;
             if (site_kind == COMBAT_SITE_CITY || site_kind == COMBAT_SITE_FORTRESS_CITY) {
                 x = 6;
                 y = 12;
@@ -785,8 +790,8 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
         }
         /* to the south edge */
         if (road_flags[AROUND_SOUTH] == 1 || road_flags[AROUND_SOUTH_EAST] == 1) {
-            x = centre_x;
-            y = centre_y;
+            x = center_x;
+            y = center_y;
             if (site_kind == COMBAT_SITE_CITY || site_kind == COMBAT_SITE_FORTRESS_CITY) {
                 x = 7;
                 y = 12;
@@ -821,7 +826,7 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
         }
     }
 
-    /* a piece for each pair of its north, south, east and west neighbours that are road; off the
+    /* a piece for each pair of its north, south, east and west neighbors that are road; off the
        grid counts as road */
     for (y = 0; y < COMBAT_MAP_HEIGHT; y++) {
         for (x = 0; x < COMBAT_MAP_WIDTH; x++) {
@@ -1013,7 +1018,7 @@ void far Trim_Combat_Rough_Ground(int site_kind)
     }
 }
 
-/* Picks each combat square's tile picture from its terrain and its neighbours': plain ground, its
+/* Picks each combat square's tile picture from its terrain and its neighbors': plain ground, its
    edges next to COMBAT_SQUARE_GROUND_2, that ground, rough ground in 16 shapes by which sides adjoin more, the
    river's joined pieces, ocean and terrain 5. terrain_kind (Set_Up_Combat_Map's) goes unused. */
 void far Set_Combat_Map_Tiles(int unused_terrain_kind)
@@ -1383,7 +1388,7 @@ void far Scatter_Combat_Terrain(int terrain, int num_patches, int step_range, in
 
 
 /* Gives the screen position of a point of combat square (x, y): its top corner, moved (sub_x,
-   sub_y) eighths of a square along its sides, so that (4, 4) is its centre. The squares are
+   sub_y) eighths of a square along its sides, so that (4, 4) is its center. The squares are
    32x16-pixel diamonds, square (0, 0) at the grid's top. */
 void far Combat_Square_To_Screen(int x, int y, int sub_x, int sub_y, int *screen_x, int *screen_y)
 {

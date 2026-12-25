@@ -23,7 +23,7 @@ messages name `Allocate_Space()` and `Allocate_Next_Block()`.
 
 ## The world
 
-Constants: `PLANE_`, `MAP_` (a plane's size), `TERRAIN_`, `TERRAIN_CLASS_` (how tiles fit together), `SPECIAL_`, `LAIR_`, `NODE_`, `SURVEY_` (what the Surveyor names), `SITE_PROBLEM_` (why no city can be built), `SQUARE_` (a square's flags), `EXPLORED_` (the explored corners of a square), `NEIGHBOR_` and `SIDE_` (a square's neighbours and sides), `DIRECTION_` (a step's), `GUARDED_` (kinds of guarded site), `ROAD_`, `PATH_` and `BLOCK_` (the map's path blocks).
+Constants: `PLANE_`, `MAP_` (a plane's size), `TERRAIN_`, `TERRAIN_CLASS_` (how tiles fit together), `SPECIAL_`, `LAIR_`, `NODE_`, `SURVEY_` (what the Surveyor names), `SITE_PROBLEM_` (why no city can be built), `SQUARE_` (a square's flags), `EXPLORED_` (the explored corners of a square), `NEIGHBOR_` and `SIDE_` (a square's neighbors and sides), `DIRECTION_` (a step's), `GUARDED_` (kinds of guarded site), `ROAD_`, `PATH_` and `BLOCK_` (the map's path blocks).
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -102,7 +102,7 @@ Constants: `PLAYER_` (the human player, and owners that are no wizard), `PORTRAI
 | Tlaloc | `Tlaloc` |  |
 | Kali | `Kali` |  |
 | Portrait | `Portrait` | the wizard's picture, one of the fourteen above |
-| Banner | `Banner` | the wizard's colour on flags and units |
+| Banner | `Banner` | the wizard's color on flags and units |
 | Spell book | `Spell_Book` | the game also says book (MoMwiki: Spellbook) |
 | Pick | `Pick` | one choice at wizard creation: a spell book or part of a retort's cost |
 | Retort | `Retort` | a wizard's special ability; the game also says special |
@@ -576,7 +576,7 @@ Constants: `REALM_`, `RARITY_`, `SPELL_`, `SPELL_TYPE_` (how a spell acts), `ENC
 
 | Term | Identifier | Note |
 |---|---|---|
-| Realm | `Realm` | a school of magic: the five colours and Arcane |
+| Realm | `Realm` | a school of magic: the five colors and Arcane |
 | Life | `Life` |  |
 | Death | `Death` |  |
 | Chaos | `Chaos` |  |
@@ -1006,7 +1006,7 @@ Constants: `DIFFICULTY_`, `LAND_`, `MAGIC_`; making a new game `NEW_GAME_`, `WIZ
 
 ## Engine
 
-Constants: `SCREEN_`, `TRANSITION_`, `GAME_KEY_`, `CURSOR_`, `HELP_` (HLPENTRY.LBX entries), `MUSIC_` (MUSIC.LBX), `SOUND_` (SOUNDFX.LBX), `TEXT_` (MESSAGE.LBX records; also the codes in a text), `PIC_`, `BMP_`, `FONT_` and `FONTS_` (offsets in a picture, a bitmap and the fonts), `CONTROL_` (kinds of control), `CLICK_`, `INPUT_`, `ALIGN_`, `DRAW_`, `RECTANGLE_`, `NOTICE_`; for the sound setup `CARD_`, `DRIVER_`, `BLASTER_`. Counts begin `NUM_`, limits `MAX_`.
+Constants: `SCREEN_`, `TRANSITION_`, `GAME_KEY_`, `CURSOR_`, `HELP_` (HLPENTRY.LBX entries), `MUSIC_` (MUSIC.LBX), `SOUND_` (SOUNDFX.LBX), `TEXT_` (MESSAGE.LBX records; also the codes in a text), `PIC_`, `BMP_`, `FONT_` and `FONTS_` (offsets in a picture, a bitmap and the fonts), `COLOR_SET_`, `CONTROL_` (kinds of control), `CLICK_`, `INPUT_`, `ALIGN_`, `DRAW_`, `RECTANGLE_`, `NOTICE_`; for the sound setup `CARD_`, `DRIVER_`, `BLASTER_`. Counts begin `NUM_`, limits `MAX_`.
 
 Simtex's own words for its engine, from the game's messages.
 
@@ -1022,7 +1022,7 @@ Simtex's own words for its engine, from the game's messages.
 | EMM | `EMM` | expanded memory; also Reserved EMM |
 | Block | `Block` | a run of memory, as Allocate_Next_Block gives |
 | Space | `Space` | an allocation, as Allocate_Space gives |
-| Sound file | `Sound` | a digitised sound |
+| Sound file | `Sound` | a digitized sound |
 | Music | `Music` | an XMIDI piece |
-| Digi driver | `Digi_Driver` | the digitised-sound driver |
+| Digi driver | `Digi_Driver` | the digitized-sound driver |
 | Help | `Help` | the help text for a control, HELP.LBX |

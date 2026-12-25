@@ -64,8 +64,8 @@ struct Credits_Line credits_lines[48] = {
 int far Draw_Credits_Frame(void)
 {
     char font_colors[4];
-    char fade_top[10];    /* colours of a line leaving at the top, by 10 - y: faintest last */
-    char fade_bottom[10]; /* colours of a line entering at the bottom, by 98 - y: faintest first */
+    char fade_top[10];    /* colors of a line leaving at the top, by 10 - y: faintest last */
+    char fade_bottom[10]; /* colors of a line entering at the bottom, by 98 - y: faintest first */
     int i;
     int role_width;
     register int line_y;

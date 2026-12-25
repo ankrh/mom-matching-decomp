@@ -1,3 +1,7 @@
+/*
+ * The Cities screen: the list of the human player's cities, with a minimap and the city spells of the
+ * row under the mouse.
+ */
 #include "GLOBALS.H"
 int cities_screen_cur_row; /* shown row (0-8) under the mouse, drawn highlighted */
 int cities_screen_first_row; /* first_shown_row kept while a city's screen is open */
@@ -60,7 +64,7 @@ void far Run_Cities_Screen(void)
         Mark_Time();
         Clear_Controls();
         Add_City_Row_Controls();
-        Set_Font(0, 0, 6, 0xF);
+        Set_Font(0, 0, 6, COLOR_SET_CUSTOM);
         ok_button = Add_Button(239, 182, "", cities_screen_ok_button_picture, "O", -1);
         escape_key = Add_Hotkey("\033");
         if (first_shown_row == 0) {
@@ -185,7 +189,7 @@ void far Run_Cities_Screen(void)
     Build_Shade_Remap_Table();
 }
 
-/* Draws the city list screen's minimap, centred on the highlighted row's city with its square
+/* Draws the city list screen's minimap, centered on the highlighted row's city with its square
    marked. */
 void far Draw_City_List_Minimap(void)
 {
@@ -286,7 +290,7 @@ void far Draw_Cities_Screen(void)
     colors[1] = 0x81;
     colors[2] = 0x81;
     Set_Font_Colors(1, colors);
-    Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
+    Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
     Draw_String(32, 17, "Name");
     Draw_String(88, 17, "Race");
     Draw_String(136, 17, "Pop");
@@ -343,7 +347,7 @@ void far Draw_Cities_Screen(void)
         colors[1] = 0x81;
         colors[2] = 0x81;
         Set_Font_Colors(1, colors);
-        Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
+        Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
         Far_String_Copy(text_buf, 0, city_list[city].name);
         String_To_Upper(text_buf);
         Draw_String(99, 158, text_buf);

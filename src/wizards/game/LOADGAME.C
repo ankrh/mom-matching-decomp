@@ -5,7 +5,7 @@
 #include "GLOBALS.H"
 /* Sets up the overland game after a saved game is loaded: recomputes what the save does not keep,
    marks every city's building 0 (the "no building" entry) as replaced, puts any unit on plane 2
-   back on Arcanus and sets each unit's in-tower flag anew, centres the map on the human wizard's
+   back on Arcanus and sets each unit's in-tower flag anew, centers the map on the human wizard's
    fortress and moves on to the human player's first unit to move.
    Changed in CP 1.60 (W610DIPL): loading a game rolls a Chaotic wizard's personality modifier
    again, to 1-50. */

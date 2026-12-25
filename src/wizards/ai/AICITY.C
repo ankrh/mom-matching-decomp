@@ -47,7 +47,7 @@ void far AI_Manage_City_Production(int player)
    Changed in CP 1.60 (IW153): off the human player's landmass a growing garrison has the city build
    Smithy, Builders Hall, Granary and Shrine first instead of Barracks, Builders Hall, Shrine,
    Smithy and Granary, a garrison of 3 or fewer makes it build units rather than Trade Goods, and
-   settlers need a population above 4 and are favoured until turn 60.
+   settlers need a population above 4 and are favored until turn 60.
    Changed in CP 1.60 (W321AI): on the smallest land size settings the computer weighs a Ship
    Wrights Guild far above any other building.
    Changed in CP 1.60 (W335AI): a city may build a ship while the wizard has no more than (5 - land

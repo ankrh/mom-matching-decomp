@@ -1,3 +1,6 @@
+/*
+ * The computer's combat turn: the order and target each of its battle units gets, and carrying it out.
+ */
 #include "GLOBALS.H"
 int *combat_spell_spells;    /* by battle_units combat_spells bit: the spell it comes from (dispelling) */
 int *enchantment_spells;    /* by unit enchantment bit (unit_list and battle_units): the spell it comes from

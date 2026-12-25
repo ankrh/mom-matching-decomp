@@ -1,3 +1,6 @@
+/*
+ * Moving a group along its path on the overland map, exploring as it goes, and its transports.
+ */
 #include "GLOBALS.H"
 int spell_ward_blocked; /* 1 when a city's Spell Ward barred the stack from entering */
 int attack_from_y;

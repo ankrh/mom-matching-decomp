@@ -1,3 +1,6 @@
+/*
+ * Overland attacks: a group's attack on units, a city or a lair, and the hostility that follows.
+ */
 #include "GLOBALS.H"
 /*
  * Overland attacks: a group's attack on another group, a city or a lair, fought on the combat map

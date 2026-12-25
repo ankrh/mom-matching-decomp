@@ -12,7 +12,7 @@ int human_player;  /* wizard_records index of the human player */
 int map_view_x;  /* left column of the main map view */
 int map_view_y;  /* top row of the main map view */
 int map_plane;  /* plane the main map shows */
-int map_focus_x;  /* map square the view last centred on; the next unit is sought nearest it */
+int map_focus_x;  /* map square the view last centered on; the next unit is sought nearest it */
 int map_focus_y;
 int unused_worked_area_picture;
 struct Sound_Config sound_config;
@@ -21,7 +21,7 @@ struct Help_Region help_regions[50];
    into them */
 struct Wizard_Record wizard_records[NUM_PLAYERS];
 
-/* [banner][shade]: rows 0-5 replace picture colours 0xD6-0xDA (row 5 neutral); row 6 one colour per banner,
+/* [banner][shade]: rows 0-5 replace picture colors 0xD6-0xDA (row 5 neutral); row 6 one color per banner,
    banner 5's being neutral_banner_color */
 unsigned char banner_colors[7][5] = {
     {0x69, 0x6A, 0x6B, 0x6C, 0x6D},
@@ -32,7 +32,7 @@ unsigned char banner_colors[7][5] = {
     {0x30, 0x31, 0x32, 0x33, 0x34},
     {0x62, 0xD8, 0x7B, 0x2B, 0xB3}
 };
-unsigned char neutral_banner_color = 0x32;  /* colour of the neutral player (banner 5) on the map */
+unsigned char neutral_banner_color = 0x32;  /* color of the neutral player (banner 5) on the map */
 int unused_banner_shades[16] = {  /* three each: red, purple, white, green, blue */
     0xC9, 0xA5, 0xCB,
     0x79, 0x7A, 0x7B,

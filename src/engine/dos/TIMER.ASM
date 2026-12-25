@@ -1,6 +1,6 @@
-; Segment at file offset 0x7240, written in assembly (ASSEMBLY.md: files written in assembly).
 ; Timing: a mark taken from the BIOS timer tick count, waits measured from it (one of them a
 ; pause that a key or mouse button cuts short), and a wait for the VGA's vertical retrace.
+; Written in assembly (ASSEMBLY.md: files written in assembly).
 
         INCLUDE HARDWARE.INC
 

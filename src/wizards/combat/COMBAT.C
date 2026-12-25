@@ -1,3 +1,6 @@
+/*
+ * A combat the human player fights on the combat map, from its opening to its last turn.
+ */
 #include "GLOBALS.H"
 int units_immobilized;
 int wizard_city_combat;

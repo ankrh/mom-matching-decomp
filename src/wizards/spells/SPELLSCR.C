@@ -1,3 +1,7 @@
+/*
+ * The screens of overland spells being cast: a summoning, a spell on a city, a global spell, and the
+ * choice of a wizard to cast one on.
+ */
 #include "GLOBALS.H"
 int wizard_target_background;
 int work_picture_buf1; /* scratch picture buffer, allocated anew by each screen that uses it */
@@ -672,7 +676,7 @@ void far Draw_Target_Wizard_Screen(void)
     }
     Set_Text_Shadow_Color(0x97);
     Set_Font_Colors(4, font_colors);
-    Set_Font_Style_Shadow_Down(4, 15, 0, 0);
+    Set_Font_Style_Shadow_Down(4, COLOR_SET_CUSTOM, 0, 0);
     Set_Font_Line_Spacing(1);
     if (showing_prompt == 1) {
         strcpy(message_buffer, "Choose target for a ");

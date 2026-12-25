@@ -1,3 +1,7 @@
+/*
+ * The human player's overland spell book, and playing a spell's animation, sound and music on the
+ * overland map.
+ */
 #include "GLOBALS.H"
 
 /* Draws the main screen darkened with the open spell book over it on the back page and saves it in

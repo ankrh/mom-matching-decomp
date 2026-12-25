@@ -1,3 +1,7 @@
+/*
+ * The economy of a turn: production, income and upkeep, with the units and spells lost for want of
+ * gold or mana; cities' growth, casting skill, research, healing, and what the Enchantments do.
+ */
 #include "GLOBALS.H"
 char far *unit_heal_divisors; /* per unit_list record: heals 1/n of its hits (20 in the field, 10 in a city,
                                  6 with an Animists' Guild); 66 once a Healer healed it */

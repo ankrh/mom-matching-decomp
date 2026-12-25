@@ -246,7 +246,7 @@ int far Pick_Spell_Target(int kind, int *target, int *target_y, int *target_plan
             redraw = 1;
         }
         if (input == -map_grid_control) {
-            /* right click: view the group or city of the target's side, or recentre the view on an empty square */
+            /* right click: view the group or city of the target's side, or recenter the view on an empty square */
             occupant = map_view_squares[map_grid_row][map_grid_col];
             if (occupant != -1) {
                 Play_Click_Sound();
@@ -654,7 +654,7 @@ void far Draw_Casting_Panel(void)
     Set_Font_Style_Shadow_Down(4, 0, 0, 0);
     Set_Text_Shadow_Color(0x94);
     Draw_String_Centered(280, 80, "Casting");
-    Set_Font_Style_Shadow_Down(1, 0, 15, 15);
+    Set_Font_Style_Shadow_Down(1, 0, COLOR_SET_CUSTOM, COLOR_SET_CUSTOM);
     Set_Text_Shadow_Color(0x94);
     casting_cycle_down--;
     if (casting_cycle_down < 0) casting_cycle_down = cycle_length - 1;

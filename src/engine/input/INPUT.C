@@ -1,3 +1,8 @@
+/*
+ * Input and the controls of a screen: buttons, click areas, hotkeys, text entries, lists, sliders and
+ * grids, which a screen adds to the control table; reading the mouse and keyboard on them, drawing
+ * them, and redrawing the screen while it waits.
+ */
 #include "GLOBALS.H"
 int *cur_help_regions;    /* the Help_Region records, read as words */
 int click_button;
@@ -111,7 +116,7 @@ int far Get_Mouse_Input(void)
             return control;
         }
         if (control != 0 && control_table[control].hotkey == key) {
-            /* A hotkey: press its control at its centre. */
+            /* A hotkey: press its control at its center. */
             if (control_table[control].type == CONTROL_SLIDER) {
                 Mouse_Moves_And_Clicks();
                 return 0;
@@ -823,7 +828,7 @@ int far Get_Keyboard_Input(void)
             return -1;
         }
         if (control_table[control].hotkey == key) {
-            /* A hotkey: move the keyboard pointer to its control's centre, if on the screen. */
+            /* A hotkey: move the keyboard pointer to its control's center, if on the screen. */
             if (key == 0) {
                 return 0;
             }
@@ -1026,7 +1031,7 @@ int far Read_Control_Key(int *control)
         key -= 'a' - 'A';
     }
     /* A key string partly typed waits for its next key; otherwise search on from the control the last
-       hotkey picked, then from the start. Alt+A..Z (A0h..B9h) less 0x5F is 'A'..'Z'. */
+       hotkey picked, then from the start. Alt+A..Z (0xA0..0xB9) less 0x5F is 'A'..'Z'. */
     if (key_string_control != 0) {
         i = key_string_control;
         key -= 0x5F;
@@ -1363,7 +1368,7 @@ int far Find_Control_In_Direction(int dir_x, int dir_y, int from_control, int x,
     }
     return nearest;
 }
-/* Without a mouse, moves the keyboard pointer to the centre of the control, if that is on the screen. */
+/* Without a mouse, moves the keyboard pointer to the center of the control, if that is on the screen. */
 void far Move_Pointer_To_Control(int control)
 {
     int x;
@@ -1975,8 +1980,8 @@ int far Edit_Text(int x, int y, int width, char *text, int max_len, int backgrou
     return 0;
 }
 
-/* Draws a frame of the screen with text entry control `control` showing `text`: its background colour
-   (0 none), the cursor at text_entry_cursor in its cursor style and colours, and the text. */
+/* Draws a frame of the screen with text entry control `control` showing `text`: its background color
+   (0 none), the cursor at text_entry_cursor in its cursor style and colors, and the text. */
 void far Draw_Text_Entry(int control, char *text)
 {
     char cursor_char[2];
@@ -2008,7 +2013,7 @@ void far Draw_Text_Entry(int control, char *text)
     switch (control_table[c].u.text_entry.cursor_style) {
     case ENTRY_CURSOR_BLOCK:
         /* A block over the character at the cursor that fills line by line from the bottom up as
-           cursor_blink_count rises, then drains away upwards, a colour of cursor_colors for each line. */
+           cursor_blink_count rises, then drains away upwards, a color of cursor_colors for each line. */
         cursor_char[0] = buf[text_entry_cursor];
         buf[text_entry_cursor] = 0;
         cursor_x = control_table[c].x1 + Get_String_Width(buf);
@@ -2031,7 +2036,7 @@ void far Draw_Text_Entry(int control, char *text)
         }
         break;
     case ENTRY_CURSOR_UNDERLINE:
-        /* An underline in cursor_colors' first colour, blinking every third cursor_blink_count. */
+        /* An underline in cursor_colors' first color, blinking every third cursor_blink_count. */
         cursor_char[0] = buf[text_entry_cursor];
         buf[text_entry_cursor] = 0;
         cursor_x = control_table[c].x1 + Get_String_Width(buf);
@@ -2235,14 +2240,14 @@ int far Unused_Add_Clipped_Picture_Area(int x, int y, int picture, char *key, in
     control_count = control_count + 1;
     return control_count - 1;
 }
-/* Sets how far a pressed button's text is drawn from its centre. */
+/* Sets how far a pressed button's text is drawn from its center. */
 void far Set_Pressed_Text_Offset(int x_offset, int y_offset)
 {
     pressed_text_x_offset = x_offset;
     pressed_text_y_offset = y_offset;
 }
 /* Fills in the next control, without adding it, as a button at x, y: the size of `picture` (its first
-   frame drawn up, its second pressed), with `label` centred on it in the current font. */
+   frame drawn up, its second pressed), with `label` centered on it in the current font. */
 void far Init_Button_Control(int x, int y, char *label, int picture, char *key, int help_entry)
 {
     control_table[control_count].x1 = x;
@@ -2608,7 +2613,7 @@ void far Clear_Controls(void)
     text_field_active = 0;
     text_field_control = -1;
 }
-/* Sets list_color_set_1, the list entries' colour set for colour block 1 (Set_Font's color_set_1),
+/* Sets list_color_set_1, the list entries' color set for color block 1 (Set_Font's color_set_1),
    to color_set if it is 1 to 14, else to 0. Nothing calls it. */
 void far Unused_Set_List_Color_Set_1(int color_set)
 {

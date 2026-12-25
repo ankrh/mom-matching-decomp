@@ -1,3 +1,8 @@
+/*
+ * Cities: founding, capturing, damaging and removing them, their spells, selling buildings and buying
+ * production, the rows of resource icons, townsfolk and garrison on the city screen, the window that
+ * breaks down a resource, and the view of another wizard's city.
+ */
 #include "GLOBALS.H"
 char *text_part_buf;
 char *text_buf;
@@ -211,7 +216,7 @@ void far Draw_City_View_Screen(void)
     font_colors[1] = 0xB3;
     Set_Font_Colors(0, font_colors);
     Set_Text_Shadow_Color(0x13);
-    Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
+    Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
     Draw_String(city_view_x + 6, city_view_y + 19, race_types[city_list[cur_city].race].name);
     /* LATENT BUG: "Units" and the hovered unit's name would stay at the top of the screen if the
        city view were drawn lower down. They are drawn at row 43, not city_view_y + 43 like the
@@ -519,7 +524,7 @@ void far Remove_City(int city)
 
 /*
  * Draws count city spells (city_spell_names indices, with their casters in owners, CITY_SPELL_NATURAL for
- * Nightshade) in two columns of four from (left, top), each in its caster's banner colour; the
+ * Nightshade) in two columns of four from (left, top), each in its caster's banner color; the
  * cities screen's list for the selected city. More than four take the small font.
  */
 void far Draw_City_Spell_Columns(int left, int top, int *spells, int *owners, int count)
@@ -559,9 +564,9 @@ void far Draw_City_Spell_Columns(int left, int top, int *spells, int *owners, in
         }
         Set_Font_Colors(1, colors);
         if (count > 4) {
-            Set_Font(0, 0xF, 0, 0);
+            Set_Font(0, COLOR_SET_CUSTOM, 0, 0);
         } else {
-            Set_Font(1, 0xF, 0, 0);
+            Set_Font(1, COLOR_SET_CUSTOM, 0, 0);
         }
         Set_Font_Space_Width(1);
         Set_Text_Background_Color(2);
@@ -1139,8 +1144,8 @@ void far Fill_City_Spell_List(void)
 
 /*
  * Draws the shown part of the city spell list (city screen, city view and outpost screen) in a
- * column from (left, top), each spell in its caster's banner colour (Nightshade, owner 10, in
- * colour 1).
+ * column from (left, top), each spell in its caster's banner color (Nightshade, owner 10, in
+ * color 1).
  */
 void far Draw_City_Spell_List(int left, int top)
 {
@@ -1163,7 +1168,7 @@ void far Draw_City_Spell_List(int left, int top)
             }
         } else {
             if (city_spell_owners[i + first_shown_city_spell] == PLAYER_NEUTRAL) {
-                /* the neutral player's colour, set here each time */
+                /* the neutral player's color, set here each time */
                 wizard_records[PLAYER_NEUTRAL].banner = BANNER_NEUTRAL;
             }
             banner = wizard_records[city_spell_owners[i + first_shown_city_spell]].banner;
@@ -1172,7 +1177,7 @@ void far Draw_City_Spell_List(int left, int top)
             }
         }
         Set_Font_Colors(0, colors);
-        Set_Font_Style_Shadow_Up(1, 0xF, 0, 0);
+        Set_Font_Style_Shadow_Up(1, COLOR_SET_CUSTOM, 0, 0);
         Set_Text_Shadow_Color(6);
         Set_Text_Background_Color(7);
         Set_Font_Space_Width(1);

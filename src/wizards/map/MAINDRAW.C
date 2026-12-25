@@ -7,7 +7,7 @@ char unused_C090[2];
 int weapon_icon_frame = 0;	/* 0-3 */
 int glow_step = 0;	/* 0-7, column of realm_glow_colors */
 int glow_delay = 0;	/* 0-1; glow_step advances when it wraps to 0 */
-/* by realm: 8 steps of 8 palette colours */
+/* by realm: 8 steps of 8 palette colors */
 unsigned char realm_glow_colors[5][8][8] = {
     {   /* Chaos */
         {0x2D, 0x2C, 0x2B, 0x2A, 0x29, 0x2A, 0x2B, 0x2C},
@@ -230,7 +230,7 @@ void far Draw_Unit_With_Banner(int x, int y, int unit, int mode)
 }
 
 /* Draws a unit's picture at x, y in its owner's banner colors: invisible ones outlined, the human
- * player's patrolling ones grey, with its spell glow; in the group panel (mode) it adds the human
+ * player's patrolling ones gray, with its spell glow; in the group panel (mode) it adds the human
  * player's order letter: B build road, P purify, G go to (B if building a road), C casting. */
 void far Draw_Unit_Picture(int x, int y, int unit, int mode)
 {
@@ -273,7 +273,7 @@ void far Draw_Unit_Picture(int x, int y, int unit, int mode)
         }
         if (mode != DRAW_UNIT_OF_OTHER && unit_list[unit].order == ORDER_PATROL && Unit_Has_Invisibility(unit) == 0 &&
             owner == human_player)
-            Greyscale_Bitmap(unit_picture_buf, 1);	/* patrolling */
+            Grayscale_Bitmap(unit_picture_buf, 1);	/* patrolling */
         Add_Unit_Spell_Glow(unit);
     } else {
     }	/* empty, but the original's bytes have its jump */
@@ -284,7 +284,7 @@ void far Draw_Unit_Picture(int x, int y, int unit, int mode)
         colors[1] = 0x0F;
         Set_Font_Colors(0, colors);
         Set_Text_Shadow_Color(4);
-        Set_Font_Style_Shadow_Down(0, 0xF, 0, 0);
+        Set_Font_Style_Shadow_Down(0, COLOR_SET_CUSTOM, 0, 0);
         switch (unit_list[unit].order) {
         case ORDER_BUILD_ROAD:
             Draw_String(x + 2, y + 2, "B");
@@ -304,7 +304,7 @@ void far Draw_Unit_Picture(int x, int y, int unit, int mode)
 }
 
 /* Draws over a unit's picture at x, y: when damaged, a bar of the hit points it has left, in one of
- * three colours by how many; its level's pips; its Magic, Mithril or Adamantium Weapon icon. */
+ * three colors by how many; its level's pips; its Magic, Mithril or Adamantium Weapon icon. */
 void far Draw_Unit_Damage_Level_Weapon(int x, int y, int unit)
 {
     int bar_color, unit_type, level, pip_x, pip_y, weapon_x, weapon_y, max_hit_points, hit_points, bar_len,
@@ -325,7 +325,7 @@ void far Draw_Unit_Damage_Level_Weapon(int x, int y, int unit)
         VGA_Draw_Line(x + 5, y + 19, x + bar_len + 5, y + 19, bar_color);
     }
     if (unit_list[unit].level > 0) {
-        /* one pip a level, in the colour of its group of three */
+        /* one pip a level, in the color of its group of three */
         if (unit_list[unit].level > 6) {
             picture = red_medal_picture;
             first_level = 6;

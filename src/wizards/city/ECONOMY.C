@@ -1,3 +1,8 @@
+/*
+ * A wizard's income and upkeep in gold, food, mana, research and skill, the power of its cities and
+ * nodes, and its fame; unit levels; and what becomes of units on a square that is too full or that
+ * they cannot stand on.
+ */
 #include "GLOBALS.H"
 
 /* Recomputes a city's food, production, gold, building maintenance, research and power; a

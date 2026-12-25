@@ -1,5 +1,5 @@
 /*
-   The item popup: an item's picture glowing in its realm's colours, its name and its powers.
+   The item popup: an item's picture glowing in its realm's colors, its name and its powers.
  */
 #include "GLOBALS.H"
 int item_glow_step;	/* 0-7, column of realm_glow_colors */
@@ -83,12 +83,12 @@ void far Draw_Item_Popup(int item, unsigned popup_bitmap, unsigned icon_bitmap)
     colors[1] = 0xB1;
     if (num_powers == 5) {
         Set_Font_Colors(1, colors);
-        Set_Font_Style_Shadow_Down(1, 15, 0, 0);
+        Set_Font_Style_Shadow_Down(1, COLOR_SET_CUSTOM, 0, 0);
         row_height = 8;
         text_y = 34;
     } else {
         Set_Font_Colors(2, colors);
-        Set_Font_Style_Shadow_Down(2, 15, 0, 0);
+        Set_Font_Style_Shadow_Down(2, COLOR_SET_CUSTOM, 0, 0);
         row_height = 11;
         text_y = 33;
     }
