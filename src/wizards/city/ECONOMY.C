@@ -248,6 +248,9 @@ void far Wizard_Net_Income(int player, int *gold, int *food, int *mana)
         }
     }
     *food = food_total - food_upkeep;
+    /* BUG: while the units eat more than the cities' surplus food, the gold income on the main screen
+       is too low by half the shortage. Collect_Gold_Income sells a surplus but charges nothing for a
+       shortage; here a negative food is halved and added too. */
     gold_total += *food / 2;
     *gold = gold_total - gold_upkeep;
     *mana = mana_total - mana_upkeep;

@@ -548,6 +548,9 @@ int far Cast_Raise_Volcano(int player)
                        report buildings it did not destroy. destroyed is never zeroed, as
                        Damage_City expects, so whatever the stack held past the buildings it lists
                        is reported too */
+                    /* BUG: Raise Volcano on an outpost razes it, and the relations penalty then goes to
+                       the owner of the next city in the list. Damage_City removes an outpost whatever
+                       the damage, moving the later cities down, but nearby_cities keeps its number. */
                     Damage_City(i, 0, 15, destroyed);
                     if (city_list[i].owner == PLAYER_HUMAN) {
                         for (j = 0; j < NUM_BUILDINGS; j++) {

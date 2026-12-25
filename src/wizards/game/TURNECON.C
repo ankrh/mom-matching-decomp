@@ -705,6 +705,10 @@ void far Advance_Cities(void)
             Stream_Of_Life_Heal_Garrison(city);
         }
         if (city_list[city].city_spells[CITY_SPELL_CHAOS_RIFT] > 0) {
+            /* BUG: a Chaos Rift on an outpost razes it at the turn's end, and the next city in the list
+               then skips this turn's growth, Pestilence and production. Damage_City removes an outpost
+               whatever the damage, which moves the next city down into this slot, and the loop goes on
+               past it. */
             Chaos_Rift_Strike_City(city);
         }
         if (city_list[city].city_spells[CITY_SPELL_GAIAS_BLESSING] > 0) {
@@ -1325,6 +1329,9 @@ void far End_Of_Turn_Unit_Effects(void)
             }
             if (best > 0) {
                 for (k = 0; k < num_units; k++) {
+                    /* BUG: an undead unit, which gains no experience in any other way, gains it from an
+                       Armsmaster and rises in level. MUTATION_UNDEAD is not tested here as it is
+                       above. */
                     if (unit_list[units[k]].hero_idx == -1) {
                         unit_list[units[k]].experience += best;
                         unit_list[units[k]].level = Calc_Unit_Level(units[k]);
