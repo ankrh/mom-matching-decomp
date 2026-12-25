@@ -109,6 +109,8 @@ void far Apply_Item_Enchantments(int item, struct Battle_Unit far *unit)
     if ((item_list[item].powers & POWER_INVULNERABILITY) > 0)
         enchantments = enchantments | ENCHANTMENT_INVULNERABILITY;
     if ((item_list[item].powers & POWER_HOLY_AVENGER) > 0) enchantments = enchantments | ENCHANTMENT_BLESS;
+    /* BUG: Merging, which two of the game's ready-made artifacts have, gives its hero nothing:
+       nothing turns POWER_MERGING into the hero's ABILITY_MERGING. */
     unit->item_enchantments = unit->item_enchantments | enchantments;
 }
 
@@ -124,6 +126,8 @@ void far Apply_Item_Attack_Powers(int far *attack_flags, int item)
     if ((item_list[item].powers & POWER_DESTRUCTION) > 0) flags = flags | ABILITY_DESTRUCTION;
     if ((item_list[item].powers & POWER_CHAOS) > 0) flags = flags | ABILITY_AUTOMATIC_DAMAGE;
     if ((item_list[item].powers & POWER_DEATH) > 0) flags = flags | ABILITY_DEATH_TOUCH;
+    /* BUG: Power Drain does nothing, though the help says that a spellcaster it strikes resists or
+       loses 2-20 mana. No attack looks at ABILITY_POWER_DRAIN; it is only listed in the unit view. */
     if ((item_list[item].powers & POWER_POWER_DRAIN) > 0) flags = flags | ABILITY_POWER_DRAIN;
     if ((item_list[item].powers & POWER_HOLY_AVENGER) > 0) flags = flags | ABILITY_DISPEL_EVIL;
     if ((item_list[item].powers & POWER_PHANTASMAL) > 0) flags = flags | ABILITY_ILLUSION;

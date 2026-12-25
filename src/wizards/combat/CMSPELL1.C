@@ -59,6 +59,11 @@ void far Apply_Disenchant_Area(int caster, int strength)
     }
 
     if (enemy != PLAYER_NEUTRAL) {   /* the neutral player casts none */
+        /* BUG: Disenchant Area may announce that Darkness or True Light has been dispelled when it
+           comes from Eternal Night, or from the city's Cloud of Shadow or Heavenly Light, and it is
+           back the next turn: Calc_Combat_Bonuses sets it again while its source lasts. If the
+           city's spell is dispelled, below, its Darkness or True Light lasts the battle all the same
+           unless it is dispelled here too. */
         for (i = 0; i < NUM_COMBAT_WIDE; i += 2) {
             if (combat_wide_enchantments[i + k] > 0) {
                 spell = wide_spells[i / 2];

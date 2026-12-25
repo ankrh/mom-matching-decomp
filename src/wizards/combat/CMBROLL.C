@@ -98,6 +98,9 @@ int far Attack_Immunity_Flags(int unit, int attack_mode)
             immunities = immunities | ABILITY_ILLUSIONS_IMMUNITY;
         if (battle_units[unit].ranged_attack_type / 10 == RANGED_KIND_MISSILES)  /* a missile */
             immunities = immunities | ABILITY_MISSILES_IMMUNITY;
+        /* BUG: Fire Immunity does not guard against a magical attack of fireballs, as a Magician's,
+           nor Cold Immunity against one of ice bolts, as a Djinn's, though they do against the
+           Fireball and Ice Bolt spells. RANGED_FIREBALL and RANGED_ICE_BOLT are not tested. */
         if (battle_units[unit].ranged_attack_type == RANGED_FIRE_BREATH)
             immunities = immunities | ABILITY_FIRE_IMMUNITY;
         if (battle_units[unit].ranged_attack_type / 10 == RANGED_KIND_MAGIC)  /* a magical attack */

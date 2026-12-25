@@ -70,6 +70,8 @@ void far Start_Combat_Turn(void)
             }
         }
         /* Entangle, cast by the other side: one move (two half moves) less */
+        /* BUG: Entangle slows Flying and Non-Corporeal units too, though the help says it holds only
+           units that are neither. Neither ABILITY_FLYING nor ABILITY_NON_CORPOREAL is tested. */
         if ((combat_wide_enchantments[COMBAT_WIDE_ENTANGLE] && battle_units[i].owner == combat_defender) ||
             (combat_wide_enchantments[COMBAT_WIDE_ENTANGLE + 1] && battle_units[i].owner == combat_attacker)) {
             if (battle_units[i].moves > 0)
