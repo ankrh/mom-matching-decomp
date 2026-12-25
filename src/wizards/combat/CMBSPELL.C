@@ -161,6 +161,11 @@ int far Cast_Combat_Spell(int caster)
                 base_cost = spell_data[spell].cost;
                 extra_power = 0;
                 /* Life Drain, Banish and Counter Magic get a random part of it, in fives */
+                /* BUG: the game ends with "RND no 0's" when a wizard whose books or retorts take 5 or
+                   more mana off Banish, such as Jafar with 10 Sorcery books, casts it by the computer's
+                   choice or on auto combat with mana for no more than 15 at the battle's distance. The
+                   spell was chosen at its lowered cost, 14 for Jafar, but the additional power is what
+                   is left of the mana after its full cost, 20: from -9 to -5 it makes a die of 0 faces. */
                 if (spell == SPELL_LIFE_DRAIN || spell == SPELL_BANISH)
                     extra_power = (Roll_Die(strength / 5 + 1) - 1) * 5;
                 else if (spell == SPELL_COUNTER_MAGIC)
