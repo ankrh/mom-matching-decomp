@@ -31,8 +31,6 @@ void far Allocate_Strategic_Combat_Tables(void)
  * without the combat map, by each side's strength ratings and the spells its wizard's mana buys, then
  * kills the loser's units, hurts the winner's and settles the combat; returns 1 if the attacker won.
  * Settle_Combat_Results fills num_items and items with the slain heroes' items.
- * Changed in CP 1.60 (W111FIX): the winner's hits fall on a unit by a weight of 55 less a tenth of
- * its cost, 5 from a cost of 500 up, instead of 30 less its defense.
  * Changed in CP 1.60 (W112FEAT): each hit picks its unit anew, instead of staying on one unit until
  * it dies.
  * Changed in CP 1.60 (W309FEAT): heroes are the least likely units to take the winner's hits.
@@ -170,6 +168,11 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
        Apply_Battle_Unit_Damage ignores a unit not in play. */
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == BATTLE_ACTIVE) {
+            /* BUG: the winner's hero with a defense above 30, as from Agility and good armor, is the
+               first to take its side's hits, all of them until it dies, not the last. Its weight is
+               below 0, which Pick_By_Weight takes for the largest there is, halving the weights until
+               the others' are 0. Fixed in CP 1.60 (W111FIX), which weighs a unit by its cost instead:
+               55 less a tenth of it, but at least 5. */
             weights[i] = 30 - battle_units[i].defense;
             if (battle_units[i].owner == combat_attacker) {
                 value = battle_units[i].hit_points * battle_units[i].figures - battle_units[i].front_figure_damage;
