@@ -130,7 +130,7 @@ int far Show_Confirm_Box(char *question)
     text_height = Get_Wrapped_Text_Height(166, question);
     box_height = text_height + 34;
     message_box_x = confirm_box_x_offset + 68;
-    message_box_y = (200 - box_height) / 2 + confirm_box_y_offset;
+    message_box_y = (SCREEN_HEIGHT - box_height) / 2 + confirm_box_y_offset;
     Clear_Controls();
     yes_button = Add_Button(message_box_x + 101, message_box_y + text_height + 15, "", confirm_right_button, "Y", -1);
     no_button = Add_Button(message_box_x + 18, message_box_y + text_height + 15, "", confirm_left_button, "N", -1);
@@ -227,7 +227,7 @@ void far Show_Warning_Box(char *msg)
     text_height = Get_Wrapped_Text_Height(166, msg);
     box_height = text_height + 33;
     message_box_x = 68;
-    message_box_y = (200 - box_height) / 2;
+    message_box_y = (SCREEN_HEIGHT - box_height) / 2;
     Set_Redraw_Routine(Draw_Warning_Box, 1);
     unused_done = 0;
     Play_Warning_Sound();
@@ -567,11 +567,11 @@ void far Center_List_Box(int rows, char **items, char *title)
     if (title_width > inner_width)
         inner_width = title_width;
     inner_width += 8;
-    width = inner_width +Get_Bitmap_Width(list_box_left_picture) + Get_Bitmap_Width(list_box_right_picture);
+    width = inner_width + Get_Bitmap_Width(list_box_left_picture) + Get_Bitmap_Width(list_box_right_picture);
     height = Get_Bitmap_Height(list_box_row_pictures[0]) * rows + Get_Bitmap_Height(list_box_top_picture) +
         Get_Bitmap_Height(list_box_bottom_picture);
-    list_box_left = (320 - width) / 2;
-    list_box_top = (200 - height) / 2;
+    list_box_left = (SCREEN_WIDTH - width) / 2;
+    list_box_top = (SCREEN_HEIGHT - height) / 2;
     list_box_right = list_box_left + width - 1;
     list_box_bottom = list_box_top + height - 1;
 }

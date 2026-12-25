@@ -242,11 +242,11 @@ void far Pay_Upkeep(void)
     }
     for (i = 0; i < num_players; i++) {
         food_upkeep = Army_Food_Upkeep(i);
-        if (food_surplus[i] < food_upkeep && i == 0) {
+        if (food_surplus[i] < food_upkeep && i == PLAYER_HUMAN) {
             Disband_Units_For_Food(i, food_surplus[i], food_upkeep);
         }
         gold_upkeep[i] = Army_Gold_Upkeep(i);
-        if (gold_upkeep[i] > wizard_records[i].gold && i == 0) {
+        if (gold_upkeep[i] > wizard_records[i].gold && i == PLAYER_HUMAN) {
             gold_upkeep[i] = Disband_Units_For_Gold(i, gold_upkeep[i]);
         }
         wizard_records[i].gold = wizard_records[i].gold - gold_upkeep[i];
@@ -254,7 +254,7 @@ void far Pay_Upkeep(void)
             wizard_records[i].gold = 0;
         }
         mana_upkeep[i] = Total_Mana_Upkeep(i);
-        if (mana_upkeep[i] > wizard_records[i].mana && i == 0) {
+        if (mana_upkeep[i] > wizard_records[i].mana && i == PLAYER_HUMAN) {
             mana_upkeep[i] = Dissipate_For_Mana_Upkeep(i, mana_upkeep[i]);
         }
         wizard_records[i].mana = wizard_records[i].mana - mana_upkeep[i];
@@ -771,7 +771,7 @@ void far Advance_Spell_Casting(void)
             if (wizard_records[i].casting_cost_left < spent) {
                 spent = wizard_records[i].casting_cost_left;
             }
-            if (i == 0 || wizard_records[i].casting_spell != SPELL_SPELL_OF_RETURN) {
+            if (i == PLAYER_HUMAN || wizard_records[i].casting_spell != SPELL_SPELL_OF_RETURN) {
                 wizard_records[i].casting_cost_left -= spent;
                 wizard_records[i].mana -= spent;
             } else {
@@ -846,9 +846,9 @@ void far Roll_Merchant_And_Hire_Offers(void)
         if (wizard_records[i].casting_spell == SPELL_SPELL_OF_RETURN || wizard_fortresses[i].active == 0) {
             continue;
         }
-        if (i == 0) {
+        if (i == PLAYER_HUMAN) {
             /* BUG: the computer wizards' chances of mercenaries and heroes go by the human's Fame, or
-               by a value never set while the human is banished. fame is only set here, for i == 0.
+               by a value never set while the human is banished. fame is only set here, for i == PLAYER_HUMAN.
                Fixed in CP 1.60 (IW134). */
             fame = Wizard_Fame(i);
             chance = fame / 25 + 2;
@@ -885,7 +885,7 @@ void far Roll_Merchant_And_Hire_Offers(void)
         if (chance > 10) {
             chance = 10;
         }
-        if (i > 0) {
+        if (i > PLAYER_HUMAN) {
             chance += 10;
         }
         if (Roll_Die(100) <= chance) {
@@ -897,7 +897,7 @@ void far Roll_Merchant_And_Hire_Offers(void)
             plane = wizard_fortresses[i].plane;
             if (count > 0 && unit_count + count < MAX_UNITS && wizard_records[i].gold >= cost) {
                 hired = 1;
-                if (i == 0) {
+                if (i == PLAYER_HUMAN) {
                     Set_Mouse_Regions(1, standard_mouse_regions);
                     hired = Show_Mercenary_Offer(unit_type, count, level, cost);
                     Set_Mouse_Regions(1, &standard_mouse_regions[2]);
@@ -912,7 +912,7 @@ void far Roll_Merchant_And_Hire_Offers(void)
                         unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
                         Make_Room_In_Group(unit_count - 1);
                     }
-                    if (i == 0) {
+                    if (i == PLAYER_HUMAN) {
                         map_focus_x = x;
                         map_focus_y = y;
                         map_plane = plane;
@@ -929,7 +929,7 @@ void far Roll_Merchant_And_Hire_Offers(void)
         if (chance > 10) {
             chance = 10;
         }
-        if (i > 0) {
+        if (i > PLAYER_HUMAN) {
             chance += 10;
         }
         chance /= (Count_Wizard_Heroes(i) + 1) / 2 + 1;
@@ -937,7 +937,7 @@ void far Roll_Merchant_And_Hire_Offers(void)
             hero_slot = First_Empty_Hero_Slot(i);
             unit_type = Pick_Random_Hero(i, 0, HERO_KIND_ANY);
             if (hero_slot > -1 && unit_type > -1) {
-                if (i == 0) {
+                if (i == PLAYER_HUMAN) {
                     Set_Mouse_Regions(1, standard_mouse_regions);
                     Show_Hero_Offer(hero_slot, unit_type, OFFER_FOR_HIRE);
                     Set_Mouse_Regions(1, &standard_mouse_regions[2]);
@@ -965,7 +965,7 @@ void far Learn_Researched_Spells(void)
             learned = 1;
         }
         if (wizard_records[i].researching_spell < 0 || (wizard_records[i].researching_spell == 0 && game_turn < 2)) {
-            if (i == 0) {
+            if (i == PLAYER_HUMAN) {
                 Set_Mouse_Regions(1, standard_mouse_regions);
                 Choose_Research_Spell();
                 Set_Mouse_Regions(1, &standard_mouse_regions[2]);

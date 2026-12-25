@@ -524,7 +524,7 @@ int far Show_Treasure_Box(int unused_x, int unused_y, char *text, int picture, i
     text_height = Get_Wrapped_Text_Height(166, message_box_text);
     box_height = text_height + 34;
     message_box_x = 68;
-    message_box_y = (200 - box_height) / 2;
+    message_box_y = (SCREEN_HEIGHT - box_height) / 2;
     bottom_y = text_height;
     if (bottom_y < 70)   /* a short text gets 75, as in Draw_Treasure_Box */
         bottom_y = 75;

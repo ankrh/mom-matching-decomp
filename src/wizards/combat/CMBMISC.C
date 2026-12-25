@@ -828,7 +828,7 @@ int far Ask_Raze_City(char *question)
     text_height = Get_Wrapped_Text_Height(166, question);
     box_height = text_height + 34;
     message_box_x = confirm_box_x_offset + 68;
-    message_box_y = (200 - box_height) / 2 + confirm_box_y_offset;
+    message_box_y = (SCREEN_HEIGHT - box_height) / 2 + confirm_box_y_offset;
     Clear_Controls();
     /* the right button is No, the left Raze */
     no_button = Add_Button(message_box_x + 101, message_box_y + text_height + 15, "", confirm_right_button, "N", -1);

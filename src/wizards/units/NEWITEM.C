@@ -456,7 +456,7 @@ void far Add_New_Item_Controls(void)
 }
 
 /* Runs the new-item screen of Enchant Item (artifact 0: powers of at most 200 mana) or Create Artifact (1)
-   into item_list[137], listing the powers player's spell books allow; returns the item's cost less the
+   into item_list[DESIGNED_ITEM], listing the powers player's spell books allow; returns the item's cost less the
    human wizard's reduction, 0 for one without powers. */
 int far Run_New_Item_Screen(int player, int artifact)
 {
@@ -547,7 +547,7 @@ again:
                     /* BUG: Spell Charges chosen and then clicked off leaves its spell and charges on
                        the item, which is made with them at no cost, and its hero can cast the spell
                        in combat. Removing a power clears only its power_bit and chosen_item_powers
-                       entry, not item_list[137].spell and .charges, which Store_New_Item keeps;
+                       entry, not item_list[DESIGNED_ITEM].spell and .charges, which Store_New_Item keeps;
                        Calc_Item_Cost counts charges only while ITEM_POWER_CHARGES is chosen. Fixed in
                        CP 1.60. */
                     item_list[DESIGNED_ITEM].powers = item_list[DESIGNED_ITEM].powers
@@ -903,7 +903,7 @@ void far Draw_Spell_Charges_Screen(void)
 
 /*
  * Runs the Spell Charges spell book of the new-item screen: the player picks a spell to embed, then
- * 1-4 charges into item_list[137].charges; returns the spell_data number, or 0 if done without one.
+ * 1-4 charges into item_list[DESIGNED_ITEM].charges; returns the spell_data number, or 0 if done without one.
  */
 unsigned char far Choose_Spell_Charges(void)
 {

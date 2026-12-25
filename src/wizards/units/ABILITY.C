@@ -938,6 +938,11 @@ void far List_Item_Popup_Powers(int item, char (*names)[20], char (*descriptions
         num_powers++;
     }
     if (item_list[item].spell > SPELL_NONE && num_powers < MAX_POPUP_POWERS) {
+        /* BUG: the popup of an item with charges of Creature Binding, Mass Invisibility, Dispel Magic
+           True, Phantom Warriors or Wall of Darkness and another power after them runs the two lines
+           together, as "Creature Binding x 4Flaming". A spell's name of 16 letters or more with its
+           charges overruns the 20 characters of its entry in names, and the next power's name is
+           written over the end. */
         Far_String_Copy(buf, 0, spell_data[item_list[item].spell].name);
         strcpy(names[num_powers], buf);
         strcat(names[num_powers], " x");

@@ -107,7 +107,7 @@ void far Update_Relations(void)
             if ((land_size + 1) * 3 < num_cities && Roll_Die(4) == 1) {
                 change = Roll_Die(4) * (-(num_cities - (land_size + 1) * 3) / (land_size + 6 - game_difficulty)) / 3;
                 change = change * 4;
-                if (i != 0) change /= 2;
+                if (i != PLAYER_HUMAN) change /= 2;
                 if (change < -15) change = -15;
                 for (j = 1; j < num_players; j++) {
                     if (wizard_records[i].contacted[j] == 1 && wizard_records[i].treaty[j] != TREATY_ALLIANCE)
