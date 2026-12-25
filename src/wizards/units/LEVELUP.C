@@ -91,11 +91,11 @@ int far Show_Hero_Level_Up(int unit)
     Dissolve_To_Main_Screen();
     Play_Background_Music();
     /* LATENT BUG: a caller asking whether the hero's level-up was shown would get a random answer.
-       Show_Hero_Level_Up ends without a return, so after levelling a hero it returns whatever AX
+       Show_Hero_Level_Up ends without a return, so after leveling a hero it returns whatever AX
        holds; its one caller, End_Of_Turn_Unit_Effects, ignores the result. */
 }
 
-/* Draws the level-up panel of the hero Show_Hero_Level_Up levelled up: its portrait, "has made a level", the
+/* Draws the level-up panel of the hero Show_Hero_Level_Up leveled up: its portrait, "has made a level", the
  * Hit Points, Resistance, Attack and (at Myrmidon, Commander, Lord, Super Hero) Defense gains, and the
  * listed abilities. */
 void far Draw_Hero_Level_Up_Panel(void)

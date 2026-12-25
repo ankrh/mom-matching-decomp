@@ -14,7 +14,7 @@ int ai_needs_melder; /* 1 if a node on the summoning circle's plane is not the A
  * spell data (/2 + 2), Flight, Dispel Magic True, Invulnerability, Incarnation, Summon Hero and
  * Enchant Item are favored (weight /5) in place of Consecration and Spell Ward (/2), Disenchant
  * Area /3 and Disenchant True /7, Summon Champion replaces Summon Hero, a known spell group counts
- * 4 times, long research is penalised less (x2, not x5), and the scale becomes 81 - weight x 80 /
+ * 4 times, long research is penalized less (x2, not x5), and the scale becomes 81 - weight x 80 /
  * highest.
  * Changed in CP 1.60 (W166DIPL): a spell's value counts half in the computer wizards' choice of
  * research.

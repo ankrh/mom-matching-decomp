@@ -337,6 +337,10 @@ int far Cast_Overland_Spell(int player)
                     if (player == PLAYER_HUMAN) {
                         map_focus_x = unit_list[unit_count - 1].x;
                         map_focus_y = unit_list[unit_count - 1].y;
+                        /* BUG: when the human player's new unit is the one put out of a full Summoning Circle
+                           city and no square around has room for it, the main screen goes to a plane that is
+                           neither Arcanus nor Myrror. Make_Room_In_Group has then removed the unit, its plane
+                           now -1. Cast_Summon_Hero_Or_Champion and Cast_Resurrection do the same. */
                         map_plane = unit_list[unit_count - 1].plane;
                         Select_Group_Of_Unit();  /* passes no unit: see the BUG there */
                     }

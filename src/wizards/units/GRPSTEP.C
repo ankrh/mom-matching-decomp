@@ -139,6 +139,9 @@ void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, in
                                     Unit_Has_Wind_Walking(units[j]) == 1 || Unit_Is_Flying(units[j]) == 1)
                                     passengers--;
                             }
+                            /* BUG: with two or more ships on a square, fewer units can board them than they
+                               have room for, one fewer for each ship past the first: two Triremes, with room
+                               for 4, take 3. A ship counts as a passenger, and only one is taken off here. */
                             if (found_passengers + passengers - 1 <= capacity) {
                                 /* an empty loop */
                                 for (j = 0; j < num_units; j++) {
