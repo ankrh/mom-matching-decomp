@@ -182,6 +182,7 @@ void far Apply_Call_Lightning(int player)
        and combat_music the battle loaded first. Fixed in CP 1.60 (W465FIX). */
     Undo_Space_To_Mark(world_data_space);
 }
+
 /*
  * Life Drain on a battle unit: a Death Resist roll, at -1 per 5 mana spent (strength) over the
  * cost; the margin of failure goes in damage[DAMAGE_RAISES_UNDEAD] (undead-raising) and heals the casting unit by as
@@ -314,7 +315,7 @@ void far Show_Spell_Fizzle_Message(int caster, int counter_player, int spell, ch
                fights for, not its own. hero_slot indexes the heroes of the unit's own wizard,
                unit_list[].owner, but the name is taken from those of battle_units[caster].owner,
                its side in the battle. Fixed in CP 1.60 (W723FIX). */
-            strcpy(name,wizard_records[battle_units[caster].owner].heroes[hero_slot].name);
+            strcpy(name, wizard_records[battle_units[caster].owner].heroes[hero_slot].name);
             strcat(message_buffer, name);
             length = strlen(name);
             if (name[length - 1] == 's') {
@@ -1113,6 +1114,7 @@ int far Cast_Call_Chaos(int caster, int animate)
        routine falls off the end with no return value, though it returns 0 above; its one
        caller, Cast_Spell_On_All_Units, ignores the result */
 }
+
 /*
  * Deals Call Chaos's effects to each unit in play that player does not own: effects[unit] is a
  * CHAOS_EFFECT_ constant.
@@ -1171,7 +1173,3 @@ void far Apply_Call_Chaos(int player, int *effects)
         }
     }
 }
-
-
-
-

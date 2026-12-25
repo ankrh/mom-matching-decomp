@@ -204,4 +204,3 @@ void far Update_Wizard_Contacts(void)
     }
     Update_Visible_Squares();
 }
-

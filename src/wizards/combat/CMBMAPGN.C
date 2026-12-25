@@ -155,6 +155,7 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
     Set_Random_Seed(saved_seed);
     Draw_Combat_Background();
 }
+
 /*
  * Builds the combat map: the site's structure, a city's houses and walls, its Wall of Fire and
  * Wall of Darkness, then the terrain (on water, sea and any Floating Islands), roads, tiles,
@@ -449,6 +450,7 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
         Place_Combat_Terrain_Features(terrain_kind, site_kind);
     }
 }
+
 /*
  * Scatters the combat map's decorations, more on forest, fewer on desert, in clusters on open
  * squares free of roads, structures and walls; each makes its square's walking cost 1 dearer, up
@@ -567,6 +569,7 @@ int far Scatter_Combat_Decorations(int terrain_kind, int site_kind)
         }
     }
 }
+
 /*
  * Places the combat map's terrain features, more on mountains and tundra, one by one on open
  * squares free of roads, structures and walls; each makes its square's walking cost 1 dearer, up
@@ -882,6 +885,7 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
             if (combat_map->roads[y][x] != 0 && Roll_Die(2) == 1)
                 combat_map->roads[y][x] = combat_map->roads[y][x] & ~COMBAT_ROAD_FIRST_STYLE;
 }
+
 /* Lays a river across the combat map when river_flags, the 3x3 overland squares around
    the battle's (AROUND_), marks its own: a random walk east and north if
    it marks E, NE, W or SW, else east and south if NW, N, S or SE. Set_Up_Combat_Map passes an array it
@@ -1386,7 +1390,6 @@ void far Scatter_Combat_Terrain(int terrain, int num_patches, int step_range, in
     }
 }
 
-
 /* Gives the screen position of a point of combat square (x, y): its top corner, moved (sub_x,
    sub_y) eighths of a square along its sides, so that (4, 4) is its center. The squares are
    32x16-pixel diamonds, square (0, 0) at the grid's top. */
@@ -1512,6 +1515,3 @@ void far Save_World_Data_Space(void)
     DOS_Write_File(first_paragraphs << 4, world_data_space, rest_paragraphs << 4, 1, handle);
     DOS_Close_File(handle);
 }
-
-
-

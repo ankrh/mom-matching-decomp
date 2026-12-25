@@ -145,4 +145,3 @@ void far Select_Summoning_Circle_Group(void)
     Start_Group_Blink();
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
 }
-

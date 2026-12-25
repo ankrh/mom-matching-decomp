@@ -79,6 +79,7 @@ int far Cast_Summon_Hero_Or_Champion(int player, int kind)
        is left in AX; it reads ok only to test for Nature's Wrath, which answers only Chaos and
        Death spells, and both summonings are Arcane. */
 }
+
 /*
  * Casts Incarnation for player: the Chosen for a free hero slot, offered to the human,
  * joining a computer wizard. Returns 0 if no slot, no room, or the Chosen was already had.
@@ -209,6 +210,7 @@ void far Chaos_Rift_Strike_City(int city)
         }
     }
 }
+
 /*
  * Meteor Storm's effect each turn for the casting player: a 1% chance for each building of every
  * city not theirs to be destroyed, and a strike on every unit outside a city, the caster's too.
@@ -272,6 +274,7 @@ void far Meteor_Storm_Strike(int player)
         }
     }
 }
+
 /* Stream of Life's turn effect: fully heals every unit in the city's garrison, except Death
    fantastic units and undead units. */
 void far Stream_Of_Life_Heal_Garrison(int city)
@@ -1063,5 +1066,3 @@ int far Cast_Spell_Of_Return(int player_arg)
     Undo_Space_To_Mark(screen_space);
     return picked;
 }
-
-

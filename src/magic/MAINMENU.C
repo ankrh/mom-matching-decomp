@@ -490,4 +490,3 @@ void far Unused_Set_Main_Menu_Help(void)
     Load_LBX_Records_To_Buffer("hlpentry", HELP_MAIN_MENU, help_regions, 0, 4, sizeof(struct Help_Region));
     Set_Help_Regions(help_regions, 4);
 }
-

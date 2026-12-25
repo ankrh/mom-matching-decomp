@@ -174,4 +174,3 @@ int far Square_Is_Explored(int x, int y, int plane)
     else
         return 0;
 }
-

@@ -340,4 +340,3 @@ void far Unused_Show_Combat_Square(void)
     map_view_x = saved_view_x;
     map_view_y = saved_view_y;
 }
-

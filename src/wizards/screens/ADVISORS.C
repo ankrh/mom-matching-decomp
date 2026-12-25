@@ -733,4 +733,3 @@ void far Toggle_Grand_Vizier(void)
         grand_vizier = 0;
     }
 }
-

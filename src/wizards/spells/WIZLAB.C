@@ -864,4 +864,3 @@ void far Replace_Known_Research_Spell(int faded)
         }
     }
 }
-

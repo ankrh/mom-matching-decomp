@@ -268,4 +268,3 @@ void far Allocation_Error(int kind, int amount)
     }
     Quit_With_Message(message);
 }
-

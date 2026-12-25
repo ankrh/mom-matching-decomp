@@ -17,4 +17,3 @@ void far Reset_Overland_View(void)
     Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
     Update_Visible_Squares();
 }
-

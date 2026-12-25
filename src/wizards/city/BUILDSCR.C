@@ -627,4 +627,3 @@ int far Race_May_Build(int unused_need_of, int building)
     }
     return result;
 }
-

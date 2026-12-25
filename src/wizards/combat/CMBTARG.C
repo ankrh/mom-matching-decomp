@@ -348,6 +348,7 @@ int far Pick_Combat_Spell_Target(int spell, int player, int *target_x, int *targ
     }
     return result;
 }
+
 /* The computer's target for True Light or Darkness: NOT_A_UNIT, cast with no unit target,
    if any live battle unit is a Life or Death creature, else -1. */
 int far Pick_True_Light_Darkness_Target(int spell)
@@ -1087,4 +1088,3 @@ int far Pick_Holy_Word_Target(int player)
        -1 for none, as Holy Word's target, and the test above stops no cast. Fixed in CP 1.60
        (W643FIX). */
 }
-

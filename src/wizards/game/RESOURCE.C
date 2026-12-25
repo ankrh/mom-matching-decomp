@@ -584,4 +584,3 @@ void far Load_Pictures_For_Combat(void)
     Load_Combat_Map_Pictures();
     Load_Spell_Book_Pictures();
 }
-

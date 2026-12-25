@@ -1043,10 +1043,10 @@ void far AI_List_Landmass_Targets(int player, int landmass, int plane)
                 if (square_landmass[plane][node_y][node_x] == landmass) {
                     if (owner != PLAYER_NONE)
                         AI_Add_Target(node_x, node_y, ai_square_threats[plane][node_y * MAP_WIDTH + node_x] & 0x3FFF,
-                                  magic_nodes[i].power * 10 + 50);
+                            magic_nodes[i].power * 10 + 50);
                     else if (ai_square_threats[plane][node_y * MAP_WIDTH + node_x] & 0x3FFF)
                         AI_Add_Target(node_x, node_y, ai_square_threats[plane][node_y * MAP_WIDTH + node_x] & 0x3FFF,
-                                  magic_nodes[i].power * 5 + 25);
+                            magic_nodes[i].power * 5 + 25);
                 }
             }
         }
@@ -1069,11 +1069,11 @@ void far AI_List_Landmass_Targets(int player, int landmass, int plane)
                 if (owner != player) {
                     if (wizard_records[player].hostility[owner] >= HOSTILITY_HOSTILE || owner == PLAYER_NONE) {
                         if (owner > PLAYER_NONE && wizard_records[player].hostility[owner] >= HOSTILITY_WAR)
-                            AI_Add_Target(tower_x, tower_y, ai_square_threats[plane][tower_y * MAP_WIDTH +
-                                tower_x] & 0x3FFF, 10);
+                            AI_Add_Target(tower_x, tower_y,
+                                ai_square_threats[plane][tower_y * MAP_WIDTH + tower_x] & 0x3FFF, 10);
                         else if (owner == PLAYER_NONE)
-                            AI_Add_Target(tower_x, tower_y, ai_square_threats[plane][tower_y * MAP_WIDTH +
-                                tower_x] & 0x3FFF, 150);
+                            AI_Add_Target(tower_x, tower_y,
+                                ai_square_threats[plane][tower_y * MAP_WIDTH + tower_x] & 0x3FFF, 150);
                     }
                 } else if (square_landmass[plane][tower_y][tower_x] == landmass) {
                     AI_Add_Target(tower_x, tower_y, 0, 1);
@@ -1919,8 +1919,8 @@ int far AI_Send_Settlers(int player, int landmass)
                    Survey_City_Site gets whatever the stack holds, not `plane`. Fixed in CP 1.60
                    (W448AI). */
                 Survey_City_Site(square_x, square_y, survey_plane, &max_population, &production_bonus, &gold_bonus,
-                          &unit_cost_reduction, &terrain_special_gold, &terrain_special_power, &nightshade,
-                          &mithril_ore, &adamantium_ore, &sailable_nearby, &unexplored);
+                    &unit_cost_reduction, &terrain_special_gold, &terrain_special_power, &nightshade, &mithril_ore,
+                    &adamantium_ore, &sailable_nearby, &unexplored);
                 score = (max_population * 10 + production_bonus + gold_bonus + unit_cost_reduction +
                          terrain_special_gold * 3 + terrain_special_power * 5 + nightshade * 10 +
                          mithril_ore * 20 + adamantium_ore * 50 + sailable_nearby * 50) / dist;
@@ -2081,8 +2081,9 @@ void far AI_Send_Engineers(int landmass)
                 if (Far_Test_Bit(other, city_list[city].road_connections))
                     continue;
                 if (square_landmass[plane][city_list[other].y][city_list[other].x] == city_landmass) {
-                    dist = Wrapped_Distance(city_list[city].x, city_list[city].y,
-                                     city_list[other].x, city_list[other].y, MAP_WIDTH);
+                    dist =
+                        Wrapped_Distance(city_list[city].x, city_list[city].y, city_list[other].x,
+                            city_list[other].y, MAP_WIDTH);
                     if (dist < best_dist) {
                         best_dist = dist;
                         road_city = other;
@@ -2622,4 +2623,3 @@ void far AI_Replan_Landmass(int player, int landmass, int plane)
         }
     }
 }
-

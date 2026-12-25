@@ -647,4 +647,3 @@ int far Any_Enchantment_Active(void)
     }
     return found;
 }
-

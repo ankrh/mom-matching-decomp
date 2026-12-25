@@ -314,4 +314,3 @@ void far Draw_Path_Markers(int num_steps, signed char *steps_x, signed char *ste
             Draw_Picture(x + 8, y + 6, path_marker_picture);
     }
 }
-

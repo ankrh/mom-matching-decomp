@@ -954,4 +954,3 @@ void far List_Item_Popup_Powers(int item, char (*names)[20], char (*descriptions
         n = 5;
     *count = n;
 }
-

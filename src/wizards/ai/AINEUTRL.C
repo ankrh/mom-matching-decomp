@@ -4,7 +4,7 @@
  */
 #include "GLOBALS.H"
 /* Disbands the cheapest unit of each neutral city whose garrison is larger than its population,
-   plus 2 for a Granary  and 2 for a Farmers Market , built or replaced:
+   plus 2 for a Granary and 2 for a Farmers Market, built or replaced:
    one unit per city a turn. */
 void far AI_Trim_Neutral_Garrisons(void)
 {
@@ -494,4 +494,3 @@ void far Find_Neutral_Groups(int unused_player)
         ai_num_own_groups++;
     }
 }
-

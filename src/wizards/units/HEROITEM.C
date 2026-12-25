@@ -551,7 +551,7 @@ int far Can_Remove_Item_Without_Drowning(int hero, int item)
     /* not if another unit of the group can carry it */
     if (stranded == 1) {
         List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner,
-                  &num_units, units);
+            &num_units, units);
         for (i = 0; i < num_units; i++)
             if (units[i] != unit && unit_types[unit_list[units[i]].unit_type].transport_capacity > 0)
                 stranded = 0;
@@ -575,7 +575,7 @@ int far Can_Remove_Item_Without_Drowning(int hero, int item)
     }
     if (stranded == 1) {
         List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner,
-                  &num_units, units);
+            &num_units, units);
         wind_walks = 0;
         if (Unit_Has_Wind_Walking(unit) == 1 || Items_Give_Wind_Walking(unit) == 1)
             wind_walks = 1;
@@ -611,4 +611,3 @@ int far Can_Remove_Item_Without_Drowning(int hero, int item)
     }
     return 1;
 }
-

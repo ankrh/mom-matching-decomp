@@ -18,6 +18,7 @@ int far Roll_Attack_Hits(int strength, int to_hit)
     }
     return hits;
 }
+
 /* Rolls one d10 per point of defense and returns the hits blocked: a roll of 8 or more, less the
    To Block bonus to_block (each point +10%). */
 int far Roll_Defense_Blocks(int defense, int to_block)
@@ -31,6 +32,7 @@ int far Roll_Defense_Blocks(int defense, int to_block)
     }
     return blocks;
 }
+
 /*
  * Battle unit battle_unit's Resist roll against an effect of realm realm (-1 none), its resistance
  * changed by modifier: a d10 above the resistance fails, and the return is by how much, else 0.
@@ -79,6 +81,7 @@ int far Battle_Unit_Resistance(struct Battle_Unit battle_unit, int realm)
         resistance += 5;
     return resistance;
 }
+
 /* The immunities (immunity_table bits) that guard against battle unit unit's attack: a ranged
    attack, Thrown, Breath or Gaze when attack_mode is above 0 (Roll_Attack_Damage's attack_mode),
    else its melee. Illusions Immunity against an illusion, Missiles against a missile, Fire against
@@ -114,6 +117,7 @@ int far Attack_Immunity_Flags(int unit, int attack_mode)
     }
     return immunities;
 }
+
 /*
  * Rolls the damage of battle unit attacker's attack on defender, by kind as Roll_Attack_Damage gives
  * it, into defender_damage[3] and attacker_damage[3] without dealing it: a ranged attack (ranged 1;
@@ -524,6 +528,7 @@ int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_m
        Only the return for figures <= 0 gives a value; the two bare returns above and this end
        give none. No caller of Roll_Attack_Damage reads it. */
 }
+
 /* Battle unit unit's defense against an attack of ranged attack type attack_type (0 melee; a
    damage spell passes RANGED_NATURE, a magical attack's), with the immunities that guard against it
    (Attack_Immunity_Flags's, or a spell's own), attack flags attack_flags and of realm realm:
@@ -577,6 +582,7 @@ int far Battle_Unit_Defense(int unit, int attack_type, int immunities, int attac
         return 50;
     return defense;
 }
+
 /* The realm (a REALM_ constant) of an attack of
    ranged attack type attack_type by battle unit unit; a melee attack has its race's realm. */
 int far Attack_Realm(int attack_type, int unit)
@@ -694,6 +700,7 @@ void far Calc_Combat_Bonuses(int terrain)
     for (i = 0; i < num_players; i++)
         resistance_to_all_bonus[i] += holy_bonus[i];
 }
+
 /*
  * Battle unit attacker attacks battle unit target, or the city wall on square (x, y) when target
  * is NOT_A_UNIT: shows it, deals the damage, pays the moves, mana or ammo, and lets a Wall Crusher break
@@ -740,8 +747,8 @@ int far Battle_Unit_Attack(int attacker, int target, int x, int y)
             if (battle_units[attacker].range > battle_units[attacker].melee / 2 &&
                 Battle_Unit_Has_Ranged_Attack(attacker)) {
                 if ((battle_units[attacker].ranged_attack_type / 10 == RANGED_KIND_MISSILES
-                    && (battle_units[target].immunities & ABILITY_MISSILES_IMMUNITY)) ||
-                    (battle_units[attacker].ranged_attack_type / 10 == RANGED_KIND_MAGIC
+                        && (battle_units[target].immunities & ABILITY_MISSILES_IMMUNITY))
+                    || (battle_units[attacker].ranged_attack_type / 10 == RANGED_KIND_MAGIC
                         && (battle_units[target].immunities & ABILITY_MAGIC_IMMUNITY)))
                     ranged = 0;
                 else
@@ -1022,14 +1029,9 @@ int far Count_Feared_Figures(int unit, int target)
          (unit_list[battle_units[unit].unit_idx].enchantments & ENCHANTMENT_CLOAK_OF_FEAR)) &&
         !(battle_units[target].immunities & ABILITY_DEATH_IMMUNITY)) {
         for (i = 0; i < battle_units[target].figures; i++) {
-            if (Roll_Resist(battle_units[target], 0, REALM_DEATH) > 0)  
+            if (Roll_Resist(battle_units[target], 0, REALM_DEATH) > 0)
                 feared++;
         }
     }
     return feared;
 }
-
-
-
-
-

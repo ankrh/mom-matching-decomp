@@ -140,4 +140,3 @@ void far Draw_Hall_Of_Fame(void)
         }
     }
 }
-

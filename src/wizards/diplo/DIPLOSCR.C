@@ -834,7 +834,7 @@ void far Unused_Diplomacy_Stub(void)
    fortress_wizard's fortress into *wizard_cost and *fortress_wizard_cost; returns 0 if either is the
    neutral player.
    Changed in CP 1.60 (W449DIPL, W453DIPL): its bytes hold part of Propose_Treaty's new code. */
-int far Fortress_Landmass_Unit_Costs(int wizard, int fortress_wizard, long * wizard_cost, long * fortress_wizard_cost)
+int far Fortress_Landmass_Unit_Costs(int wizard, int fortress_wizard, long *wizard_cost, long *fortress_wizard_cost)
 {
     int landmass;
     int plane;
@@ -860,4 +860,3 @@ int far Fortress_Landmass_Unit_Costs(int wizard, int fortress_wizard, long * wiz
     }
     return 1;
 }
-

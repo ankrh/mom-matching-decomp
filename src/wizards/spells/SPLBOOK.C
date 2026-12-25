@@ -338,9 +338,9 @@ int far Build_Combat_Spell_Book(int caster)
         for (i = 0; i < scratch_count; i++) {
             if (Calculate_Spell_Cost(caster - CASTER_WIZARD, abs(spell_list[i]), 1) <= casting_limit &&
                 (spell_data[abs(spell_list[i])].type != SPELL_TYPE_SUMMONING ||
-                combat_terrain != COMBAT_TERRAIN_WATER ||
-                 (unit_types[spell_data[abs(spell_list[i])].effect.w].movement_flags & ABILITY_FLYING) != 0 ||
-                 (unit_types[spell_data[abs(spell_list[i])].effect.w].abilities & ABILITY_NON_CORPOREAL)) &&
+                    combat_terrain != COMBAT_TERRAIN_WATER ||
+                    (unit_types[spell_data[abs(spell_list[i])].effect.w].movement_flags & ABILITY_FLYING) != 0 ||
+                    (unit_types[spell_data[abs(spell_list[i])].effect.w].abilities & ABILITY_NON_CORPOREAL)) &&
                 (spell_list[i] != SPELL_CRACKS_CALL || combat_terrain != COMBAT_TERRAIN_WATER))
                 can_cast = 1;
         }
@@ -350,9 +350,9 @@ int far Build_Combat_Spell_Book(int caster)
         for (i = 0; i < scratch_count; i++) {
             if (spell_data[abs(spell_list[i])].cost <= casting_limit &&
                 (spell_data[abs(spell_list[i])].type != SPELL_TYPE_SUMMONING ||
-                combat_terrain != COMBAT_TERRAIN_WATER ||
-                 (unit_types[spell_data[abs(spell_list[i])].effect.w].movement_flags & ABILITY_FLYING) != 0 ||
-                 (unit_types[spell_data[abs(spell_list[i])].effect.w].abilities & ABILITY_NON_CORPOREAL)) &&
+                    combat_terrain != COMBAT_TERRAIN_WATER ||
+                    (unit_types[spell_data[abs(spell_list[i])].effect.w].movement_flags & ABILITY_FLYING) != 0 ||
+                    (unit_types[spell_data[abs(spell_list[i])].effect.w].abilities & ABILITY_NON_CORPOREAL)) &&
                 (spell_list[i] != SPELL_CRACKS_CALL || combat_terrain != COMBAT_TERRAIN_WATER))
                 can_cast = 1;
         }
@@ -381,6 +381,7 @@ int far Build_Combat_Spell_Book(int caster)
         combat_spell_book_page = num_spell_book_pages - 2;
     return can_cast;
 }
+
 /* Draws a page of the overland spell book into bitmap: for each of its spells the name, the casting cost
    in MP (left to pay for the spell being cast) and a bar of the turns it takes, "Instant" (or "Special") if
    castable now. */
@@ -443,10 +444,10 @@ void far Draw_Overland_Spell_Book_Page(struct Spell_Book_Page page, int bitmap)
                 for (j = 0; j < turns; j++) {
                     if (j < 20)
                         Draw_Bitmap_To_Bitmap(j * 6 + 1, row * 22 + 7, bitmap,
-                                  realm_bar_pictures[spell_data[abs(spell)].realm]);
+                            realm_bar_pictures[spell_data[abs(spell)].realm]);
                     else
                         Draw_Bitmap_To_Bitmap(j % 20 * 6 + 1, row * 22 + 13, bitmap,
-                                  realm_bar_pictures[spell_data[abs(spell)].realm]);
+                            realm_bar_pictures[spell_data[abs(spell)].realm]);
                 }
             }
             /* the spell being cast is named in another color */
@@ -559,10 +560,10 @@ void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, in
                 for (j = 0; j < casts; j++) {
                     if (j < 20)
                         Draw_Bitmap_To_Bitmap(j * 6 + 1, row * 22 + 7, bitmap,
-                                  realm_bar_pictures[spell_data[abs(spell)].realm]);
+                            realm_bar_pictures[spell_data[abs(spell)].realm]);
                     else
                         Draw_Bitmap_To_Bitmap(j % 20 * 6 + 1, row * 22 + 13, bitmap,
-                                  realm_bar_pictures[spell_data[abs(spell)].realm]);
+                            realm_bar_pictures[spell_data[abs(spell)].realm]);
                 }
                 colors[0] = 0xB8;
                 for (j = 1; j < 5; j++)
@@ -908,5 +909,3 @@ void far Build_Spell_Book_Pages(int spells_per_page)
         num_spell_book_pages++;
     }
 }
-
-

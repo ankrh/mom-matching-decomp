@@ -47,6 +47,7 @@ void far Draw_Wrapped_Text(int x, int y, int width, char *text, int align)
     Restore_Wrapped_Spaces(text);
     num_wrap_boxes = 0;
 }
+
 /* Draws text wrapped as Draw_Wrapped_Text does, clipped to the clip window, its lines aligned left, right
    or centered; it has no justified alignment. No routine calls it. */
 void far Unused_Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, int align)
@@ -192,12 +193,13 @@ char *key, int help_entry)
         }
         for (p = 0; p < num_spans; p++) {
             Add_Set_Value_Area(first_area, variable, value, span_lefts[p] - 1, text_line_tops[i] - 1, span_rights[p],
-                      text_line_tops[i] + font_height, key, help_entry);
+                text_line_tops[i] + font_height, key, help_entry);
             value++;
         }
     }
     Restore_Wrapped_Spaces(text);
 }
+
 /* Wraps text into lines of the current font within width pixels from (x, y), around the wrap
    boxes, marking each wrap with TEXT_END; returns 0 with no lines if it runs past the screen's bottom. */
 int far Wrap_Text(int x, int y, int width, char *text)
@@ -325,6 +327,7 @@ int far Wrap_Text(int x, int y, int width, char *text)
         }
     }
 }
+
 /* Returns the height in pixels of text wrapped within width (0 if it has no lines). Some callers
    pass an alignment as a third argument, which the routine ignores, and others pass none; the
    prototype leaves its parameters open for that. */
@@ -346,6 +349,7 @@ int far Get_Wrapped_Text_Height(int width, char *text, int unused)
     Restore_Wrapped_Spaces(text);
     return height;
 }
+
 /* Returns the width in pixels that text wrapped within width spans when its lines are aligned by an ALIGN_ constant. */
 int far Get_Wrapped_Text_Width(int width, char *text, int align)
 {
@@ -393,6 +397,7 @@ int far Get_Wrapped_Text_Width(int width, char *text, int align)
     span_width = max_right - min_left + 1;
     return span_width;
 }
+
 /* Removes every box that Wrap_Text lays text out around. */
 void far Clear_Wrap_Boxes(void)
 {
@@ -525,5 +530,3 @@ void far Allocate_Text_Line_Tables(void)
     table_seg = Allocate_Far_Space(8);
     text_line_starts = Segment_To_Far_Pointer(table_seg);
 }
-
-

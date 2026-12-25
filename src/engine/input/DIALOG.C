@@ -163,6 +163,7 @@ int far Show_Confirm_Box(char *question)
     Restore_Screen_Space_From_EMM();
     return answer;
 }
+
 /*
  * Draws Show_Confirm_Box's Yes/No confirmation box on the back page: its frame cut to the height of
  * message_box_text, its bottom with the buttons' places, and the text in shadow and face colors.
@@ -194,12 +195,14 @@ void far Show_Alt_Warning(char *msg)
     warning_alt_style = 1;
     Show_Warning_Box(msg);
 }
+
 /* Shows the message in the plain warning box until a key or click. */
 void far Show_Warning(char *msg)
 {
     warning_alt_style = 0;
     Show_Warning_Box(msg);
 }
+
 /*
  * Shows the message in the warning box of the style warning_alt_style sets (Draw_Warning_Box), centered
  * on screen, with the warning sound, until a key or click; the screen's pictures are saved and restored.
@@ -234,6 +237,7 @@ void far Show_Warning_Box(char *msg)
     Restore_Redraw_Routine();
     Restore_Screen_Space_From_EMM();
 }
+
 /*
  * Draws Show_Warning_Box's warning box on the back page: its frame cut to the height of message_box_text,
  * the text in shadow and face colors and its bottom, in the alternate style if warning_alt_style is set.
@@ -350,33 +354,36 @@ int far Show_List_Box(int rows, char **items, int scrolling, char *title)
             list_box_row_controls[i] = NO_CONTROL;
         for (i = 0; i < list_box_rows && i < list_box_num_items; i++) {
             if (list_box_scrolling == 1)
-                list_box_row_controls[i] = Add_Click_Area(list_box_left +
-                    Get_Bitmap_Width(list_box_left_picture) + Get_Bitmap_Width(list_box_scroll_bar_picture),
-                                      list_box_top + Get_Bitmap_Height(list_box_top_picture) +
-                                      Get_Bitmap_Height(list_box_row_pictures[0]) * i,
-                                      list_box_right - Get_Bitmap_Width(list_box_right_picture),
-                                      list_box_top + Get_Bitmap_Height(list_box_top_picture) +
-                                      Get_Bitmap_Height(list_box_row_pictures[0]) * (i + 1) - 1,
-                                      "", -1);
+                list_box_row_controls[i] =
+                    Add_Click_Area(list_box_left + Get_Bitmap_Width(list_box_left_picture)
+                            + Get_Bitmap_Width(list_box_scroll_bar_picture),
+                        list_box_top + Get_Bitmap_Height(list_box_top_picture)
+                            + Get_Bitmap_Height(list_box_row_pictures[0]) * i,
+                        list_box_right - Get_Bitmap_Width(list_box_right_picture),
+                        list_box_top + Get_Bitmap_Height(list_box_top_picture)
+                            + Get_Bitmap_Height(list_box_row_pictures[0]) * (i + 1) - 1,
+                        "", -1);
             else
-                list_box_row_controls[i] = Add_Click_Area(list_box_left + Get_Bitmap_Width(list_box_left_picture),
-                                      list_box_top + Get_Bitmap_Height(list_box_top_picture) +
-                                      Get_Bitmap_Height(list_box_row_pictures[0]) * i,
-                                      list_box_right - Get_Bitmap_Width(list_box_right_picture),
-                                      list_box_top + Get_Bitmap_Height(list_box_top_picture) +
-                                      Get_Bitmap_Height(list_box_row_pictures[0]) * (i + 1) - 1,
-                                      "", -1);
+                list_box_row_controls[i] =
+                    Add_Click_Area(list_box_left + Get_Bitmap_Width(list_box_left_picture),
+                        list_box_top + Get_Bitmap_Height(list_box_top_picture)
+                            + Get_Bitmap_Height(list_box_row_pictures[0]) * i,
+                        list_box_right - Get_Bitmap_Width(list_box_right_picture),
+                        list_box_top + Get_Bitmap_Height(list_box_top_picture)
+                            + Get_Bitmap_Height(list_box_row_pictures[0]) * (i + 1) - 1,
+                        "", -1);
         }
         if (list_box_scrolling == 1) {
             if (list_box_first_item > 0)
-                up_button = Add_Button(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4,
-                    list_box_top + Get_Bitmap_Height(list_box_top_picture) + 3,
-                               "", list_box_up_button, "", -1);
+                up_button =
+                    Add_Button(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4,
+                        list_box_top + Get_Bitmap_Height(list_box_top_picture) + 3, "", list_box_up_button, "", -1);
             if (list_box_first_item + rows < list_box_num_items)
-                down_button = Add_Button(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4,
-                                 list_box_bottom - Get_Bitmap_Height(list_box_bottom_picture) - 2 -
-                                 Get_Bitmap_Height(list_box_down_button),
-                                 "", list_box_down_button, "", -1);
+                down_button =
+                    Add_Button(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4,
+                        list_box_bottom - Get_Bitmap_Height(list_box_bottom_picture) - 2
+                            - Get_Bitmap_Height(list_box_down_button),
+                        "", list_box_down_button, "", -1);
         }
         unused_box_area = Add_Click_Area(list_box_left, list_box_top, list_box_right, list_box_bottom, "", -1);
         cancel_area = Add_Click_Area(0, 0, 319, 199, "\x1B", -1);
@@ -387,6 +394,7 @@ int far Show_List_Box(int rows, char **items, int scrolling, char *title)
     Restore_Screen_Space_From_EMM();
     return choice;
 }
+
 /*
  * Draws Show_List_Box's list box over the saved screen: its frame, list_box_rows rows (with a scroll
  * bar if list_box_scrolling), the title, and the items from list_box_first_item on, the hovered row lit.
@@ -417,11 +425,13 @@ void far Draw_List_Box(void)
                 Set_Picture_Frame(list_box_row_right_pictures[i], 0);
             }
             Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture),
-                      list_box_top + Get_Bitmap_Height(list_box_top_picture) +
-                      Get_Bitmap_Height(list_box_row_pictures[0]) * i, list_box_row_pictures[i]);
+                list_box_top + Get_Bitmap_Height(list_box_top_picture)
+                    + Get_Bitmap_Height(list_box_row_pictures[0]) * i,
+                list_box_row_pictures[i]);
             Draw_Clipped_Picture(list_box_right - Get_Bitmap_Width(list_box_right_picture) + 1,
-                      list_box_top + Get_Bitmap_Height(list_box_top_picture) +
-                      Get_Bitmap_Height(list_box_row_pictures[0]) * i, list_box_row_right_pictures[i]);
+                list_box_top + Get_Bitmap_Height(list_box_top_picture)
+                    + Get_Bitmap_Height(list_box_row_pictures[0]) * i,
+                list_box_row_right_pictures[i]);
         }
         if (list_box_rows - 1 == list_box_highlighted_row) {
             Set_Picture_Frame(list_box_last_row_picture, 1);
@@ -431,13 +441,13 @@ void far Draw_List_Box(void)
             Set_Picture_Frame(list_box_last_row_right_picture, 0);
         }
         Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture),
-                  list_box_top + Get_Bitmap_Height(list_box_top_picture) +
-                  Get_Bitmap_Height(list_box_row_pictures[0]) * (list_box_rows - 1),
-                  list_box_last_row_picture);
+            list_box_top + Get_Bitmap_Height(list_box_top_picture)
+                + Get_Bitmap_Height(list_box_row_pictures[0]) * (list_box_rows - 1),
+            list_box_last_row_picture);
         Draw_Clipped_Picture(list_box_right - Get_Bitmap_Width(list_box_right_picture) + 1,
-                  list_box_top + Get_Bitmap_Height(list_box_top_picture) +
-                  Get_Bitmap_Height(list_box_row_pictures[0]) * (list_box_rows - 1),
-                  list_box_last_row_right_picture);
+            list_box_top + Get_Bitmap_Height(list_box_top_picture)
+                + Get_Bitmap_Height(list_box_row_pictures[0]) * (list_box_rows - 1),
+            list_box_last_row_right_picture);
     } else {
         for (i = 0; i < list_box_rows - 1; i++) {
             if (i == list_box_highlighted_row) {
@@ -447,13 +457,15 @@ void far Draw_List_Box(void)
                 Set_Picture_Frame(list_box_row_pictures[i], 0);
                 Set_Picture_Frame(list_box_row_right_pictures[i], 0);
             }
-            Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture) +
-                Get_Bitmap_Width(list_box_scroll_bar_picture),
-                      list_box_top + Get_Bitmap_Height(list_box_top_picture) +
-                      Get_Bitmap_Height(list_box_row_pictures[0]) * i, list_box_row_pictures[i]);
+            Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture)
+                    + Get_Bitmap_Width(list_box_scroll_bar_picture),
+                list_box_top + Get_Bitmap_Height(list_box_top_picture)
+                    + Get_Bitmap_Height(list_box_row_pictures[0]) * i,
+                list_box_row_pictures[i]);
             Draw_Clipped_Picture(list_box_right - Get_Bitmap_Width(list_box_right_picture) + 1,
-                      list_box_top + Get_Bitmap_Height(list_box_top_picture) +
-                      Get_Bitmap_Height(list_box_row_pictures[0]) * i, list_box_row_right_pictures[i]);
+                list_box_top + Get_Bitmap_Height(list_box_top_picture)
+                    + Get_Bitmap_Height(list_box_row_pictures[0]) * i,
+                list_box_row_right_pictures[i]);
         }
         if (list_box_rows - 1 == list_box_highlighted_row) {
             Set_Picture_Frame(list_box_last_row_picture, 1);
@@ -462,23 +474,24 @@ void far Draw_List_Box(void)
             Set_Picture_Frame(list_box_last_row_picture, 0);
             Set_Picture_Frame(list_box_last_row_right_picture, 0);
         }
-        Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture) +
-            Get_Bitmap_Width(list_box_scroll_bar_picture),
-                  list_box_top + Get_Bitmap_Height(list_box_top_picture) +
-                  Get_Bitmap_Height(list_box_row_pictures[0]) * (list_box_rows - 1),
-                  list_box_last_row_picture);
+        Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture)
+                + Get_Bitmap_Width(list_box_scroll_bar_picture),
+            list_box_top + Get_Bitmap_Height(list_box_top_picture)
+                + Get_Bitmap_Height(list_box_row_pictures[0]) * (list_box_rows - 1),
+            list_box_last_row_picture);
         Draw_Clipped_Picture(list_box_right - Get_Bitmap_Width(list_box_right_picture) + 1,
-                  list_box_top + Get_Bitmap_Height(list_box_top_picture) +
-                  Get_Bitmap_Height(list_box_row_pictures[0]) * (list_box_rows - 1),
-                  list_box_last_row_right_picture);
+            list_box_top + Get_Bitmap_Height(list_box_top_picture)
+                + Get_Bitmap_Height(list_box_row_pictures[0]) * (list_box_rows - 1),
+            list_box_last_row_right_picture);
         Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture),
-                  list_box_top + Get_Bitmap_Height(list_box_top_picture) +
-                  Get_Bitmap_Height(list_box_scroll_top_picture), list_box_scroll_bar_picture);
+            list_box_top + Get_Bitmap_Height(list_box_top_picture) + Get_Bitmap_Height(list_box_scroll_top_picture),
+            list_box_scroll_bar_picture);
         Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4,
             list_box_top + Get_Bitmap_Height(list_box_top_picture) + 3, list_box_up_arrow_picture);
         Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4,
-                  list_box_bottom - Get_Bitmap_Height(list_box_bottom_picture) - 2 -
-                  Get_Bitmap_Height(list_box_down_arrow_picture), list_box_down_arrow_picture);
+            list_box_bottom - Get_Bitmap_Height(list_box_bottom_picture) - 2
+                - Get_Bitmap_Height(list_box_down_arrow_picture),
+            list_box_down_arrow_picture);
         Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture),
             list_box_top + Get_Bitmap_Height(list_box_top_picture), list_box_scroll_top_picture);
         Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture),
@@ -511,16 +524,16 @@ void far Draw_List_Box(void)
             Set_Text_Background_Color(0x35);
         }
         if (list_box_scrolling == 1)
-            Draw_String(list_box_left + Get_Bitmap_Width(list_box_left_picture) +
-                Get_Bitmap_Width(list_box_scroll_bar_picture) + 4,
-                      list_box_top + Get_Bitmap_Height(list_box_top_picture) +
-                      Get_Bitmap_Height(list_box_row_pictures[0]) * i + 2,
-                      list_box_items[i + list_box_first_item]);
+            Draw_String(list_box_left + Get_Bitmap_Width(list_box_left_picture)
+                    + Get_Bitmap_Width(list_box_scroll_bar_picture) + 4,
+                list_box_top + Get_Bitmap_Height(list_box_top_picture)
+                    + Get_Bitmap_Height(list_box_row_pictures[0]) * i + 2,
+                list_box_items[i + list_box_first_item]);
         else
             Draw_String(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4,
-                      list_box_top + Get_Bitmap_Height(list_box_top_picture) +
-                      Get_Bitmap_Height(list_box_row_pictures[0]) * i + 2,
-                      list_box_items[i + list_box_first_item]);
+                list_box_top + Get_Bitmap_Height(list_box_top_picture)
+                    + Get_Bitmap_Height(list_box_row_pictures[0]) * i + 2,
+                list_box_items[i + list_box_first_item]);
     }
 }
 
@@ -596,6 +609,7 @@ void far Load_Notice_Pictures(int style, unsigned keep_picture)
     for (i = 0; i < NUM_BOOK_REALMS; i++)
         notice_realm_pictures[i] = Append_LBX_Entry_To_Space("RESOURCE", i + 51, screen_space);
 }
+
 /*
  * Shows the message in a notice box of the given style (Draw_Notice_Box) centered on center_x at top, with
  * up to two pictures by its side, until a key or click; color_cycle (a NOTICE_CYCLE_ constant) cycles part of the
@@ -683,6 +697,7 @@ void far Show_Notice(int center_x, int top, int style, char *msg, int alt_side, 
     Reset_Window();
     Restore_Screen_Space_From_EMM();
 }
+
 /*
  * Draws Show_Notice's notice box over the saved screen: the notice_style frame sized to message_box_text,
  * its side with up to two pictures, the shadowed text, and a step of notice_color_cycle before and after.
@@ -907,6 +922,7 @@ void far Draw_Realm_Notice_Box(void)
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
     }
 }
+
 /*
  * Expanding Help: zooms the window just drawn at left..bottom out of the start rectangle it was
  * opened from (as Zoom_Window_To, with the window as the end rectangle too); draw_beam draws the beam
@@ -915,9 +931,10 @@ void far Draw_Realm_Notice_Box(void)
 void far Zoom_Window(int left, int top, int right, int bottom, int start_left, int start_top,
                    int start_right, int start_bottom, int draw_beam)
 {
-    Zoom_Window_To(left, top, right, bottom, left, top, right, bottom,
-              start_left, start_top, start_right, start_bottom, draw_beam);
+    Zoom_Window_To(left, top, right, bottom, left, top, right, bottom, start_left, start_top, start_right,
+        start_bottom, draw_beam);
 }
+
 /*
  * Expanding Help: grabs the window just drawn at left..bottom and zooms it in 5 steps out of the start
  * rectangle, growing toward the window's size and moving toward the end rectangle, with Draw_Zoom_Beam's
@@ -1015,9 +1032,8 @@ int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,
         width = step_right - step_left + 1;
         height = step_bottom - step_top + 1;
         if (step != 0 && zoom_draw_beam != 0)
-            Draw_Zoom_Beam(start_left, start_top, start_right, start_bottom,
-                      step_left, step_top, step_right, step_bottom,
-                      180, 181, 185, 186, 187, 186);
+            Draw_Zoom_Beam(start_left, start_top, start_right, start_bottom, step_left, step_top, step_right,
+                step_bottom, 180, 181, 185, 186, 187, 186);
         Draw_Bitmap(step_left, step_top, bitmap);
         Draw_Controls_And_Flip();
         if (step != 4)
@@ -1026,6 +1042,7 @@ int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,
     }
     Undo_Space_To_Mark(screen_space);
 }
+
 /*
  * Redraws the beam of the last Zoom_Window_To zoom, from its start rectangle to its end one, if it
  * asked for one; window redraw routines call it before drawing the window.
@@ -1035,10 +1052,10 @@ int far Redraw_Zoom_Beam(void)
     if (zoom_draw_beam == 0)
         return 0;
     Set_Draw_To_Back_Page();
-    Draw_Zoom_Beam(zoom_start_left, zoom_start_top, zoom_start_right, zoom_start_bottom,
-              zoom_end_left, zoom_end_top, zoom_end_right, zoom_end_bottom,
-              180, 181, 185, 186, 187, 186);
+    Draw_Zoom_Beam(zoom_start_left, zoom_start_top, zoom_start_right, zoom_start_bottom, zoom_end_left, zoom_end_top,
+        zoom_end_right, zoom_end_bottom, 180, 181, 185, 186, 187, 186);
 }
+
 /*
  * Draws the Expanding Help beam joining the start rectangle to the end one, hatched every 2 pixels
  * with speckled patterns of the color pairs; a fixed random seed makes every redraw the same.
@@ -1275,14 +1292,3 @@ void far Restore_Screen_Space_From_EMM(void)
     Far_Copy(0, screen_space, 0, page_frame, 32768);
     Far_Copy(0, screen_space + 0x800, 0, page_frame + 0x800, 32768);
 }
-
-
-
-
-
-
-
-
-
-
-

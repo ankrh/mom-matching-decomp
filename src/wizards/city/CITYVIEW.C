@@ -106,6 +106,7 @@ void far Draw_City_View(int city, int x, int y, int reserved_building, int disso
     if (new_building_percent < 100) new_building_percent += 10;
     Undo_Space_To_Mark(screen_space);
 }
+
 /*
  * Keeps the roads (grid cells -5) that run beside a taken cell (lot, house, building or feature),
  * joins kept roads that meet at neighboring crossings, then draws the city ground with every
@@ -435,6 +436,7 @@ void far Draw_City_Ground_And_Roads(int x, int y)
     Erase_Unused_City_Roads(city_view_buf);
     Draw_Bitmap(x + 1, y + 17, city_view_buf);
 }
+
 /* Erases the roads the city does not use (grid cells still -2) from bitmap, the city ground
    frame, which shows every road: their pixels become transparent, so the backdrop shows. */
 void far Erase_Unused_City_Roads(int bitmap)
@@ -667,6 +669,7 @@ void far Erase_Unused_City_Roads(int bitmap)
         }
     }
 }
+
 /* Erases from bitmap one grid cell's piece of a road running along a grid row: a band 3 pixels
    high and 12 columns wide, slanting at its ends, from column x, row y. The pixels are stored
    column by column after the 16-byte header, so adding height moves one column right. */
@@ -1411,6 +1414,7 @@ void far Draw_City_Backdrop(int city, int x, int y, int map_x, int map_y, int pl
         }
     }
 }
+
 /* Adds the three clickable areas of building (a building_data index, or a FEATURE_ constant)
    drawn at (x, y) to city_view_areas, from its shape's boxes, its name label centered under them. */
 void far Add_City_View_Areas(int x, int y, int building, int shape)
@@ -1436,6 +1440,7 @@ void far Add_City_View_Areas(int x, int y, int building, int shape)
         city_view_areas[i].label_x = (left + right) / 2 - 3;
     }
 }
+
 /*
  * Draws the small view of the outpost city at (x, y) on the outpost screen, framed in black,
  * with the random numbers seeded by its square as in the city view, and steps its animation.
@@ -1531,6 +1536,3 @@ void far Draw_Outpost_View_Scene(int city, int x, int y)
     Draw_Clipped_Picture(x + 30, y + 30, city_house_pictures[house_type][0]);
     Reset_Window();
 }
-
-
-

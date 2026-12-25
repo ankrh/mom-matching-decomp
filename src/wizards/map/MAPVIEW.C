@@ -192,8 +192,8 @@ void far Draw_Group_Blink(int view_x, int view_y, int plane)
         Draw_Unit_With_Banner(x, y, unit, DRAW_UNIT_ON_MAP);
     }
     unit = cur_group_units[0].unit;
-    Build_Minimap(minimap_x, minimap_y, plane, minimap_picture, minimap_width, minimap_height,
-              unit_list[unit].x, unit_list[unit].y, 1);
+    Build_Minimap(minimap_x, minimap_y, plane, minimap_picture, minimap_width, minimap_height, unit_list[unit].x,
+        unit_list[unit].y, 1);
 }
 
 /* Sets the minimap's size, in map squares. */
@@ -432,4 +432,3 @@ int far Unsealed_Tower_At_Square(int x, int y, int unused_plane)
         found = 0;
     return found;
 }
-

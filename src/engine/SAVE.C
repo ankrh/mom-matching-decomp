@@ -132,4 +132,3 @@ void far Load_Game(int slot)
         Far_Clear(player_heroes, 545);
     DOS_Close_File(file);
 }
-

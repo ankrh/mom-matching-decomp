@@ -428,4 +428,3 @@ int far List_Wind_Walking_Passengers(int unit, int *passenger_count, int *passen
     *passenger_count = n;
     /* returns a value only for a unit with no owner; the callers ignore it */
 }
-

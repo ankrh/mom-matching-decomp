@@ -707,7 +707,6 @@ void far Draw_Map_Roads(int screen_x, int screen_y, int width, int height, int m
     }
 }
 
-
 /*
  * Draws the unit shown on each square of the map window, as Fill_Map_View_Squares chose it in
  * map_view_squares; cities' and nodes' entries there (1000 up) are skipped. A 3-wide window
@@ -1236,4 +1235,3 @@ int far Square_Is_Ocean_Or_Shore(int x, int y, int plane)
         return 1;
     return 0;
 }
-

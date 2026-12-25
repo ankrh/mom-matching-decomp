@@ -34,6 +34,7 @@ void far Update_City_Economy(int city)
             ai_difficulty_percent[difficulty][AI_PERCENT_UPKEEP] / 100;
     }
 }
+
 /* Sets every wizard's power for the turn: each node's power (a Warp Node's -5), by the magic
    setting, conjunctions, masteries and Node Mastery, scaled by difficulty for the computer
    wizards, plus its cities' power and its volcanoes; 0 under Mana Short or while banished. */
@@ -111,6 +112,7 @@ void far Compute_Wizards_Power(void)
         }
     }
 }
+
 /* A unit's gold upkeep per turn: its unit type's, for a normal unit or a hero (types up to UNIT_HERO_CHOSEN)
    other than a Noble one or the Chosen; none for a fantastic or undead unit. The computer
    wizards' is halved on Impossible and cut to 3/4 on Hard.
@@ -141,6 +143,7 @@ int far Unit_Gold_Upkeep(int unit)
     }
     return upkeep;
 }
+
 /* A wizard's gold upkeep for its units, less its fame (Wizard_Fame), at least 0. */
 int far Army_Gold_Upkeep(int player)
 {
@@ -159,6 +162,7 @@ int far Army_Gold_Upkeep(int player)
         upkeep = 0;
     return upkeep;
 }
+
 /* A wizard's food upkeep: one per normal unit (type over UNIT_HERO_CHOSEN, not fantastic) that is not undead. */
 int far Army_Food_Upkeep(int player)
 {
@@ -173,6 +177,7 @@ int far Army_Food_Upkeep(int player)
     }
     return upkeep;
 }
+
 /* Army_Food_Upkeep's food upkeep for every wizard at once, into upkeep[0..5] by owner. */
 void far All_Armies_Food_Upkeep(int *upkeep)
 {
@@ -192,6 +197,7 @@ void far All_Armies_Food_Upkeep(int *upkeep)
             upkeep[unit_list[i].owner]++;
     }
 }
+
 /* A wizard's net gold, food and mana per turn: its cities' gold less maintenance, Noble heroes'
    10 each and half the surplus food, less the units' gold upkeep; its cities' food surplus less
    the units' food; Mana_Research_Skill_Income's mana less mana upkeep. The upkeeps of computer wizards are
@@ -246,6 +252,7 @@ void far Wizard_Net_Income(int player, int *gold, int *food, int *mana)
     *gold = gold_total - gold_upkeep;
     *mana = mana_total - mana_upkeep;
 }
+
 /* A wizard's mana upkeep: its units' (Unit_Mana_Upkeep), its city spells' and its global
    enchantments', halved by Channeler. */
 int far Total_Mana_Upkeep(int player)
@@ -265,6 +272,7 @@ int far Total_Mana_Upkeep(int player)
         upkeep /= 2;
     return upkeep;
 }
+
 /* A unit's mana upkeep per turn: its unit type's for a fantastic unit (half again if undead) or
    the Chosen, cut to 3/4 (rounded up) by Conjurer, plus each of its enchantments'. */
 int far Unit_Mana_Upkeep(int unit)
@@ -294,6 +302,7 @@ int far Unit_Mana_Upkeep(int unit)
     }
     return upkeep;
 }
+
 /* The mana upkeep of the city spells that player cast on city. */
 int far City_Spells_Upkeep(int city, int player)
 {
@@ -309,6 +318,7 @@ int far City_Spells_Upkeep(int city, int player)
     }
     return upkeep;
 }
+
 /* The mana upkeep of a wizard's global enchantments. */
 int far Enchantments_Upkeep(int player)
 {
@@ -324,6 +334,7 @@ int far Enchantments_Upkeep(int player)
     }
     return upkeep;
 }
+
 /* 1 if two units stand on the same square of the same plane, else 0; nothing calls it. */
 int far Unused_Units_On_Same_Square(int unit_a, int unit_b)
 {
@@ -333,6 +344,7 @@ int far Unused_Units_On_Same_Square(int unit_a, int unit_b)
     else
         return 0;
 }
+
 /* Takes a unit out of the game (owner and plane -1). A hero leaves its slot;
    what becomes of it is given by mode, a REMOVE_ constant.
    Changed in CP 1.60 (W148FIX): removing a unit already removed (its owner -1) does nothing. */
@@ -385,6 +397,7 @@ void far Remove_Unit(int unit, int mode)
     unit_list[unit].owner = PLAYER_NONE;
     unit_list[unit].plane = -1;
 }
+
 /* Sorts count signed bytes by insertion, largest first; nothing calls it. */
 void far Unused_Sort_Bytes_Descending(signed char *bytes, int count)
 {
@@ -408,6 +421,7 @@ void far Unused_Sort_Bytes_Descending(signed char *bytes, int count)
         bytes[j + 1] = key;
     }
 }
+
 /* Lists in units[] the unit_list indices of the units on square (x, y) of plane, skipping
    removed units (owner -1), and stores their number in *count; as List_Units_On_Plane_At. */
 void far List_Square_Units(int x, int y, int plane, int *count, int *units)
@@ -426,6 +440,7 @@ void far List_Square_Units(int x, int y, int plane, int *count, int *units)
     }
     *count = n;
 }
+
 /* Sums, over a wizard's cities, each building's state (1 built, 2 sold this turn) times its
    building_data unused_28, whose meaning is unknown; nothing calls it. */
 int far Unused_Sum_Building_Field(int player)
@@ -445,6 +460,7 @@ int far Unused_Sum_Building_Field(int player)
     }
     return total;
 }
+
 /* Splits a wizard's power into mana, skill and research by its power distribution (rounded;
    with no research share the rest goes to skill, or to mana if skill has none), adds Mana
    Focusing's quarter to mana, and its cities' research and Sage heroes' to research. */
@@ -490,6 +506,7 @@ void far Distribute_Power(int *mana, int *skill, int *research, int player)
     *skill = skill_share;
     *research = research_share;
 }
+
 /* A wizard's mana, research and skill per turn: Distribute_Power's shares at least 0, research raised by
    Spell_Research_Bonus's bonus for the spell being researched; all 0 while banished, casting Spell of Return. */
 void far Mana_Research_Skill_Income(int *mana, int *research, int *skill, int player)
@@ -518,6 +535,7 @@ void far Mana_Research_Skill_Income(int *mana, int *research, int *skill, int pl
         *skill = 0;
     }
 }
+
 /* A wizard's research bonus, in percent, for a spell: Sage Master 25, Conjurer 25 for a
    summoning, its realm's Mastery 15 and 10 per spell book of the realm over 7, Runemaster 25
    for an Arcane spell. */
@@ -568,6 +586,7 @@ int far Spell_Research_Bonus(int player, int spell)
     }
     return bonus;
 }
+
 /* A wizard's fame: its own, plus its Legendary heroes' (3 or 4.5 per level) and 10 for Just
    Cause. */
 int far Wizard_Fame(int player)
@@ -591,6 +610,7 @@ int far Wizard_Fame(int player)
     fame += wizard_records[player].fame;
     return fame;
 }
+
 /* The first of a wizard's six hero slots with no unit, or -1 if all are taken. */
 int far First_Empty_Hero_Slot(int player)
 {
@@ -606,6 +626,7 @@ int far First_Empty_Hero_Slot(int player)
     }
     return slot;
 }
+
 /* The gold maintenance per turn of a city's buildings, built or replaced. */
 int far City_Building_Maintenance(int city)
 {
@@ -621,6 +642,7 @@ int far City_Building_Maintenance(int city)
     }
     return maintenance;
 }
+
 /* Unit's experience level from its experience (capping that at Elite's, or Demi-God's for a hero),
    raised to level 3 (Elite) by Heroism (which ends there) and by one each for Warlord and Crusade;
    at most 8. */
@@ -663,6 +685,7 @@ int far Calc_Unit_Level(int unit)
         level = HERO_LEVEL_DEMI_GOD;
     return level;
 }
+
 /* Unit's experience level from its experience alone, as Calc_Unit_Level without Heroism, Warlord and
    Crusade (capping the experience the same way); at most 8. */
 int far Calc_Unit_Base_Level(int unit)
@@ -693,6 +716,7 @@ int far Calc_Unit_Base_Level(int unit)
         level = HERO_LEVEL_DEMI_GOD;
     return level;
 }
+
 /* Moves a unit that does not fit its square to a square nearby, or loses it; a lost unit of the
    human player is logged in the End of Turn Summary as deserted to make room for new units. */
 void far Move_Unit_Nearby_Or_Disband(int unit)
@@ -711,6 +735,7 @@ void far Move_Unit_Nearby_Or_Disband(int unit)
         num_disbanded_units++;
     }
 }
+
 /* Makes room in a group grown past 9 units by a unit that has just arrived: the unit of least
    upkeep and level there is moved off or lost (Move_Unit_Nearby_Or_Disband), a neutral one (owner 5) removed.
    Changed in CP 1.60 (W149FEAT): the unit pushed out of an overfull stack is, for the human player,
@@ -749,4 +774,3 @@ void far Make_Room_In_Group(int unit)
             Move_Unit_Nearby_Or_Disband(weakest);
     }
 }
-

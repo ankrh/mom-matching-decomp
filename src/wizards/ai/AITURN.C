@@ -1005,4 +1005,3 @@ void far Build_Coastal_Square_Lists(void)
     }
     Map_EMM_Data();
 }
-

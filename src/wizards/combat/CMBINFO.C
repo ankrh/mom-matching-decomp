@@ -105,6 +105,7 @@ void far Show_Combat_Info_Panel(void)
     screen_transition = TRANSITION_DISSOLVE;
     Clear_Help_Regions();
 }
+
 /*
  * Draws the combat info panel: its frame sized to num_common_effects and num_enchantment_rows, a
  * "<name> Spells" heading over each wizard's column and each effect in play, recording its help area.
@@ -194,6 +195,7 @@ void far Draw_Combat_Info_Panel(void)
         help_regions[i].y2 = y + 15;
     }
 }
+
 /* Fills combat_effects for the combat info panel: the common effects, then each wizard's own
    enchantments that act in combat, two to a row (the opponent's on the left, the human player's on the right);
    num_enchantment_rows gets the longer column's length.
@@ -594,6 +596,7 @@ void far Activate_Next_Battle_Unit(int owner)
         }
     }
 }
+
 /* Makes active the owner's live unit with moves left nearest the active unit, preferring units
    not told to Wait; picking a waiting one clears every Wait. Returns 1 if none can move. */
 int far Activate_Nearest_Battle_Unit(int owner)
@@ -782,6 +785,7 @@ void far Allocate_Combat_Tables_And_Icons(void)
     Undo_Space_To_Mark(screen_space);
     Allocate_Combat_Near_Buffers();
 }
+
 /* Allocates combat's near-heap buffers from its start: the movement and path tables,
    combat_mouse_region, combat_grid's 22 rows and text_buf; again after screens that reuse it. */
 void far Allocate_Combat_Near_Buffers(void)
@@ -799,6 +803,7 @@ void far Allocate_Combat_Near_Buffers(void)
     }
     text_buf = Near_Allocate_Next(0x14);
 }
+
 /* The Spell button when the player's battle unit unit can cast: if the wizard has not cast this turn, asks "Who Will
    Cast" (the wizard, the unit or Cancel), else the unit casts; warns when the caster can cast nothing, then redraws. */
 void far Cast_Spell_As_Wizard_Or_Unit(int unit)
@@ -837,5 +842,3 @@ void far Cast_Spell_As_Wizard_Or_Unit(int unit)
     }
     Draw_Combat_Background();
 }
-
-

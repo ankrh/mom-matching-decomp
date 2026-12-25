@@ -663,4 +663,3 @@ void far Draw_Casting_Panel(void)
     Draw_Wrapped_Text(249, 114, 60, spell_target_prompt, ALIGN_LEFT);
     Set_Text_Shadow_Color(0);
 }
-

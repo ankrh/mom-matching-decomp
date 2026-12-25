@@ -187,6 +187,7 @@ void far Draw_Combat_Screen(void)
         mud_frame = 0;
     }
 }
+
 /*
  * Draws the active unit's panel in the combat status bar: its figure centered in a 32x25 box (outlined
  * if its unit type has Invisibility), its Melee, Range and Moves, its hero or unit type name and its
@@ -264,6 +265,7 @@ void far Draw_Active_Unit_Panel(void)
         Draw_String(115, 190, "1 Space");
     }
 }
+
 /*
  * Draws the combat screen's six buttons (Spell, Wait, Info, Auto, Flee, Done): in auto combat all but
  * Auto grayed; else Spell grayed unless the wizard or the active unit (with Moves left) can cast,
@@ -434,9 +436,9 @@ void far Build_Combat_Draw_List(void)
         Set_Invisibility_Effect(unit);
         for (figure = 0; figure < figures_shown; figure++) {
             Add_Combat_Figure(battle_units[unit].figure_pictures_idx, battle_units[unit].x, battle_units[unit].y,
-                      battle_units[unit].facing_x, battle_units[unit].facing_y, battle_units[unit].move_step, figure,
-                      formation_size, battle_units[unit].owner, battle_units[unit].enchantment_outline,
-                      battle_units[unit].hit_severity, battle_units[unit].moving, battle_units[unit].figures_hit, 0);
+                battle_units[unit].facing_x, battle_units[unit].facing_y, battle_units[unit].move_step, figure,
+                formation_size, battle_units[unit].owner, battle_units[unit].enchantment_outline,
+                battle_units[unit].hit_severity, battle_units[unit].moving, battle_units[unit].figures_hit, 0);
         }
         /* BUG: a curse's animation, such as Confusion's or Weakness's, shows over an invisible enemy
            unit the human player cannot see, giving away where it stands. Add_Combat_Spell_Effect is
@@ -444,7 +446,7 @@ void far Build_Combat_Draw_List(void)
            Set_Invisibility_Effect has set PICTURE_EFFECT_HIDDEN. Fixed in CP 1.60 (W688FIX). */
         if (spell_effect != -1) {
             Add_Combat_Spell_Effect(battle_units[unit].x, battle_units[unit].y, battle_units[unit].facing_x,
-                      battle_units[unit].facing_y, battle_units[unit].move_step, spell_effect);
+                battle_units[unit].facing_y, battle_units[unit].move_step, spell_effect);
         }
     }
     Add_Combat_Missiles();
@@ -483,5 +485,3 @@ void far Draw_Damage_Bar(int battle_unit, int x, int y)
         VGA_Draw_Line(x, y, x + bar_length, y, color);
     }
 }
-
-

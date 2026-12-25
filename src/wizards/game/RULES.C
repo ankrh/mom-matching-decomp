@@ -147,6 +147,7 @@ int far Calculate_Spell_Cost(int player, int spell, int in_combat)
     cost -= (long)cost * reduction / 100;
     return cost;
 }
+
 /* Returns the percent the wizard's spell books above 7 in spell's realm, its masteries and
    Artificer (item creation), Conjurer (summoning) and Runemaster (Arcane) take off its cost. */
 int far Spell_Cost_Reduction(int player, int spell)
@@ -644,4 +645,3 @@ void far Remove_City_Production_Reports(int city)
         }
     }
 }
-

@@ -867,15 +867,15 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
             skip_columns = clip_left - corner_x[0] - 1;
             if (clip_right < corner_x[2]) columns = clip_right - corner_x[0] + 1;
             if (remap == 0)
-                Draw_Quad_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step,
-                          col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1,
-                          src_extra1, col_src_frac2, src_extra2, row_src_step, row_src_frac1, src_extra1,
-                          row_src_frac2, src_extra2, skip_columns, clip_left * 80, (clip_right + 1) * 80);
+                Draw_Quad_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step, col_dst_frac,
+                    col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1, src_extra1, col_src_frac2,
+                    src_extra2, row_src_step, row_src_frac1, src_extra1, row_src_frac2, src_extra2, skip_columns,
+                    clip_left * 80, (clip_right + 1) * 80);
             else
                 Draw_Quad_Remap_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step,
-                          col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1,
-                          src_extra1, col_src_frac2, src_extra2, row_src_step, row_src_frac1, src_extra1,
-                          row_src_frac2, src_extra2, skip_columns, clip_left * 80, (clip_right + 1) * 80);
+                    col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1, src_extra1,
+                    col_src_frac2, src_extra2, row_src_step, row_src_frac1, src_extra1, row_src_frac2, src_extra2,
+                    skip_columns, clip_left * 80, (clip_right + 1) * 80);
         }
     } else {
         /* Turned: three strips, from each sorted corner's column to the next. The first widens
@@ -997,17 +997,15 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
             skip_columns = clip_left - corner_x[0] - 1;
             if (clip_right < corner_x[1]) columns = clip_right - corner_x[0] + 1;
             if (remap == 0)
-                Draw_Quad_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step,
-                          col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1,
-                          col_src_extra1, col_src_frac2, col_src_extra2, row_src_step, row_src_frac1,
-                          row_src_extra1, row_src_frac2, row_src_extra2, skip_columns, clip_left * 80,
-                          (clip_right + 1) * 80);
+                Draw_Quad_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step, col_dst_frac,
+                    col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1, col_src_extra1, col_src_frac2,
+                    col_src_extra2, row_src_step, row_src_frac1, row_src_extra1, row_src_frac2, row_src_extra2,
+                    skip_columns, clip_left * 80, (clip_right + 1) * 80);
             else
                 Draw_Quad_Remap_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step,
-                          col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1,
-                          col_src_extra1, col_src_frac2, col_src_extra2, row_src_step, row_src_frac1,
-                          row_src_extra1, row_src_frac2, row_src_extra2, skip_columns, clip_left * 80,
-                          (clip_right + 1) * 80);
+                    col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1, col_src_extra1,
+                    col_src_frac2, col_src_extra2, row_src_step, row_src_frac1, row_src_extra1, row_src_frac2,
+                    row_src_extra2, skip_columns, clip_left * 80, (clip_right + 1) * 80);
         }
         /* The second strip. */
         strip_x = corner_x[1];
@@ -1045,8 +1043,9 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
                 col_src_frac2 = ((bitmap_width - 1) << 8) / (corner_x[3] - corner_x[1]);
                 col_src_frac1 = 0;
             } else {
-                src_off = (bitmap_width - 1) * height + (int)((long)(height - 1) * (corner_x[1] - corner_x[0])
-                                                             / (corner_x[2] - corner_x[0]));
+                src_off =
+                    (bitmap_width - 1) * height
+                        + (int)((long)(height - 1) * (corner_x[1] - corner_x[0]) / (corner_x[2] - corner_x[0]));
             }
             break;
         case 3:
@@ -1085,17 +1084,15 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
             skip_columns = clip_left - corner_x[1] - 1;
             if (clip_right < corner_x[2]) columns = clip_right - corner_x[1] + 1;
             if (remap == 0)
-                Draw_Quad_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step,
-                          col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1,
-                          col_src_extra1, col_src_frac2, col_src_extra2, row_src_step, row_src_frac1,
-                          row_src_extra1, row_src_frac2, row_src_extra2, skip_columns, clip_left * 80,
-                          (clip_right + 1) * 80);
+                Draw_Quad_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step, col_dst_frac,
+                    col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1, col_src_extra1, col_src_frac2,
+                    col_src_extra2, row_src_step, row_src_frac1, row_src_extra1, row_src_frac2, row_src_extra2,
+                    skip_columns, clip_left * 80, (clip_right + 1) * 80);
             else
                 Draw_Quad_Remap_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step,
-                          col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1,
-                          col_src_extra1, col_src_frac2, col_src_extra2, row_src_step, row_src_frac1,
-                          row_src_extra1, row_src_frac2, row_src_extra2, skip_columns, clip_left * 80,
-                          (clip_right + 1) * 80);
+                    col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1, col_src_extra1,
+                    col_src_frac2, col_src_extra2, row_src_step, row_src_frac1, row_src_extra1, row_src_frac2,
+                    row_src_extra2, skip_columns, clip_left * 80, (clip_right + 1) * 80);
         }
         /* The third strip. */
         strip_x = corner_x[2];
@@ -1172,17 +1169,15 @@ int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4,
             skip_columns = clip_left - corner_x[2] - 1;
             if (clip_right < corner_x[3]) columns = clip_right - corner_x[2] + 1;
             if (remap == 0)
-                Draw_Quad_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step,
-                          col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1,
-                          col_src_extra1, col_src_frac2, col_src_extra2, row_src_step, row_src_frac1,
-                          row_src_extra1, row_src_frac2, row_src_extra2, skip_columns, clip_left * 80,
-                          (clip_right + 1) * 80);
+                Draw_Quad_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step, col_dst_frac,
+                    col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1, col_src_extra1, col_src_frac2,
+                    col_src_extra2, row_src_step, row_src_frac1, row_src_extra1, row_src_frac2, row_src_extra2,
+                    skip_columns, clip_left * 80, (clip_right + 1) * 80);
             else
                 Draw_Quad_Remap_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step,
-                          col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1,
-                          col_src_extra1, col_src_frac2, col_src_extra2, row_src_step, row_src_frac1,
-                          row_src_extra1, row_src_frac2, row_src_extra2, skip_columns, clip_left * 80,
-                          (clip_right + 1) * 80);
+                    col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1, col_src_extra1,
+                    col_src_frac2, col_src_extra2, row_src_step, row_src_frac1, row_src_extra1, row_src_frac2,
+                    row_src_extra2, skip_columns, clip_left * 80, (clip_right + 1) * 80);
         }
     }
 }
@@ -2099,4 +2094,3 @@ void far Get_Bitmap_Solid_Bounds(unsigned bitmap, int *left, int *top, int *box_
     *box_height = max_y - *top + 1;
     *box_width = max_x - *left + 1;
 }
-

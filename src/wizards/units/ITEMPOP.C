@@ -2,12 +2,12 @@
    The item popup: an item's picture glowing in its realm's colors, its name and its powers.
  */
 #include "GLOBALS.H"
-int item_glow_step;	/* 0-7, column of realm_glow_colors */
-int item_glow_delay;	/* 0-1; the glow step advances when it wraps to 0 */
+int item_glow_step;  /* 0-7, column of realm_glow_colors */
+int item_glow_delay;  /* 0-1; the glow step advances when it wraps to 0 */
 int item_popup_y;
 int item_popup_x;
-int item_popup_item;	/* item_list index */
-int item_popup_picture;	/* picture buffer the popup is drawn into */
+int item_popup_item;  /* item_list index */
+int item_popup_picture;  /* picture buffer the popup is drawn into */
 /* Shows the popup of item (an item_list index), growing out of the clicked item at (x, y), until a
    click anywhere or Esc closes it; from the hero items screen and the unit view. */
 void far Show_Item_Popup(int item, int x, int y)
@@ -75,7 +75,7 @@ void far Draw_Item_Popup(int item, unsigned popup_bitmap, unsigned icon_bitmap)
     Set_Text_Background_Color(0x2E);
     Set_Font_Space_Width(1);
     Set_Text_Shadow_Color(0x2F);
-    Draw_Far_String_To_Bitmap(31, 12, item_list[item].name, popup_bitmap);	/* its name begins the record */
+    Draw_Far_String_To_Bitmap(31, 12, item_list[item].name, popup_bitmap);  /* its name begins the record */
     List_Item_Popup_Powers(item, names, descriptions, &num_powers);
     /* icon_bitmap now holds the marker drawn before each power */
     Draw_Picture_To_Bitmap(row_marker_picture, icon_bitmap);
@@ -185,7 +185,7 @@ void far Draw_Glowing_Item(int item, unsigned bitmap)
         else if (powers & POWER_RESIST_ELEMENTS) realm = GLOW_NATURE;
         else if (powers & POWER_STONING) realm = GLOW_NATURE;
         else if (powers & POWER_RESIST_MAGIC) realm = GLOW_SORCERY;
-        else if (powers & POWER_CLOAK_OF_FEAR) realm = GLOW_DEATH;	/* tests Cloak of Fear again, as the original does */
+        else if (powers & POWER_CLOAK_OF_FEAR) realm = GLOW_DEATH;  /* Cloak of Fear again */
         else if (powers & POWER_BLESS) realm = GLOW_LIFE;
         else if (powers & POWER_ENDURANCE) realm = GLOW_LIFE;
         else if (powers & POWER_WATER_WALKING) realm = GLOW_NATURE;
@@ -209,4 +209,3 @@ void far Advance_Item_Glow(void)
             item_glow_step = 0;
     }
 }
-

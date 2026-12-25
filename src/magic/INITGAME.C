@@ -1148,7 +1148,7 @@ void far Init_Hero_Stats(void)
                     if (!(abilities & HERO_SUPER_ARCANE_POWER) && mage_picks > 0 && hero_type != UNIT_HERO_KNIGHT) {
                         if ((abilities & HERO_ARCANE_POWER)
                             && unit_types[hero_type].ranged_attack_type >= RANGED_FIREBALL
-                                && unit_types[hero_type].ranged_attack_type <= RANGED_NATURE) {
+                            && unit_types[hero_type].ranged_attack_type <= RANGED_NATURE) {
                             abilities = abilities ^ HERO_ARCANE_POWER;
                             abilities = abilities | HERO_SUPER_ARCANE_POWER;
                         } else
@@ -1406,4 +1406,3 @@ restart:
     }
     return pick;
 }
-

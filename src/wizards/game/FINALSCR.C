@@ -288,4 +288,3 @@ void far Draw_Final_Score_Screen(void)
     VGA_Fill_Rectangle(49, 191, points + 49, 195, 0x4D);
     final_score = total;
 }
-

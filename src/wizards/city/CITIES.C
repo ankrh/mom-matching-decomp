@@ -49,7 +49,7 @@ void far Run_City_View_Screen(void)
     Set_City_View_Help();
     Allocate_City_View_Buffers();
     List_Owner_Units_At(city_list[cur_city].x, city_list[cur_city].y, city_list[cur_city].plane,
-              city_list[cur_city].owner, &num_city_view_units, city_view_units);
+        city_list[cur_city].owner, &num_city_view_units, city_view_units);
     /* invisible units are not shown */
     i = 0;
     while (i < num_city_view_units) {
@@ -169,6 +169,7 @@ void far Run_City_View_Screen(void)
     Reset_Window();
     Clear_Controls();
 }
+
 /*
  * Draws Run_City_View_Screen's view of city cur_city, mostly another wizard's, and sets its help: its size and
  * name, race, townsfolk, the units in it (or "No Report" if its square is not seen), city spells and map.
@@ -249,6 +250,7 @@ void far Draw_City_View_Screen(void)
     Draw_City_View(cur_city, city_view_x + 4, city_view_y + 101, 0, -1);
     Draw_Hovered_Building_Label(hovered_city_control, city_view_x, city_list[cur_city].owner);
 }
+
 /* Allocates the city view's near buffers anew: its text buffers, the lists of city spells,
    area controls and townsfolk controls, and its units and their controls. */
 void far Allocate_City_View_Buffers(void)
@@ -340,6 +342,7 @@ int far Draw_Hovered_Building_Label(int control, int left, int owner)
         }
     }
 }
+
 /* Adds a blank city at the end of city_list (no owner, no buildings, producing Housing); returns 1,
    or 0 if the list already holds 99 cities. */
 int far Add_City(void)
@@ -501,6 +504,7 @@ void far Damage_City(int city, int population_lost, int destroy_chance, int *des
         Remove_City(city);
     }
 }
+
 /* Removes a city from the game, razed or emptied: its road goes, the later cities move down in
    city_list, and its production reports go with it. */
 void far Remove_City(int city)
@@ -641,6 +645,7 @@ int far Sell_Building(int building, int city, int price)
     }
     return 0;
 }
+
 /* Returns 1 if the city's building may be sold; 0 if it was sold or destroyed this turn (*needed_by
    -1) or a building the city has needs it (*needed_by that building, or what replaced it). */
 int far Can_Sell_Building(int building, int city, int *needed_by)
@@ -720,6 +725,7 @@ void far Check_Producing_Buildings(int city)
         }
     }
 }
+
 /* Stops what the city is producing: for the human player, a production report says it "can no
    longer produce" it (or, the 20 reports full, it turns to Housing); a computer player chooses anew (-4). */
 void far Stop_Producing(int city)
@@ -781,6 +787,7 @@ void far Buy_Production(int player, int city)
     wizard_records[player].gold -= price;
     city_list[city].production_accumulated += City_Production_Left(city_list[city].producing, city);
 }
+
 /*
  * Returns the gold it costs to Buy what the city is producing: the production it still needs times
  * 4 if it has none accumulated yet, times 2 if what it has is at least half what is left, else times 3.
@@ -1616,6 +1623,7 @@ void far Run_Resource_Breakdown(int page)
     Clear_Help_Regions();
     Disable_Redraw_Routine();
 }
+
 /*
  * Draws the window of a city's breakdown of food, production, building maintenance, gold, power
  * or research (breakdown_page), as Run_Resource_Breakdown's redraw routine: each amount as icons
@@ -1927,6 +1935,7 @@ void far Draw_Resource_Breakdown(void)
         break;
     }
 }
+
 /*
  * Draws a breakdown row's amount from (x, y): ten_picture icons for its tens, then one_picture
  * icons for the rest, closer when more than 3; returns the x past them, where the label may go.
@@ -1959,11 +1968,3 @@ int far Draw_Breakdown_Icons(int x, int y, int amount, int one_picture, int ten_
     }
     return x;
 }
-
-
-
-
-
-
-
-

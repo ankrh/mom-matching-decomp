@@ -479,4 +479,3 @@ int far Group_Can_Change_Planes_At(int x, int y, int plane)
     }
     return allowed;
 }
-

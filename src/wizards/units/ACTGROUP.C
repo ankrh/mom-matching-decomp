@@ -12,7 +12,7 @@ int far Empty_Player_Group_Hook(int unused_player)
    units all go to, finds the path to show; brings the current unit's square into the map view at
    *view_x, *view_y, updates the special action and enters or leaves a tower. Returns 0 for no units,
    else no value, though declared int. */
-int far Select_Group_At_Square(int player, int * view_x, int * view_y, int plane, int x, int y)
+int far Select_Group_At_Square(int player, int *view_x, int *view_y, int plane, int x, int y)
 {
     int unit;
     int count;
@@ -109,7 +109,7 @@ void far Build_Group_At_Square(int player, int plane, int x, int y)
 
 /* Brings square x, y into the map view (top left square *view_x, *view_y, 12 by 10 squares): centers
    the view on it if it is out of view, else scrolls one square if it lies on the edge; redraws the plane's map. */
-void far Show_Square_In_Map_View(int * view_x, int * view_y, int x, int y, int plane)
+void far Show_Square_In_Map_View(int *view_x, int *view_y, int x, int y, int plane)
 {
     int col;
     int row;
@@ -151,7 +151,7 @@ void far Show_Square_In_Map_View(int * view_x, int * view_y, int x, int y, int p
 
 /* Scrolls the map view (top left square *view_x, *view_y, width by height squares) one square
    wherever square x, y lies on its edge, the columns wrapping round; returns 1 if it scrolled. */
-int far Scroll_Map_View_At_Edge(int * view_x, int * view_y, int x, int y, int width, int height)
+int far Scroll_Map_View_At_Edge(int *view_x, int *view_y, int x, int y, int width, int height)
 {
     int scrolled;
     scrolled = 0;
@@ -186,7 +186,7 @@ int far Scroll_Map_View_At_Edge(int * view_x, int * view_y, int x, int y, int wi
 }
 
 /* Does nothing and returns 0; Select_Group_At_Square passes it the count and list of the group's selected units. */
-int far Empty_Selected_Units_Hook(int count, int * unused_units)
+int far Empty_Selected_Units_Hook(int count, int *unused_units)
 {
     if (count < 1)
         return 0;
@@ -196,7 +196,7 @@ int far Empty_Selected_Units_Hook(int count, int * unused_units)
 /* Gives the group's selected units an order (an ORDER_ constant): ORDER_NONE goes to all its
    units, ORDER_GO_TO to square (dest_x, dest_y) to all with no order, Go To or Done; then redraws the map at *view_x,
    *view_y, *plane. */
-void far Set_Group_Order(int unused_player, int * view_x, int * view_y, int * plane, int order, int dest_x, int dest_y)
+void far Set_Group_Order(int unused_player, int *view_x, int *view_y, int *plane, int order, int dest_x, int dest_y)
 {
     int i;
     register int unit;
@@ -375,4 +375,3 @@ void far Show_Overland_Unit_View(int unit, int left, int top, int right, int bot
     Load_Battle_Unit(unit, battle_unit);
     Run_Overland_Unit_View(31, 6, left, top, right, bottom, UNIT_VIEW_OVERLAND, unit);
 }
-

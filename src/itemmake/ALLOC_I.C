@@ -218,6 +218,7 @@ void far Unused_Release_Space(int segment)
     last_far_alloc = MK_FP(segment - 1, 4);
     farfree(last_far_alloc);
 }
+
 /* Quits with a memory allocation error: kind is a MEMORY_ERROR_ constant, amount the
    blocks a space was short by. */
 void far Allocation_Error(int kind, int amount)
@@ -260,5 +261,3 @@ void far Allocation_Error(int kind, int amount)
     }
     Quit_With_Message(message);
 }
-
-

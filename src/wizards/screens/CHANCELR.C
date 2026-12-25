@@ -405,4 +405,3 @@ void far Draw_Turn_Event_Report(int from_advisor)
     }
     Reset_Window();
 }
-

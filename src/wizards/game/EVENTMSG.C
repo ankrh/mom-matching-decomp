@@ -249,4 +249,3 @@ int far Pick_Event_City(int player)
     }
     return found;
 }
-

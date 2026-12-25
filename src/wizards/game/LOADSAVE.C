@@ -226,4 +226,3 @@ void far Init_Game_After_Load(void)
     for (i = 0; i < num_players; i++)
         if (wizard_records[i].enchantments[GLOBAL_TIME_STOP] > 0) time_stop_player = i + 1;
 }
-

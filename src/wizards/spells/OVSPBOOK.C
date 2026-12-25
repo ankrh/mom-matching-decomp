@@ -236,6 +236,7 @@ void far Run_Overland_Spell_Book(void)
     else
         Dissolve_To_Main_Screen();
 }
+
 /*
  * Makes spell the one player is casting and sets its cost: the Additional Power panel or the item
  * screen for the human player, triple power for a computer wizard's Additional Power spell. When the
@@ -343,6 +344,7 @@ int far Start_Casting_Overland_Spell(int player, int spell, int slot)
         Dissolve_To_Main_Screen();
     return cast;
 }
+
 /*
  * Warns the human player when the overland spell picked from the spell book would do nothing
  * (MESSAGE.LBX 12-17) and asks whether to cast it anyway; *answer (1 to cast) becomes the reply,
@@ -661,5 +663,3 @@ void far Play_Overland_Spell_Animation(int x, int y, int plane)
     map_view_y = old_map_view_y;
     map_plane = old_map_plane;
 }
-
-

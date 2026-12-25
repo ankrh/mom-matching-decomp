@@ -664,8 +664,7 @@ int far Run_Item_Editor(void)
                            entry, not item_data[cur_item].spell and .charges, which
                            Store_Edited_Item keeps. */
                         item_data[cur_item].powers =
-                            item_data[cur_item].powers & ~item_power_records[listed_powers[i +
-                            scroll]].power_bit;
+                            item_data[cur_item].powers & ~item_power_records[listed_powers[i + scroll]].power_bit;
                         Near_Delete_Record(j, chosen_powers, sizeof(int), MAX_ITEM_POWERS);
                         chosen_powers[MAX_ITEM_POWERS - 1] = NO_ITEM_POWER;
                         num_chosen_powers--;

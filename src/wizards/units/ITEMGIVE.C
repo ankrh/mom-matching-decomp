@@ -329,4 +329,3 @@ void far AI_Fill_Empty_Hero_Slots(int player, int hero_idx, int *pool, int *pool
     }
     *pool_count = count;
 }
-

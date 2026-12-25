@@ -65,8 +65,8 @@ int far Choose_Diplomacy_Messages(void)
             wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] = MESSAGE_OFFERS_GOLD_FOR_WAR;
         } else if (wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] == MESSAGE_DECLARES_WAR ||
             wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] == MESSAGE_ENDS_TREATY ||
-                   wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] == MESSAGE_DECLARES_WAR_FROM_BOREDOM ||
-                   wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] == MESSAGE_DECLARES_WAR_TIRED_OF_PEACE) {
+            wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] == MESSAGE_DECLARES_WAR_FROM_BOREDOM ||
+            wizard_records[PLAYER_HUMAN].diplomacy_message[wizard] == MESSAGE_DECLARES_WAR_TIRED_OF_PEACE) {
             /* a declaration of war or a broken treaty already pending is kept */
         } else {
             diplomacy_wizard = wizard;
@@ -409,4 +409,3 @@ void far Raise_Diplomacy_Interests(void)
         }
     }
 }
-

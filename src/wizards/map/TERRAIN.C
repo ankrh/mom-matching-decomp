@@ -58,6 +58,7 @@ void far Count_Volcanoes(void)
         wizard_records[player].volcanoes = volcanoes[player];
     }
 }
+
 /*
  * Turns a square into Grasslands (Change Terrain, Gaia's Blessing), a tile of grasslands_terrains
  * at random, and clears the Volcano owner in the low three bits of its square_flags.
@@ -68,6 +69,7 @@ void far Change_Square_To_Grasslands(int x, int y, int plane)
     Fit_Terrain_Around_Square(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
+
 /* Turns a square into Forest (Change Terrain), a tile of forest_terrains at random, as
    Change_Square_To_Grasslands does. */
 void far Change_Square_To_Forest(int x, int y, int plane)
@@ -80,6 +82,7 @@ void far Change_Square_To_Forest(int x, int y, int plane)
     Fit_Terrain_Around_Square(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
+
 /* Turns a square into Desert, a tile of desert_terrains at random, as Change_Square_To_Grasslands does. */
 void far Unused_Change_Square_To_Desert(int x, int y, int plane)
 {
@@ -87,6 +90,7 @@ void far Unused_Change_Square_To_Desert(int x, int y, int plane)
     Fit_Terrain_Around_Square(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
+
 /* Turns a square into Mountain (Change Terrain on a Volcano, a Volcano dying out), as
    Change_Square_To_Grasslands does. */
 void far Change_Square_To_Mountain(int x, int y, int plane)
@@ -95,6 +99,7 @@ void far Change_Square_To_Mountain(int x, int y, int plane)
     Fit_Terrain_Around_Square(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
+
 /* Turns a square into Hills (Change Terrain on a Mountain, Gaia's Blessing on a Volcano), as
    Change_Square_To_Grasslands does. */
 void far Change_Square_To_Hills(int x, int y, int plane)
@@ -103,6 +108,7 @@ void far Change_Square_To_Hills(int x, int y, int plane)
     Fit_Terrain_Around_Square(x, y, plane);
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF8;
 }
+
 /*
  * Re-fits the tiles of a changed square and its eight neighbors to their neighbors, first loading
  * the "TERRTYPE" tables (terrain_type_tables) that Fit_Terrain_To_Neighbors reads.
@@ -121,6 +127,7 @@ void far Fit_Terrain_Around_Square(int x, int y, int plane)
     Fit_Terrain_To_Neighbors(x, y + 1, plane);
     Fit_Terrain_To_Neighbors(x + 1, y + 1, plane);
 }
+
 /*
  * Gives a Desert, Tundra, Mountain or Hills square the tile that joins it to the like squares among
  * its eight neighbors; other terrain stays. The return value means nothing.
@@ -213,10 +220,6 @@ int far Fit_Terrain_To_Neighbors(int x, int y, int plane)
     }
 }
 
-
-
-
-
 /* The terrain class Fit_Terrain_To_Neighbors matches neighbors by; x wraps, off the top
    or bottom is TERRAIN_CLASS_NONE. */
 int far Terrain_Class(int x, int y, int plane)
@@ -274,6 +277,7 @@ int far Terrain_Class(int x, int y, int plane)
     }
     return TERRAIN_CLASS_NONE;
 }
+
 /*
  * Gives a square a 1 in 5 chance of a mineral terrain special, Iron Ore to Adamantium Ore (but
  * see the BUG below). The return value means nothing.
@@ -316,6 +320,7 @@ int far Add_Random_Terrain_Special(int x, int y, int plane)
        0. Fixed in CP 1.60 (W276FIX). */
     square_terrain_specials[plane][y][x] = (special + square_terrain_specials[plane][y][x]) & 0xE0;
 }
+
 /*
  * Names a new city: copies to city_name one of the 20 names of the race's "CITYNAME" record, picked
  * at random until no city has it; after 200 tries a random race's record is taken instead.
@@ -348,6 +353,7 @@ retry:
     /* a far pointer of segment 0, which Far_String_Copy takes for DS */
     Far_String_Copy(city_name, names + pick * CITY_NAME_SIZE, 0);
 }
+
 /*
  * Finds the square of the Depletion event: a mineral (terrain special 1-7) in the city area of a
  * random city of `player`; returns the city, or -1, and sets x, y, plane and the mineral in special.
@@ -397,6 +403,7 @@ int far Find_Depletion_Square(int player, int *x, int *y, int *plane, int *speci
     }
     return city_found;
 }
+
 /*
  * Finds the square of the New Mine event as Find_Depletion_Square does: a Hills or Mountain square with no
  * mineral, and rolls the new one into special: 2 Coal (1 in 4), else 4 Gold Ore to 7 Adamantium Ore.
@@ -452,16 +459,19 @@ int far Find_New_Mine_Square(int player, int *x, int *y, int *plane, int *specia
     }
     return city_found;
 }
+
 /* Puts terrain special `special` on a square (New Mine), keeping the top four bits of its byte. */
 void far Set_Terrain_Special(int x, int y, int plane, int special)
 {
     square_terrain_specials[plane][y][x] = (square_terrain_specials[plane][y][x] & 0xF0) | special;
 }
+
 /* Removes a square's terrain special (Depletion), keeping the top four bits of its byte. */
 void far Remove_Terrain_Special(int x, int y, int plane)
 {
     square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] & 0xF0;
 }
+
 /*
  * Works out anew which cities are joined by road (road_connections): those on one landmass that a
  * line of road squares links.
@@ -517,8 +527,8 @@ void far Update_Road_Connections(void)
         num_others = 0;
         for (other_city = city + 1; other_city < city_count; other_city++) {
             if (city_list[city].plane == city_list[other_city].plane
-                && square_landmass[city_list[other_city].plane][city_list[other_city].y]
-                                  [city_list[other_city].x] == landmass) {
+                && square_landmass[city_list[other_city].plane][city_list[other_city].y][city_list[other_city].x]
+                    == landmass) {
                 other_cities[num_others] = other_city;
                 num_others++;
             }
@@ -547,6 +557,7 @@ void far Update_Road_Connections(void)
         }
     }
 }
+
 /*
  * As Update_Road_Connections, but only for the cities on the landmass of square (x, y), where a road has just been
  * built, and, as planes are not compared, on the other plane's landmass of the same number.
@@ -611,8 +622,8 @@ void far Update_Landmass_Road_Connections(int x, int y, int plane)
         num_others = 0;
         for (other_city = city + 1; other_city < city_count; other_city++) {
             if (city_list[city].plane == city_list[other_city].plane
-                && square_landmass[city_list[other_city].plane][city_list[other_city].y]
-                                  [city_list[other_city].x] == city_landmass) {
+                && square_landmass[city_list[other_city].plane][city_list[other_city].y][city_list[other_city].x]
+                    == city_landmass) {
                 other_cities[num_others] = other_city;
                 num_others++;
             }
@@ -641,6 +652,7 @@ void far Update_Landmass_Road_Connections(int x, int y, int plane)
         }
     }
 }
+
 /*
  * Finds the path along which a computer player's units build a road from one square to another of the
  * same landmass, a square with a road costing half as much as one without. Puts the squares after

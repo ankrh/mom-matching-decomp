@@ -21,6 +21,7 @@ void far Draw_Combat_Spell_Book_Screen(void)
     Restore_Back_Page_From_Page_2();
     Draw_Combat_Spell_Book(16, 10, combat_caster);
 }
+
 /* Casts a combat spell for caster (a battle unit, or CASTER_WIZARD + the wizard): the player's from the
    spell book, or the computer's choice; prices it with any additional power, lets Counter Magic and a node try to
    fizzle it, then aims and casts it and charges its mana; the player's unit with Summon Demons summons instead.
@@ -297,9 +298,8 @@ int far Cast_Combat_Spell(int caster)
     if (spell > 0) {
         /* combat enchantments (Counter Magic too), city enchantments, Disenchant spells and Animate Dead take no aim */
         if (spell_data[spell].type != SPELL_TYPE_COMBAT_ENCHANTMENT
-            && spell_data[spell].type != SPELL_TYPE_COUNTER_MAGIC &&
-            spell_data[spell].type != SPELL_TYPE_DISENCHANT
-                && spell_data[spell].type != SPELL_TYPE_CITY_ENCHANTMENT && spell != SPELL_ANIMATE_DEAD) {
+            && spell_data[spell].type != SPELL_TYPE_COUNTER_MAGIC && spell_data[spell].type != SPELL_TYPE_DISENCHANT
+            && spell_data[spell].type != SPELL_TYPE_CITY_ENCHANTMENT && spell != SPELL_ANIMATE_DEAD) {
             if (player == PLAYER_HUMAN && auto_combat == 0) {
                 target = Select_Combat_Spell_Target(spell, &n, &target_y);
             } else {
@@ -522,6 +522,7 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
     Draw_Combat_Background();
     return spell;
 }
+
 /* Checks the spell the player picked from the combat spell book: shows the MESSAGE.LBX warning and returns 1
    when it cannot be cast in this combat (no target, banished, at the Summoning Circle, too many units or
    vortexes, already in effect), else 0.
@@ -704,6 +705,7 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
     }
     return cannot_cast;
 }
+
 /* Returns the modifier a combat curse puts on its target's Resistance roll (negative makes it harder
    to resist), 0 for a spell with none.
    Changed in CP 1.60 (IW060): the modifiers are read from a table, with the same values, so that a
@@ -735,6 +737,7 @@ int far Spell_Resistance_Modifier(int spell)
     if (spell == SPELL_GREAT_UNSUMMONING) modifier = -3;
     return modifier;
 }
+
 /* Returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from
    their fortress: 5 there, 10 to 30 farther (30 on the other plane; Channeler counts as near), 1 for
    the neutral player. */
@@ -769,6 +772,7 @@ int far Combat_Cost_Multiplier(int player)
     }
     return dx;
 }
+
 /* The computer's target for player's Earth to Mud: the combat square with the most enemy and fewest
    own units within 2 squares, nearer counting more, counting only units not Flying, Teleporting, Merging
    or Non Corporeal. Stores it in *target_x, *target_y and returns NOT_A_UNIT; -1 if none scores above 0, or at sea.
@@ -825,6 +829,7 @@ int far Pick_Earth_To_Mud_Target(int player, int *target_x, int *target_y)
     }
     return result;
 }
+
 /* The computer's target for player's Disrupt, when player attacks a walled city: meant as the first
    standing city wall square of five, stored in *target_x, *target_y with NOT_A_UNIT returned; else returns -1. */
 int far Pick_Disrupt_Target(int player, int *target_x, int *target_y)
@@ -861,6 +866,7 @@ int far Pick_Disrupt_Target(int player, int *target_x, int *target_y)
     }
     return result;
 }
+
 /* The computer's target for player's Cracks Call: returns the visible enemy battle unit, not Flying, Merging
    or Non Corporeal, with the best Battle_Unit_Rating (meant +30 on a standing wall), its square in *target_x,
    *target_y; else Pick_Disrupt_Target's wall square, returning NOT_A_UNIT; else -1. */
@@ -921,6 +927,7 @@ int far Pick_Cracks_Call_Target(int player, int *target_x, int *target_y)
     }
     return result;
 }
+
 /* Picks player's live battle unit of cost 200 or more with the best Battle_Unit_Rating, the more so the
    more it is wounded, else -1. Nothing calls it; Pick_Recall_Hero_Target does the same for heroes. */
 int far Unused_Pick_Unit_To_Heal(int player)
@@ -945,6 +952,7 @@ int far Unused_Pick_Unit_To_Heal(int player)
     }
     return result;
 }
+
 /* The computer's target for player's Recall Hero: none (-1) when fighting at player's fortress, else player's
    live hero with the best Battle_Unit_Rating, the more so the more it is wounded, else -1. */
 int far Pick_Recall_Hero_Target(int player)
@@ -977,6 +985,3 @@ int far Pick_Recall_Hero_Target(int player)
     }
     return result;
 }
-
-
-

@@ -114,7 +114,7 @@ void far Build_Remap_Tables(void)
     for (table = 1; table < 24; table++) {
         spec = table * 4;
         Build_Remap_Table(table, Far_Peek_Byte(remap_specs_seg, spec), Far_Peek_Byte(remap_specs_seg, spec + 1),
-                  Far_Peek_Byte(remap_specs_seg, spec + 2), Far_Peek_Byte(remap_specs_seg, spec + 3));
+            Far_Peek_Byte(remap_specs_seg, spec + 2), Far_Peek_Byte(remap_specs_seg, spec + 3));
     }
 }
 
@@ -134,7 +134,7 @@ void far Build_Remap_Table_Range(int first, int last)
     for (table = first; table <= last; table++) {
         spec = table * 4;
         Build_Remap_Table(table, Far_Peek_Byte(remap_specs_seg, spec), Far_Peek_Byte(remap_specs_seg, spec + 1),
-                  Far_Peek_Byte(remap_specs_seg, spec + 2), Far_Peek_Byte(remap_specs_seg, spec + 3));
+            Far_Peek_Byte(remap_specs_seg, spec + 2), Far_Peek_Byte(remap_specs_seg, spec + 3));
     }
 }
 
@@ -356,4 +356,3 @@ void far Unused_Fill_Palette_Gradient(int first, int count, int r1, int g1, int 
     }
     Flag_Palette_Range(first, first + count - 1);
 }
-

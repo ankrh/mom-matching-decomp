@@ -2,11 +2,11 @@
  * banners, spell glow, damage, levels and weapons, the group's Moves and move types, whether it
  * can change planes, the city at a square, and whether Planar Seal is in effect. */
 #include "GLOBALS.H"
-int group_moves;	/* in half moves; the lowest of the group's units, with exceptions */
+int group_moves;  /* in half moves; the lowest of the group's units, with exceptions */
 char unused_C090[2];
-int weapon_icon_frame = 0;	/* 0-3 */
-int glow_step = 0;	/* 0-7, column of realm_glow_colors */
-int glow_delay = 0;	/* 0-1; glow_step advances when it wraps to 0 */
+int weapon_icon_frame = 0;  /* 0-3 */
+int glow_step = 0;  /* 0-7, column of realm_glow_colors */
+int glow_delay = 0;  /* 0-1; glow_step advances when it wraps to 0 */
 /* by realm: 8 steps of 8 palette colors */
 unsigned char realm_glow_colors[5][8][8] = {
     {   /* Chaos */
@@ -113,7 +113,7 @@ void far Draw_Main_Screen(int *view_x, int *view_y, int plane, int target_x, int
 void far Add_Unit_Spell_Glow(int unit)
 {
     unsigned long enchantments;
-    int realm;	/* -1 none, else as realm_glow_colors */
+    int realm;  /* -1 none, else as realm_glow_colors */
 
     enchantments = unit_list[unit].enchantments;
     realm = GLOW_NONE;
@@ -186,7 +186,7 @@ void far Add_Unit_Spell_Glow(int unit)
     if (realm != GLOW_NONE) {
         Outline_Bitmap_Skip_Remaps(unit_picture_buf, 0xFF);
         Replace_Bitmap_Color_Scattered(unit_picture_buf, 0xFF, realm_glow_colors[realm][glow_step]);
-        return;	/* needless, but the original's bytes have its jump */
+        return;  /* needless, but the original's bytes have its jump */
     }
 }
 
@@ -215,7 +215,7 @@ void far Draw_Unit_With_Banner(int x, int y, int unit, int mode)
     default:
         owner = unit_list[unit].owner;
         if (owner > PLAYER_NONE) {
-            if (owner == PLAYER_NEUTRAL) {	
+            if (owner == PLAYER_NEUTRAL) {
                 banner = BANNER_NEUTRAL;
                 /* already so since the game's start */
                 wizard_records[owner].banner = BANNER_NEUTRAL;
@@ -273,10 +273,10 @@ void far Draw_Unit_Picture(int x, int y, int unit, int mode)
         }
         if (mode != DRAW_UNIT_OF_OTHER && unit_list[unit].order == ORDER_PATROL && Unit_Has_Invisibility(unit) == 0 &&
             owner == human_player)
-            Grayscale_Bitmap(unit_picture_buf, 1);	/* patrolling */
+            Grayscale_Bitmap(unit_picture_buf, 1);  /* patrolling */
         Add_Unit_Spell_Glow(unit);
     } else {
-    }	/* empty, but the original's bytes have its jump */
+    }  /* empty, but the original's bytes have its jump */
     Set_Bitmap_Remap_Flag(unit_picture_buf);
     Draw_Bitmap(x + 1, y + 1, unit_picture_buf);
     if (owner == human_player && (mode == DRAW_UNIT_SELECTED || mode == DRAW_UNIT_UNSELECTED)) {
@@ -397,8 +397,8 @@ void far Draw_Selected_Units_Moves(void)
  * Returns 0 when there is no group to show; otherwise returns no value. */
 int far Draw_Move_Type_Icons(int x, int y, int unit)
 {
-    int icon_x, unit_copy;	/* Get_Group_Move_Types takes a list of units */
-    int move_types[9], icons[9];	/* icons: MOVE_ICON_ constants */
+    int icon_x, unit_copy;  /* Get_Group_Move_Types takes a list of units */
+    int move_types[9], icons[9];  /* icons: MOVE_ICON_ constants */
     int num_icons, i;
 
     if (num_cur_group_units < 1 && unit == -1)
@@ -588,4 +588,3 @@ int far Planar_Seal_In_Effect(void)
     }
     return sealed;
 }
-

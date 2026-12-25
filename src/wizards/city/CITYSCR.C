@@ -1024,4 +1024,3 @@ void far Draw_City_Map_Overlays(void)
     Draw_Unexplored_Squares(215, 4, 5, 5, city_map_x, city_map_y, map_plane);
     Draw_Map_Units(215, 4, 5, 5, city_map_x, city_map_y);
 }
-

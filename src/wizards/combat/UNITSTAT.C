@@ -72,6 +72,7 @@ long far Apply_Hero_Items(int unit_idx, struct Battle_Unit far *unit)
     enchantments = enchantments | unit->item_enchantments;
     return enchantments;
 }
+
 /* Adds the unit enchantments that the item's powers give (Holy Avenger as Bless) to the
    battle unit's item_enchantments. */
 void far Apply_Item_Enchantments(int item, struct Battle_Unit far *unit)
@@ -303,6 +304,7 @@ void far Load_Battle_Unit(int unit_idx, struct Battle_Unit far *unit)
         if (item_charges > 0) unit->charges = item_charges;
     }
 }
+
 /* Calculates the battle unit's stats afresh from its unit type: Caster, level, Lucky, hero abilities
    and items, weapon quality, Chaos Surge, Holy Arms, unit enchantments, movement and hit points.
    Changed in CP 1.60 (W142FEAT): a unit with a bonus to hit for both melee and ranged attacks has
@@ -534,6 +536,7 @@ void far Apply_Unit_Enchantments(struct Battle_Unit far *unit, long enchantments
         unit->defense = -20;
     }
 }
+
 /* Raises the battle unit's stats by the experience level of unit_list[unit_idx] (at least Elite
    under Heroism), on the heroes' table or the normal units'. */
 void far Apply_Level_Bonuses(int unit_idx, struct Battle_Unit far *unit)
@@ -621,7 +624,6 @@ void far Apply_Level_Bonuses(int unit_idx, struct Battle_Unit far *unit)
         }
     }
 }
-
 
 /* Applies the hero abilities of unit_list[unit_idx] to the battle unit: Noble (or a Famous
    wizard) clears its upkeep; Agility, Blademaster, Might, Arcane Power and Caster by level; Lucky. */
@@ -911,6 +913,7 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
         unit->movement_flags = unit->movement_flags ^ ABILITY_FLYING;
     unit->hit_points = Battle_Unit_Hit_Points(unit);
 }
+
 /* Returns 1 if unit_list[unit_idx], with its hero items (loaded into battle_unit by Load_Battle_Unit),
    already has the unit enchantment that spell_data[spell] gives, else 0. */
 int far Unused_Unit_Enchanted_By_Spell(int unit_idx, int spell)
@@ -924,4 +927,3 @@ int far Unused_Unit_Enchanted_By_Spell(int unit_idx, int spell)
     else has_enchantment = 0;
     return has_enchantment;
 }
-

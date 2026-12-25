@@ -304,4 +304,3 @@ next_column:
     asm pop es
     asm pop ds
 }
-

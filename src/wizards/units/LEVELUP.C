@@ -344,4 +344,3 @@ void far List_Hero_Level_Up_Abilities(int unit, struct Ability_List *list, int *
     }
     *count = num;
 }
-

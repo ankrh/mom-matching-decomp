@@ -868,8 +868,8 @@ int far Cast_Overland_Spell(int player)
                             unit_list[i].plane == target_plane) {
                             if (unit_list[i].owner == PLAYER_HUMAN ||
                                 (Square_Is_Visible(unit_list[i].x, unit_list[i].y, unit_list[i].plane) &&
-                                settings.enemy_spells == 1 &&
-                                 wizard_records[PLAYER_HUMAN].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
+                                    settings.enemy_spells == 1 &&
+                                    wizard_records[PLAYER_HUMAN].enchantments[GLOBAL_DETECT_MAGIC] > 0)) {
                                 valid = 1;
                                 ai_refresh_needed = 1;
                                 Reset_Screen_Space();
@@ -973,5 +973,3 @@ int far Enchantment_To_Spell(int slot)
     }
     return spell;
 }
-
-

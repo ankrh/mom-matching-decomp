@@ -872,4 +872,3 @@ void far Draw_Spell_Of_Return_Frame(void)
     Draw_Wrapped_Text(x + 7, y + 114, 165, text_buf, ALIGN_CENTER);
     scene_frame++;
 }
-

@@ -311,4 +311,3 @@ int far Unit_Is_Non_Corporeal(int unit)
     }
     return 0;
 }
-

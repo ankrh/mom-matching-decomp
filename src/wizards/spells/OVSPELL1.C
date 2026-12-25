@@ -66,6 +66,7 @@ void far Strike_Group_With_Spell(int unit, int spell)
     }
     Give_Items_To_Player(owner, num_items, items);
 }
+
 /*
  * Strikes an overland unit with a damage spell (for Fire Storm, Ice Storm, Call the Void, Chaos Rift and
  * Meteor Storm) at strength (0: the spell's own); a unit with Regeneration takes no harm. A slain hero's
@@ -211,6 +212,7 @@ int far Cast_Call_The_Void(int player)
     }
     return ok;
 }
+
 /*
  * Call the Void (and the Meteor event) strikes a city: Corruption on half the land within 2
  * squares, the spell on its garrison, half its people beyond one and half its buildings lost,
@@ -708,6 +710,7 @@ int far Cast_Earthquake(int player)
     }
     return ok;
 }
+
 /*
  * Earthquake strikes a city: each garrison unit that neither flies nor is Non-Corporeal dies on a
  * 1-in-4 roll, its hero's items going into items[*item_count]; each building falls on a 15% roll,
@@ -871,5 +874,3 @@ void far Apply_Natures_Wrath(int caster)
     Fade_Music_And_Stop_Sound();
     Play_Background_Music();
 }
-
-

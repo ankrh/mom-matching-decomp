@@ -24,6 +24,7 @@ void far Build_Road(int x, int y, int plane)
         Enchant_Road_Square(x, y, plane);
     }
 }
+
 /* Enchant Road on one square: a road there becomes an enchanted road, costing no movement. */
 void far Enchant_Road_Square(int x, int y, int plane)
 {
@@ -37,11 +38,13 @@ void far Enchant_Road_Square(int x, int y, int plane)
         square_movement_costs[plane][MOVE_COST_SWIMMING][y][x] = 0;
     }
 }
+
 /* Does nothing: an empty stub, called for each square near the human player's
    cities (Explore_Hook_Near_Human_Cities) and each square Earth Lore explores. */
 void far Empty_Square_Explored_Hook(int unused_x, int unused_y, int unused_plane)
 {
 }
+
 /* Calls Empty_Square_Explored_Hook on each square within 2 of each of the human player's cities. */
 void far Explore_Hook_Near_Human_Cities(void)
 {
@@ -79,12 +82,14 @@ void far Explore_Hook_Near_Human_Cities(void)
         }
     }
 }
+
 /* Returns an outpost's population_tens: the houses its outpost screen draws full, of the 10 at
    which it grows into a hamlet. */
 int far Outpost_Population(int city)
 {
     return city_list[city].population_tens;
 }
+
 /* Returns the food the terrain of the city's uncorrupted squares gives, half again under
    Gaia's Blessing: the base of its maximum population, beyond which farmers' food is halved. */
 int far City_Terrain_Food(int city)
@@ -107,6 +112,7 @@ int far City_Terrain_Food(int city)
     }
     return quarters / 4;
 }
+
 /* Returns the food the city gets from Wild Game on its uncorrupted squares: 2 for each,
    1 for one shared with another city's area. */
 int far City_Wild_Game_Food(int city)
@@ -134,6 +140,7 @@ int far City_Wild_Game_Food(int city)
     }
     return food;
 }
+
 /* Stores in xs/ys the squares of the city area around (x, y) on the plane (within 2,
    corners cut, so at most 21) that have no Corruption, and returns their count. */
 int far List_Uncorrupted_City_Squares(int x, int y, int plane, int *xs, int *ys)
@@ -176,6 +183,7 @@ int far List_Uncorrupted_City_Squares(int x, int y, int plane, int *xs, int *ys)
     }
     return count;
 }
+
 /* Returns the city's food per turn: its farmers' (3 each for Halflings or with an Animists
    Guild, else 2), Foresters Guild, Famine, Granary, Farmers Market and Wild Game; 0 for an outpost. */
 int far City_Food(int city)
@@ -215,6 +223,7 @@ int far City_Food(int city)
     food += City_Wild_Game_Food(city);
     return food;
 }
+
 /* Returns the city's maximum population, in thousands: its terrain's food (halved by Famine)
    plus its Granary, Farmers Market and Wild Game. */
 int far City_Maximum_Population(int city)
@@ -236,6 +245,7 @@ int far City_Maximum_Population(int city)
     max_population += City_Wild_Game_Food(city);
     return max_population;
 }
+
 /* Returns the city's production per turn: 2 per worker (3 for Dwarven and Klackon) and a half per
    farmer, raised by its squares, buildings and Inspirations, halved by Cursed Lands; 0 for an outpost. */
 int far City_Production(int city)
@@ -302,6 +312,7 @@ int far City_Production(int city)
     }
     return production;
 }
+
 /* Returns the city's gold per turn, at most 255: tax on its non-rebels and its terrain specials,
    raised by its site, roads, race, buildings and Prosperity, plus half its production in Trade Goods. */
 int far City_Gold(int city)
@@ -373,6 +384,7 @@ int far City_Gold(int city)
     }
     return gold;
 }
+
 /* Returns the city's research per turn from its Library, Sages Guild, University and
    Wizards Guild; 0 for an outpost or a neutral city. */
 int far City_Research(int city)
@@ -403,6 +415,7 @@ int far City_Research(int city)
     }
     return research;
 }
+
 /* Returns the city's magic power per turn from its religious buildings, guilds, race, fortress,
    terrain specials and Good or Bad Moon; 0 for an outpost, a neutral city or in a Mana Short. */
 int far City_Power(int city)
@@ -517,6 +530,7 @@ int far City_Power(int city)
     }
     return power;
 }
+
 /* Returns the city's population growth this turn in tens of people, from its room below its
    maximum population, race, buildings, spells and Housing; negative when it lacks food.
    Changed in CP 1.60 (IW005): a neutral city grows to at most 4 on Easy, 6 on Normal, 8 on Hard, 10
@@ -603,6 +617,7 @@ int far City_Population_Growth(int city)
     }
     return growth;
 }
+
 /* Returns the production cost of what the city is producing; a unit's is cut by the city's Iron Ore
    and Coal to no less than half, except for transports and units with Purify, Fire Ball or Doombolt Spell. */
 int far City_Production_Cost(int city)
@@ -666,6 +681,7 @@ int far City_Production_Cost(int city)
     }
     return cost;
 }
+
 /* Finds where a new unit of unit_type can appear at the player's fortress: returns 1 with
    the fortress city's square if it holds under 9 units, else 0, having stored the last
    square around it with room (and land, unless the type flies, swims or sails), if any.
@@ -759,6 +775,7 @@ int far Unused_Find_Fortress_Unit_Square(int player, int unit_type, int *out_x, 
                    fortress was stored. The routine returns 0 after setting *out_x, *out_y and
                    *out_plane; nothing calls it in this version. */
 }
+
 /* Picks the mercenaries offered to a wizard: 1-3 of a random normal unit type of a race from a
    plane where the wizard has units, cities or a tower, at a level rolled from Fame, and their cost.
    The count is 0 before turn 30, if 20 tries find none, if the wizard's gold is no more than the
@@ -884,6 +901,7 @@ retry:
     *out_cost = cost;
     *out_level = level;
 }
+
 /* Stores in unused_flag_40_square_x/unused_flag_40_square_y/unused_flag_40_square_plane the x, y and plane
    of the first five squares (Arcanus, then Myrror) with square_flags bit 0x40, and their count in
    num_flag_40_squares; called when a saved game is resumed or loaded, though nothing in this version sets the bit or
@@ -908,6 +926,7 @@ void far List_Squares_With_Flag_40(void)
         }
     }
 }
+
 /* Returns the fewest farmers whose food, with the Granary, Farmers Market and Wild Game, feeds
    the city's population (at most all of it), as City_Food reckons food. */
 int far City_Minimum_Farmers(int city)
@@ -959,6 +978,7 @@ int far City_Minimum_Farmers(int city)
     }
     return farmers;
 }
+
 /* At each turn's end, lets every outpost grow by d3 houses (population_tens) with a percent
    chance from its terrain's food, its race, Gaia's Blessing, Stream of Life and minerals (scaled
    by the difficulty), and shrink by d2 with 5 percent plus more for each curse on it.
@@ -1029,6 +1049,7 @@ void far Update_Outpost_Growth(void)
         }
     }
 }
+
 /* At each turn's end, sets every wizard's Astrologer ratings (magic power, army strength and
    spell research scaled to at most 200) and population rating, and records their sum / 7,
    scaled to at most 160, as the turn's score on the Historian graph (scrolling it once full).
@@ -1119,6 +1140,7 @@ void far Update_Astrologer_And_Historian(void)
         }
     }
 }
+
 /* Returns the wizard's Magic Power rating for the Astrologer: power less 10, at least 0.
    Changed in CP 1.60 (W221FEAT, W428FEAT): the Astrologer's magic power is the wizard's power
    income / 8, in place of power - 10. */
@@ -1132,6 +1154,7 @@ int far Magic_Power_Rating(int player)
     }
     return rating;
 }
+
 /* Returns the wizard's Army Strength rating for the Astrologer: a fifth of the sum, over
    the wizard's units, of their gold upkeep plus twice their mana upkeep.
    Changed in CP 1.60 (W222FEAT): the Astrologer's army strength is a thirtieth of the sum of its
@@ -1149,6 +1172,7 @@ int far Army_Strength_Rating(int player)
     }
     return upkeep / 5;
 }
+
 /* Returns the wizard's Spell Research rating for the Astrologer: an eighth of the sum,
    over the spells known in each realm, of their place in the realm's list (1 to 40).
    Changed in CP 1.60 (W428FEAT): the Astrologer's spell rating, shown as Spell Power, is half of
@@ -1170,6 +1194,7 @@ int far Spell_Research_Rating(int player)
     }
     return sum / 8;
 }
+
 /* Returns the wizard's population rating: a tenth of the population of the wizard's cities. */
 int far Population_Rating(int player)
 {
@@ -1184,6 +1209,7 @@ int far Population_Rating(int player)
     }
     return population / 10;
 }
+
 /* Returns the city's rebels: its population times its unrest percent (from the tax rate, its
    race against the owner's capital's, and Famine), less those its buildings, spells and garrison
    calm; also cuts its farmers to fit beside them. */
@@ -1301,6 +1327,7 @@ int far City_Rebels(int city)
     }
     return rebels;
 }
+
 /* Surveys the explored squares of a city site's area, for the Surveyor and the computer players'
    settlers: maximum population, production and gold bonus, unit cost reduction, terrain special
    gold and power, and whether Nightshade, Mithril or Adamantium Ore, sailable water beside the
@@ -1473,6 +1500,7 @@ void far Survey_City_Site(int x, int y, int plane, int *max_population, int *pro
         }
     }
 }
+
 /*
  * Remakes the bit maps of the squares in some city's area (5 by 5 without the corners) and of
  * those in more than one city's area, which Square_Is_Shared reads.
@@ -1526,6 +1554,7 @@ void far Update_City_Areas(void)
         }
     }
 }
+
 /* Returns 1 if the square lies in more than one city's area (shared_city_area_squares), so
    that each of those cities gets half its food, production, gold, power and unit cost
    reduction; else 0. */
@@ -1539,6 +1568,7 @@ int far Square_Is_Shared(int x, int y, int plane)
     }
     return 0;
 }
+
 /*
  * Takes the road off the square of a city that is gone: no road or enchanted road, and movement
  * cost 2 for all but sailing.
@@ -1557,6 +1587,7 @@ void far Remove_Road(int x, int y, int plane)
     square_flags[plane][y][x] = square_flags[plane][y][x] & ~SQUARE_ROAD;
     square_flags[plane][y][x] = square_flags[plane][y][x] & ~SQUARE_ENCHANTED_ROAD;
 }
+
 /*
  * Fills the city's food breakdown rows (FOOD_ROW_, as the city screen lists them); also cuts its
  * farmers to its population. Returns 0 for an outpost, else no value.
@@ -1642,6 +1673,7 @@ int far City_Food_Breakdown(int city, int *breakdown)
     }
     breakdown[FOOD_ROW_WILD_GAME] = City_Wild_Game_Food(city);
 }
+
 /*
  * Fills the city's gold breakdown rows (GOLD_ROW_, as the city screen lists them). Returns 0 for an
  * outpost, else no value.
@@ -1756,6 +1788,7 @@ int far City_Gold_Breakdown(int city, int *gold)
         gold[GOLD_ROW_TRADE_GOODS] = city_list[city].production / 2;
     }
 }
+
 /*
  * Fills the city's production breakdown rows (PRODUCTION_ROW_, as the city screen lists them); also
  * cuts its farmers to its population. Returns the terrain and Inspirations bonus to
@@ -1841,16 +1874,17 @@ int far City_Production_Breakdown(int city, int *production)
     }
     total = (long)total * bonus_percent / 100;
     if (city_list[city].city_spells[CITY_SPELL_CURSED_LANDS] > 0) {
-        production[PRODUCTION_ROW_CURSED_LANDS] = (production[PRODUCTION_ROW_WORKERS]
-            + production[PRODUCTION_ROW_FARMERS] + production[PRODUCTION_ROW_TERRAIN]
-            + production[PRODUCTION_ROW_SAWMILL] + production[PRODUCTION_ROW_FORESTERS_GUILD]
-                         + production[PRODUCTION_ROW_MINERS_GUILD]
-                         + production[PRODUCTION_ROW_MECHANICIANS_GUILD]
-                         + production[PRODUCTION_ROW_GAIAS_BLESSING]
-                         + production[PRODUCTION_ROW_INSPIRATIONS]) / 2;
+        production[PRODUCTION_ROW_CURSED_LANDS] =
+            (production[PRODUCTION_ROW_WORKERS] + production[PRODUCTION_ROW_FARMERS]
+                + production[PRODUCTION_ROW_TERRAIN] + production[PRODUCTION_ROW_SAWMILL]
+                + production[PRODUCTION_ROW_FORESTERS_GUILD] + production[PRODUCTION_ROW_MINERS_GUILD]
+                + production[PRODUCTION_ROW_MECHANICIANS_GUILD] + production[PRODUCTION_ROW_GAIAS_BLESSING]
+                + production[PRODUCTION_ROW_INSPIRATIONS])
+                / 2;
     }
     return total;
 }
+
 /*
  * Fills the city's research breakdown rows (RESEARCH_ROW_, as the city screen lists them).
  * Returns 0 for an outpost or a neutral city, else no value.
@@ -1886,6 +1920,7 @@ int far City_Research_Breakdown(int city, int *research)
         research[RESEARCH_ROW_WIZARDS_GUILD] = 8;
     }
 }
+
 /*
  * Fills the city's power breakdown rows (POWER_ROW_, as the city screen lists them). The
  * religious buildings' rows get +50% for Divine or Infernal Power; they and Dark Rituals are
@@ -2031,4 +2066,3 @@ int far City_Power_Breakdown(int city, int *power)
     }
     power[POWER_ROW_MINERS_GUILD] = amount - without_guild;
 }
-

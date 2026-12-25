@@ -448,4 +448,3 @@ void far Show_Raise_Undead_Screen(int unit_type)
     }
     Undo_Space_To_Mark(screen_space);
 }
-

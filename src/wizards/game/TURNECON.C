@@ -259,6 +259,7 @@ void far Pay_Upkeep(void)
         }
     }
 }
+
 /* Disbands a wizard's normal units (not fantastic, heroes or ships), newest first, until its
    cities' food surplus feeds the rest; a Wind Walking unit's passengers drown with it. */
 void far Disband_Units_For_Food(int player, int food_surplus, int food_upkeep)
@@ -449,6 +450,7 @@ int far Dissipate_Fantastic_Units(int player, int mana_upkeep)
     }
     return mana_upkeep;
 }
+
 /* While a wizard lacks the mana for upkeep, dissipates its city spells city by city, logging
    the cities for the End of Turn Summary; returns the mana upkeep still owed. */
 int far Dissipate_City_Spells(int player, int mana_upkeep)
@@ -512,7 +514,6 @@ int far Dissipate_Enchantments(int player, int mana_upkeep)
     }
     return mana_upkeep;
 }
-
 
 /* While a wizard lacks the mana for upkeep, dissipates its units' enchantments unit by unit,
    logging the units for the End of Turn Summary; returns the mana upkeep still owed. */
@@ -973,6 +974,7 @@ void far Learn_Researched_Spells(void)
         }
     }
 }
+
 /*
  * The wizard learns a spell (researched, found as treasure, given in diplomacy or taken from a fallen
  * wizard's fortress), which takes half its research cost off the Spell of Mastery's and leaves the
@@ -1328,6 +1330,7 @@ void far End_Of_Turn_Unit_Effects(void)
         }
     }
 }
+
 /* At the end of a turn each Volcano on both planes has a 2-in-100 chance (Roll_Die(100) below 3)
    of cooling into a Mountain; the wizards' volcano counts are then taken again. */
 void far Volcanoes_To_Mountains(void)
@@ -1423,6 +1426,7 @@ int far Disband_Cheap_Units(void)
     }
     /* the original returns no value here */
 }
+
 /* Sets each computer wizard's average_unit_cost to the mean cost of its units, heroes included,
    leaving out Create Outpost, Meld With Node and Construction units and ships; Disband_Cheap_Units
    disbands those costing under half of it.
@@ -1457,6 +1461,3 @@ void far Compute_Average_Unit_Costs(void)
         }
     }
 }
-
-
-

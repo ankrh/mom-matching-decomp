@@ -144,8 +144,8 @@ void far Run_Magic_Screen(void)
                 == human_player) {
                 Play_Click_Sound();
                 strcpy(text_buf, "Do you wish to cancel your \002");
-                Far_String_Copy(text_part_buf, 0, spell_data[active_enchantment_spells[i
-                    + first_shown_enchantment]].name);
+                Far_String_Copy(text_part_buf, 0,
+                    spell_data[active_enchantment_spells[i + first_shown_enchantment]].name);
                 strcat(text_buf, text_part_buf);
                 strcat(text_buf, "\001 spell.");
                 if (Show_Confirm_Box(text_buf) == 1) {
@@ -514,18 +514,18 @@ void far Draw_Magic_Screen(void)
     if (num_active_enchantments < 10) {
         for (i = 0; i < num_active_enchantments; i++) {
             help_regions[i + 16].help_entry = HELP_NONE;
-            font_colors[0] = banner_colors[wizard_records[active_enchantment_owners[i
-                + first_shown_enchantment]].banner];
-            font_colors[1] = banner_colors[wizard_records[active_enchantment_owners[i
-                + first_shown_enchantment]].banner];
-            font_colors[2] = banner_colors[wizard_records[active_enchantment_owners[i
-                + first_shown_enchantment]].banner];
-            font_colors[3] = banner_colors[wizard_records[active_enchantment_owners[i
-                + first_shown_enchantment]].banner];
-            font_colors[4] = banner_colors[wizard_records[active_enchantment_owners[i
-                + first_shown_enchantment]].banner];
-            font_colors[5] = banner_colors[wizard_records[active_enchantment_owners[i
-                + first_shown_enchantment]].banner];
+            font_colors[0] =
+                banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+            font_colors[1] =
+                banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+            font_colors[2] =
+                banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+            font_colors[3] =
+                banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+            font_colors[4] =
+                banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+            font_colors[5] =
+                banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
             Set_Font_Colors(2, font_colors);
             Set_Font_Style_Shadow_Down(2, COLOR_SET_CUSTOM, 0, 0);
             Set_Text_Shadow_Color(0x13);
@@ -537,18 +537,18 @@ void far Draw_Magic_Screen(void)
         for (i = 0; i < 18; i++) help_regions[i + 25].help_entry = HELP_NONE;
         for (i = 0; i < num_enchantment_controls; i++) {
             if (active_enchantment_spells[i + first_shown_enchantment] > SPELL_NONE) {
-                font_colors[0] = banner_colors[wizard_records[active_enchantment_owners[i
-                    + first_shown_enchantment]].banner];
-                font_colors[1] = banner_colors[wizard_records[active_enchantment_owners[i
-                    + first_shown_enchantment]].banner];
-                font_colors[2] = banner_colors[wizard_records[active_enchantment_owners[i
-                    + first_shown_enchantment]].banner];
-                font_colors[3] = banner_colors[wizard_records[active_enchantment_owners[i
-                    + first_shown_enchantment]].banner];
-                font_colors[4] = banner_colors[wizard_records[active_enchantment_owners[i
-                    + first_shown_enchantment]].banner];
-                font_colors[5] = banner_colors[wizard_records[active_enchantment_owners[i
-                    + first_shown_enchantment]].banner];
+                font_colors[0] =
+                    banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+                font_colors[1] =
+                    banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+                font_colors[2] =
+                    banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+                font_colors[3] =
+                    banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+                font_colors[4] =
+                    banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+                font_colors[5] =
+                    banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
                 Set_Font_Colors(0, font_colors);
                 Set_Font_Style_Shadow_Down(0, COLOR_SET_CUSTOM, 0, 0);
                 Set_Text_Shadow_Color(0x13);
@@ -826,4 +826,3 @@ void far Add_Alchemy_Panel_Controls(void)
     unused_alchemy_panel_control = Add_Click_Area(alchemy_x, alchemy_y, alchemy_x + 157, alchemy_y + 65, "", -1);
     alchemy_screen_control = Add_Click_Area(0, 0, 319, 199, "", -1);
 }
-

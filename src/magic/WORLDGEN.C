@@ -1080,8 +1080,9 @@ void far Generate_Lairs(void)
             level = 4;
         if (level < 1)
             level = 1;
-        Generate_Lair(i + 12, magic_nodes[i].plane, magic_nodes[i].x, magic_nodes[i].y, level, magic_nodes[i].type + 1,
-                   magic_nodes[i].power * magic_nodes[i].power * (Roll_Die(11) + 4) * (game_magic + 1) / 2);
+        Generate_Lair(i + 12, magic_nodes[i].plane, magic_nodes[i].x, magic_nodes[i].y, level,
+            magic_nodes[i].type + 1,
+            magic_nodes[i].power * magic_nodes[i].power * (Roll_Die(11) + 4) * (game_magic + 1) / 2);
     }
     for (i = 0; i < num_strong_lairs; i++) {
     retry_strong:
@@ -1431,7 +1432,7 @@ void far Fit_Desert_Tiles(void)
                 if (square_terrain[plane][row][col] == TERRAIN_DESERT
                     || square_terrain[plane][row][col] == TERRAIN_DESERT_2
                     || square_terrain[plane][row][col] == TERRAIN_DESERT_3
-                        || square_terrain[plane][row][col] == TERRAIN_DESERT_4
+                    || square_terrain[plane][row][col] == TERRAIN_DESERT_4
                     || square_terrain[plane][row][col] == TERRAIN_LONE_DESERT) {
                     mask = 0;
                     if (Is_Desert_Square(col - 1, row - 1, plane) == 0 && col - 1 >= 0 && row - 1 >= 0)
@@ -1816,10 +1817,10 @@ int far Try_Lay_River(int plane)
             unused_last = step;
             tries++;
             if (tries > 30) return 0;
-        } while (square_terrain_specials[plane][next_y][next_x] != 0
-            || Is_Mountain_Square(next_x, next_y, plane) == 1 ||
-                 Is_Hills_Square(next_x, next_y, plane) == 1 || Node_At_Square(next_x, next_y, plane) == 1 ||
-                 Is_Desert_Square(next_x, next_y, plane) == 1);
+        } while (square_terrain_specials[plane][next_y][next_x] != 0 ||
+            Is_Mountain_Square(next_x, next_y, plane) == 1 || Is_Hills_Square(next_x, next_y, plane) == 1 ||
+            Node_At_Square(next_x, next_y, plane) == 1 || Is_Desert_Square(next_x, next_y, plane) == 1)
+            ;
         if (Is_River_Square(next_x, next_y, plane) == 1) done = 1;
         xs[length] = next_x;
         ys[length] = next_y;
@@ -2541,17 +2542,16 @@ int far Place_Neutral_Cities(int plane)
         }
         for (forbidden = 0; forbidden
             < race_types[city_list[city_count].race].num_forbidden_buildings; forbidden++)
-            city_list[city_count].buildings[race_types[city_list[city_count].race]
-                .forbidden_buildings[forbidden]] = NOT_BUILT;
+            city_list[city_count].buildings[race_types[city_list[city_count].race].forbidden_buildings[forbidden]] =
+                NOT_BUILT;
         /* drop buildings whose prerequisites the city lacks, then mark those they replace */
         for (i = 1; i <= BUILDING_CITY_WALLS; i++) {
             if (city_list[city_count].buildings[i] == BUILT) {
                 if (building_data[i].building_1_or_terrain > BUILDING_TERRAIN_NONE) {
                     if (city_list[city_count].buildings[building_data[i].building_1_or_terrain] == NOT_BUILT)
                         city_list[city_count].buildings[i] = NOT_BUILT;
-                } else if (city_list[city_count].buildings[building_data[i].building_1_or_terrain]
-                    == NOT_BUILT ||
-                           city_list[city_count].buildings[building_data[i].building_2] == NOT_BUILT) {
+                } else if (city_list[city_count].buildings[building_data[i].building_1_or_terrain] == NOT_BUILT ||
+                    city_list[city_count].buildings[building_data[i].building_2] == NOT_BUILT) {
                     city_list[city_count].buildings[i] = NOT_BUILT;
                 }
             }
@@ -2565,35 +2565,30 @@ int far Place_Neutral_Cities(int plane)
            engineers or ships, the last whose ranged_attack_type is -1 or 100 up, and the last whose is 1-99 */
         melee_unit_type = 0;
         for (i = UNIT_BARBARIAN_SWORDSMEN; i < UNIT_MAGIC_SPIRIT; i++) {
-            if (unit_types[i].race == (int)city_list[city_count].race &&
-                (unit_types[i].building_1_or_portrait == 0
-                || city_list[city_count].buildings[unit_types[i].building_1_or_portrait] == BUILT
-                ||
-                 city_list[city_count].buildings[unit_types[i].building_1_or_portrait] == REPLACED) &&
-                (unit_types[i].building_2_or_slots == 0
-                || city_list[city_count].buildings[unit_types[i].building_2_or_slots] == BUILT ||
-                 city_list[city_count].buildings[unit_types[i].building_2_or_slots] == REPLACED) &&
-                (unit_types[i].abilities & ABILITY_CREATE_OUTPOST) == 0
-                && unit_types[i].construction == 0
-                && unit_types[i].transport_capacity == 0 &&
-                (unit_types[i].ranged_attack_type == RANGED_NONE
-                || unit_types[i].ranged_attack_type >= RANGED_THROWN))
+            if (unit_types[i].race == (int)city_list[city_count].race
+                && (unit_types[i].building_1_or_portrait == 0
+                    || city_list[city_count].buildings[unit_types[i].building_1_or_portrait] == BUILT
+                    || city_list[city_count].buildings[unit_types[i].building_1_or_portrait] == REPLACED)
+                && (unit_types[i].building_2_or_slots == 0
+                    || city_list[city_count].buildings[unit_types[i].building_2_or_slots] == BUILT
+                    || city_list[city_count].buildings[unit_types[i].building_2_or_slots] == REPLACED)
+                && (unit_types[i].abilities & ABILITY_CREATE_OUTPOST) == 0 && unit_types[i].construction == 0
+                && unit_types[i].transport_capacity == 0
+                && (unit_types[i].ranged_attack_type == RANGED_NONE
+                    || unit_types[i].ranged_attack_type >= RANGED_THROWN))
                 melee_unit_type = i;
         }
         ranged_unit_type = 0;
         for (i = UNIT_BARBARIAN_SWORDSMEN; i < UNIT_MAGIC_SPIRIT; i++) {
-            if (unit_types[i].race == (int)city_list[city_count].race &&
-                (unit_types[i].building_1_or_portrait == 0
-                || city_list[city_count].buildings[unit_types[i].building_1_or_portrait] == BUILT
-                ||
-                 city_list[city_count].buildings[unit_types[i].building_1_or_portrait] == REPLACED) &&
-                (unit_types[i].building_2_or_slots == 0
-                || city_list[city_count].buildings[unit_types[i].building_2_or_slots] == BUILT ||
-                 city_list[city_count].buildings[unit_types[i].building_2_or_slots] == REPLACED) &&
-                (unit_types[i].abilities & ABILITY_CREATE_OUTPOST) == 0
-                && unit_types[i].construction == 0
-                && unit_types[i].transport_capacity == 0 &&
-                unit_types[i].ranged_attack_type > 0
+            if (unit_types[i].race == (int)city_list[city_count].race
+                && (unit_types[i].building_1_or_portrait == 0
+                    || city_list[city_count].buildings[unit_types[i].building_1_or_portrait] == BUILT
+                    || city_list[city_count].buildings[unit_types[i].building_1_or_portrait] == REPLACED)
+                && (unit_types[i].building_2_or_slots == 0
+                    || city_list[city_count].buildings[unit_types[i].building_2_or_slots] == BUILT
+                    || city_list[city_count].buildings[unit_types[i].building_2_or_slots] == REPLACED)
+                && (unit_types[i].abilities & ABILITY_CREATE_OUTPOST) == 0 && unit_types[i].construction == 0
+                && unit_types[i].transport_capacity == 0 && unit_types[i].ranged_attack_type > 0
                 && unit_types[i].ranged_attack_type < RANGED_THROWN)
                 ranged_unit_type = i;
         }
@@ -3383,4 +3378,3 @@ int far Get_City_Area_Squares(int x, int y, int unused_plane, int *xs, int *ys)
 void far Unused_City_Area_Stub(void)
 {
 }
-

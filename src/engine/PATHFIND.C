@@ -313,8 +313,9 @@ int far Find_Local_Map_Path(int start_x, int start_y, int goal_x, int goal_y, ch
             }
         }
     }
-    path_length = Find_Cheapest_Grid_Path(local_start_x, local_start_y, local_goal_x, local_goal_y,
-                            window_size, window_size, window_costs, path_xs, path_ys);
+    path_length =
+        Find_Cheapest_Grid_Path(local_start_x, local_start_y, local_goal_x, local_goal_y, window_size, window_size,
+            window_costs, path_xs, path_ys);
     for (i = 0; i < path_length; i++) {
         path_xs[i] += window_x;
         if (path_xs[i] < 0) path_xs[i] += MAP_WIDTH;
@@ -500,4 +501,3 @@ int far Get_Block_Edge_Squares(int block_x, int block_y, int next_x, int next_y,
     }
     return count;
 }
-

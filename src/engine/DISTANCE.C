@@ -333,4 +333,3 @@ int far Get_Wrapped_Line_Path(int x1, int y1, int x2, int y2, signed char *path_
     }
     return num_steps;
 }
-

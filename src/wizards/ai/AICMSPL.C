@@ -38,6 +38,7 @@ int far AI_Choose_Combat_Spell(int caster)
     }
     return best_spell;
 }
+
 /*
  * The computer's score for casting spell in combat for player, by its wizard or one of its units, at odds
  * (Rate_Combat_Odds, 0 hopeless to 5 sure to win): by the spell's kind and the battle units, plus half the
@@ -1044,7 +1045,6 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
     return score;
 }
 
-
 /* Returns a battle unit's combat rating, as the combat AI weighs it: its Melee_Attack_Rating (with any
    Thrown, Breath or Gaze), the Defense_Rating of its hit points left and, with a ranged attack, its
    Ranged_Attack_Rating.
@@ -1062,12 +1062,14 @@ int far Battle_Unit_Rating(int unit)
                       battle_units[unit].ranged_attack_type >= RANGED_THROWN
                           ? (thrown_range = battle_units[unit].range, battle_units[unit].ranged_attack_type)
                           : (thrown_range = 0, -1));
-    rating += Defense_Rating(battle_units[unit].hit_points * battle_units[unit].figures
-        - battle_units[unit].front_figure_damage,
-                       battle_units[unit].defense);
+    rating +=
+        Defense_Rating(battle_units[unit].hit_points * battle_units[unit].figures
+                - battle_units[unit].front_figure_damage,
+            battle_units[unit].defense);
     if (Battle_Unit_Has_Ranged_Attack(unit)) {
-        rating += Ranged_Attack_Rating(battle_units[unit].range, battle_units[unit].figures,
-                           battle_units[unit].attack_flags | battle_units[unit].ranged_attack_flags);
+        rating +=
+            Ranged_Attack_Rating(battle_units[unit].range, battle_units[unit].figures,
+                battle_units[unit].attack_flags | battle_units[unit].ranged_attack_flags);
     }
     return rating;
 }
@@ -1113,6 +1115,7 @@ void far Calculate_Realm_Threats(void)
     Calculate_Realm_Strength(combat_attacker, attacker_realm_strength);
     Calculate_Realm_Strength(combat_defender, defender_realm_strength);
 }
+
 /* Fills realm_strength[realm] with the percent of the
    player's combat units' strength (melee, range, abilities) that its realm's breaths, gazes, touches and spells give.
    Changed in CP 1.60 (W312AI): the routine is rewritten: as well as 1.31's breaths, gazes, touches
@@ -1281,4 +1284,3 @@ void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplie
         }
     }
 }
-

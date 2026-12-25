@@ -26,6 +26,7 @@ int far Last_Ranged_Battle_Unit_Range(int player)
     }
     return range;
 }
+
 /* Makes the city walls impassable in combat_move_costs for a battle unit about to move: always the
    standing corner sections, and square (6, 11) unless structure is 2 (a city without fortress); unless
    the unit flies, teleports, merges or is non corporeal, also the ring outside the standing walls if it
@@ -127,6 +128,7 @@ void far Block_Moves_Through_City_Walls(int unit)
         }
     }
 }
+
 /* Makes impassable in combat_move_costs the ring of squares round the city walls' block (rows 9
    and 14, columns 4 and 9), keeping a unit within them from leaving. */
 void far Block_Ring_Around_City_Walls(void)
@@ -163,6 +165,7 @@ void far Block_Ring_Around_City_Walls(void)
         }
     }
 }
+
 /* Returns the combat terrain of map square (x, y) on a plane, as combat_terrain holds it (a
    COMBAT_TERRAIN_ constant): a city counts only in strategic combat. For a city it also gives
    the defender True Light under Heavenly Light and Darkness under Cloud of Shadow. */
@@ -199,6 +202,7 @@ int far Get_Combat_Terrain(int x, int y, int plane, int strategic)
     }
     return terrain;
 }
+
 /* On water, unless one of the player's battle units has Wind Walking or is a Floating Island, leaves
    out of the combat the player's units that are not ships and neither fly nor swim, as
    they stay aboard ship; returns how many it left out. */
@@ -229,6 +233,7 @@ int far Keep_Units_Aboard_Ships(int player)
     }
     return count;
 }
+
 /* Rates a player's side in combat against the other by its units' Battle_Unit_Rating, from 0 (the
    enemy at least four times as strong) to 5 (the player at least four times as strong); 0 if the player's
    units have no Melee or Range, 5 if the enemy's have none. From turn 2, computer units without a
@@ -291,6 +296,7 @@ int far Rate_Combat_Odds(int player)
     }
     return odds;
 }
+
 /* Loads a battle unit's movement sound into world_data_space and returns it: its unit type's sounds
    high nibble, 0 SOUNDFX entry 0x6A, 13 NEWSOUND entry 0, else that SOUNDFX entry. */
 int far Load_Battle_Unit_Move_Sound(int unit)
@@ -307,6 +313,7 @@ int far Load_Battle_Unit_Move_Sound(int unit)
     }
     return sound;
 }
+
 /* Loads a battle unit's attack sound into world_data_space and returns it: its unit type's sounds
    low nibble, 8 SOUNDFX entry 0x6A, else that CMBTSND entry. */
 int far Load_Battle_Unit_Attack_Sound(int unit)
@@ -321,6 +328,7 @@ int far Load_Battle_Unit_Attack_Sound(int unit)
     }
     return sound;
 }
+
 /* Loads a combat spell's sound (SOUNDFX, or NEWSOUND for a negative entry) into spell_sound when
    Sound Effects are on, else sets spell_sound to -1 (none). */
 void far Load_Combat_Spell_Sound(int spell)
@@ -338,6 +346,7 @@ void far Load_Combat_Spell_Sound(int spell)
         spell_sound = -1;
     }
 }
+
 /* Burns a battle unit with Wall of Fire as it moves or attacks from outside the city walls' block into it
    (its facing square within columns 5-8, rows 10-13), unless it flies, teleports or merges: the damage of
    SPELL_WALL_OF_FIRE. */
@@ -355,6 +364,7 @@ void far Apply_Wall_Of_Fire_Damage(int unit)
         Apply_Battle_Unit_Damage(unit, damage);
     }
 }
+
 /* Starts a battle unit's hit animation for the damage it takes: its figures hit are the damage in
    Hit Points per figure rounded up (at most its figures), its hit severity half the damage per figure (1-5 if hit). */
 void far Start_Battle_Unit_Hit_Animation(int unit, int damage)
@@ -387,6 +397,7 @@ void far Start_Battle_Unit_Hit_Animation(int unit, int damage)
     battle_units[unit].figures_hit = figures_hit;
     battle_units[unit].hit_severity = hit_severity;
 }
+
 /* Clears a battle unit's figures hit and hit severity once its damage has been shown
    (Start_Battle_Unit_Hit_Animation sets them). */
 void far Clear_Figures_Hit(int unit)
@@ -394,6 +405,7 @@ void far Clear_Figures_Hit(int unit)
     battle_units[unit].figures_hit = 0;
     battle_units[unit].hit_severity = 0;
 }
+
 /* Returns 1 if a battle unit stands within the city walls' block (columns 5-8, rows 10-13), else 0. */
 int far Battle_Unit_Within_City_Walls(int unit)
 {
@@ -404,6 +416,7 @@ int far Battle_Unit_Within_City_Walls(int unit)
         return 0;
     }
 }
+
 /* Returns 1 if the city walls stand and combat square (x, y) is one of their sections, still standing
    (the block's ring, not its inner 2x2), else 0. */
 int far Square_Has_Standing_City_Wall(int x, int y)
@@ -418,6 +431,7 @@ int far Square_Has_Standing_City_Wall(int x, int y)
     }
     return result;
 }
+
 /* Returns 1 if a battle unit is a combat summon, gone when killed: the unit of Fire Elemental,
    Earth Elemental, Phantom Beast, Phantom Warriors or Air Elemental, or a Demon; else 0. */
 int far Battle_Unit_Is_Combat_Summon(int unit)
@@ -445,6 +459,7 @@ int far Battle_Unit_Is_Combat_Summon(int unit)
     }
     return 0;
 }
+
 /* Returns a battle unit's movement for its combat turn in half moves: its type's and its items',
    changed by Wind Mastery, Flight, Chaos Channels and Endurance much as Calculate_Unit_Movement does
    (but in another order), doubled under Haste; 0 while it is caught in a Web. */
@@ -523,6 +538,7 @@ int far Calculate_Battle_Unit_Movement(int unit)
     }
     return movement;
 }
+
 /* Conquers city combat_target_idx, which has no units to defend it, without a combat: settles Raze City,
    fame and gold looted as Settle_Combat_Results does, lets neutral monsters turn it into ruins and leave
    the map, and shows the combat report to a human attacker or defender. units: the unit_list indexes of
@@ -646,6 +662,7 @@ void far Conquer_Undefended_City(int count, int *units)
         Show_Combat_Report();
     }
 }
+
 /* Returns 1 if the computer player should flee the combat: its side is far the weaker (Rate_Combat_Odds 0)
    and it has a hero there, or all its units there (aboard ship too) are Settlers or Engineers;
    else 0.
@@ -682,6 +699,7 @@ int far Computer_Should_Flee_Combat(int player)
     }
     return 0;
 }
+
 /* Returns 1 if a computer wizard razes a city it has conquered, rolling a percent chance set by its
    personality, fewer than 3 battle units left and its units against the old owner's on the city's landmass;
    never a neutral city.
@@ -771,6 +789,7 @@ int far Computer_Should_Raze_City(int wizard, int city)
         return 0;
     }
 }
+
 /*
  * Asks the player whether to raze the city just conquered, showing the question in a box with
  * Raze and No buttons until one is picked; returns 0 for Raze, 1 for No (or, playing without a mouse,
@@ -834,6 +853,7 @@ int far Ask_Raze_City(char *question)
     Restore_Screen_Space_From_EMM();
     return keep_city;
 }
+
 /*
  * Draws Ask_Raze_City's combat confirmation box on the back page: its frame cut to the message's
  * height, its bottom edge, and message_box_text in shadow and face colors.
@@ -858,4 +878,3 @@ void far Draw_Combat_Confirm_Box(void)
     Set_Font(4, 4, COLOR_SET_CUSTOM);
     Draw_Wrapped_Text(message_box_x + 9, message_box_y + 9, 166, message_box_text, ALIGN_LEFT);
 }
-

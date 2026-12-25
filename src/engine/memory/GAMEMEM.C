@@ -82,4 +82,3 @@ void far Allocate_Game_Data(unsigned screen_space_blocks)
     summoning_circle_countdown = NEUTRAL_SPELL_SPACE(224);
     contxxx_emm_handle = Allocate_EMM_Handle(4, "CONTXXX", 1);
 }
-

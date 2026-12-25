@@ -160,9 +160,8 @@ int far Continue_Group_Move(int player, int lead_unit, int dest_x, int dest_y, i
                 break;
             } else {
                 Map_EMM_Data();
-                Cache_Group_Path(player, unit_list[units[i]].x, unit_list[units[i]].y,
-                          unit_list[units[i]].dest_x, unit_list[units[i]].dest_y, plane,
-                          path_x, path_y, path_move_costs);
+                Cache_Group_Path(player, unit_list[units[i]].x, unit_list[units[i]].y, unit_list[units[i]].dest_x,
+                    unit_list[units[i]].dest_y, plane, path_x, path_y, path_move_costs);
                 break;
             }
         }
@@ -801,4 +800,3 @@ int far Any_Unit_Without_Standing_Order(void)
     else
         return 0;
 }
-

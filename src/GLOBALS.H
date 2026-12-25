@@ -347,8 +347,8 @@ int far Unused_Get_Line_Path_Move_Costs(int start_x, int start_y, int dest_x, in
     signed char *step_x, signed char *step_y, signed char *step_move_cost, int cavalry, int forester,
     int mountaineer, int swimming, int sailing, int flying);
 int far Find_Group_Path(int cavalry, int forester, int mountaineer, int swimming, int sailing,
-    int flying, int start_x, int start_y, int dest_x, int dest_y, int plane, signed char * step_x,
-    signed char * step_y, signed char * step_move_cost, int in_search_box, int moves, int num_to_carry,
+    int flying, int start_x, int start_y, int dest_x, int dest_y, int plane, signed char *step_x,
+    signed char *step_y, signed char *step_move_cost, int in_search_box, int moves, int num_to_carry,
     int group_size, int player);
 void far Get_Path_Search_Box(int start_x, int start_y, int dest_x, int dest_y, int *left, int *top,
     int *right, int *bottom);
@@ -359,7 +359,7 @@ void far Set_Path_Map_Move_Costs(int cavalry, int forester, int mountaineer, int
 int far Unused_Return_2(void);
 void far Free_Cached_Path(void);
 int far Cache_Group_Path(int player, int start_x, int start_y, int dest_x, int dest_y, int plane,
-    signed char * step_x, signed char * step_y, signed char * step_move_cost);
+    signed char *step_x, signed char *step_y, signed char *step_move_cost);
 void far Draw_Clipped_Line(int x1, int y1, int x2, int y2, int color);
 int far Unused_Draw_Clipped_Pixel(int x, int y, int color);
 void far VGA_Draw_Pixel(int x, int y, int color);
@@ -446,7 +446,7 @@ void far Load_Diplomacy_Pictures(void);
 void far Draw_Relations_Images(void);
 void far Play_Diplomacy_Opening_Animation(void);
 void far Unused_Diplomacy_Stub(void);
-int far Fortress_Landmass_Unit_Costs(int wizard, int fortress_wizard, long * wizard_cost, long * fortress_wizard_cost);
+int far Fortress_Landmass_Unit_Costs(int wizard, int fortress_wizard, long *wizard_cost, long *fortress_wizard_cost);
 int far Find_Lair_At(int x, int y, int plane);
 void far Clear_Lair(int lair);
 int far Unused_Enter_Lair_At(int x, int y, int plane, int player);
@@ -1514,13 +1514,13 @@ void far Disable_Redraw_Routine(void);
 int far Play_Music_Or_Sound(int entry_seg);
 int far Fade_Music_And_Stop_Sound(void);
 int far Empty_Player_Group_Hook(int unused_player);
-int far Select_Group_At_Square(int player, int * view_x, int * view_y, int plane, int x, int y);
+int far Select_Group_At_Square(int player, int *view_x, int *view_y, int plane, int x, int y);
 void far Sort_Group_Set_Cur_Unit(void);
 void far Build_Group_At_Square(int player, int plane, int x, int y);
-void far Show_Square_In_Map_View(int * view_x, int * view_y, int x, int y, int plane);
-int far Scroll_Map_View_At_Edge(int * view_x, int * view_y, int x, int y, int width, int height);
-int far Empty_Selected_Units_Hook(int count, int * unused_units);
-void far Set_Group_Order(int unused_player, int * view_x, int * view_y, int * plane, int order, int dest_x, int dest_y);
+void far Show_Square_In_Map_View(int *view_x, int *view_y, int x, int y, int plane);
+int far Scroll_Map_View_At_Edge(int *view_x, int *view_y, int x, int y, int width, int height);
+int far Empty_Selected_Units_Hook(int count, int *unused_units);
+void far Set_Group_Order(int unused_player, int *view_x, int *view_y, int *plane, int order, int dest_x, int dest_y);
 int far Move_Group_Through_Earth_Gate(int x, int y, int plane);
 void far Show_Overland_Unit_View(int unit, int left, int top, int right, int bottom);
 void far Center_Map_View(int *view_x, int *view_y, int x, int y, int plane);
@@ -2099,7 +2099,7 @@ void far Far_Poke_Byte(unsigned far_seg, unsigned far_off, int far_value);
 int far Far_Peek_Byte(unsigned far_seg, unsigned far_off);
 void far EMM_Map_Four_Pages(int handle, int first);
 void far EMM_Map_Four_Pages_Multiple(int first, int handle);
-int far DOS_Open_File(char * name, char * mode);
+int far DOS_Open_File(char *name, char *mode);
 /* Left unprototyped: callers pass the buffer as a far pointer or as offset and segment words,
    and the seek's position with or without an extra word. */
 void far DOS_Read_File(/* unsigned buf_offset, unsigned buf_segment, int size, int count, int unused_handle */);
@@ -2946,7 +2946,7 @@ extern int combat_flee_button, combat_info_button;
 extern int figure_pictures[];
 extern signed char *combat_grid[];
 extern struct Mouse_Region *combat_mouse_region;
-extern int combat_terrain,no_unit_can_move, combat_turn, combat_enchantment_icons[];
+extern int combat_terrain, no_unit_can_move, combat_turn, combat_enchantment_icons[];
 extern int attacker_enchantment_icons[][2], defender_enchantment_icons[][2], num_defender_enchantment_icons;
 extern int num_attacker_enchantment_icons;
 extern int combat_x, combat_y, combat_plane, attacker_enchantment_controls[];

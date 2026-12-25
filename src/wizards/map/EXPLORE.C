@@ -437,4 +437,3 @@ void far Draw_Minimap_Marking_Square(int left, int top, int squares_wide, int sq
     Reset_Window();
     Draw_Bitmap(left, top, minimap_picture);
 }
-

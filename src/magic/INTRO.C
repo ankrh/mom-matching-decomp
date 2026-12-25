@@ -160,5 +160,3 @@ void far Fade_In_51_Steps(void)
         Wait_Ticks_After_Mark(1);
     }
 }
-
-

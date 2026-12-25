@@ -316,6 +316,7 @@ void far Draw_Combat_Map(void)
     Draw_Combat_Draw_List();
     Reset_Window();
 }
+
 /* Draws the combat draw list in its sorted order: unit figures with their hit animation, still
    pictures and the terrain decorations and features (from the TILEXXX EMM pages), then missiles and
    spell effects on top. */
@@ -345,7 +346,7 @@ void far Draw_Combat_Draw_List(void)
                         hit_dx = 3;
                         Draw_Clipped_Picture(combat_draw_entries[entry].x - hit_dx,
                             combat_draw_entries[entry].y - hit_dy,
-                                             hit_pictures[combat_draw_entries[entry].hit_severity]);
+                            hit_pictures[combat_draw_entries[entry].hit_severity]);
                     }
                 }
             } else {
@@ -394,6 +395,7 @@ void far Unused_Random_Figure_Hit_Frames(void)
         figure_hit_frames[i] = Roll_Die(4) - 1;
     }
 }
+
 /* Adds the combat map's terrain decorations to the combat draw list. */
 void far Add_Combat_Decorations(void)
 {
@@ -401,10 +403,11 @@ void far Add_Combat_Decorations(void)
 
     for (i = 0; i < combat_map->num_decorations; i++) {
         Add_Combat_Draw_Entry(combat_map->decoration_x[i], combat_map->decoration_y[i],
-                  terrain_decoration_pictures[combat_map->decoration_kinds[i]], 8, 13, 0, DRAW_RECOLORED, 0,
-                  0, 0, 0, 0, 0);
+            terrain_decoration_pictures[combat_map->decoration_kinds[i]], 8, 13, 0, DRAW_RECOLORED, 0, 0, 0, 0, 0,
+            0);
     }
 }
+
 /* Adds the combat map's terrain features to the combat draw list.
    Changed in CP 1.60 (W732FIX): a terrain feature is drawn 2 pixels lower. */
 void far Add_Combat_Terrain_Features(void)
@@ -418,8 +421,7 @@ void far Add_Combat_Terrain_Features(void)
        feature_pictures. Fixed in CP 1.60 (W686FIX). */
     for (i = 0; i < combat_map->num_decorations; i++) {
         Add_Combat_Draw_Entry(combat_map->feature_x[i], combat_map->feature_y[i],
-                  terrain_feature_pictures[combat_map->decoration_kinds[i]], 6, 12, 0, DRAW_RECOLORED, 0, 0,
-                  0, 0, 0, 0);
+            terrain_feature_pictures[combat_map->decoration_kinds[i]], 6, 12, 0, DRAW_RECOLORED, 0, 0, 0, 0, 0, 0);
     }
 }
 
@@ -488,7 +490,7 @@ void far Add_Combat_Structures(void)
             y += 2;
             Add_Combat_Draw_Entry(x, y, combat_map->house_pictures[i],
                 Get_Bitmap_Width(combat_map->house_pictures[i]) / 2,
-                      Get_Bitmap_Height(combat_map->house_pictures[i]) - 14, 0, DRAW_STILL, 0, 0, 0, 0, 0, 0);
+                Get_Bitmap_Height(combat_map->house_pictures[i]) - 14, 0, DRAW_STILL, 0, 0, 0, 0, 0, 0);
         }
     }
     if (combat_map->city_walls == 1) {
@@ -510,6 +512,7 @@ void far Add_Combat_Structures(void)
         Add_Combat_City_Walls(1);
     }
 }
+
 /* Adds the city walls to the combat draw list, rising while Wall of Stone's animation plays, else
    each section standing or broken: near_side 0 the far sections 0-6, 1 the near sections 7-11. */
 void far Add_Combat_City_Walls(int near_side)
@@ -529,13 +532,13 @@ void far Add_Combat_City_Walls(int near_side)
         } else {
             if (combat_map->wall_sections[section][0] == WALL_SECTION_STANDING) {
                 Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section],
-                          Get_Bitmap_Width(combat_city_walls_pictures[city_walls_style][section]) / 2, 18, 0,
-                          DRAW_STILL, 0, 0, 0, 0, 0, 0);
+                    Get_Bitmap_Width(combat_city_walls_pictures[city_walls_style][section]) / 2, 18, 0, DRAW_STILL,
+                    0, 0, 0, 0, 0, 0);
             }
             if (combat_map->wall_sections[section][0] == WALL_SECTION_BROKEN) {
                 Add_Combat_Draw_Entry(x, y, combat_city_walls_pictures[city_walls_style][section],
-                          Get_Bitmap_Width(combat_city_walls_pictures[city_walls_style][section]) / 2, 18, 1,
-                          DRAW_STILL, 0, 0, 0, 0, 0, 0);
+                    Get_Bitmap_Width(combat_city_walls_pictures[city_walls_style][section]) / 2, 18, 1, DRAW_STILL,
+                    0, 0, 0, 0, 0, 0);
             }
         }
     }
@@ -615,6 +618,7 @@ void far Add_Combat_City_Walls(int near_side)
         }
     }
 }
+
 /* Adds the Wall of Darkness to the combat draw list, rising while its animation plays: near_side 0
    the far sections 0-6, 1 the near sections 7-13. */
 void far Add_Combat_Wall_Of_Darkness(int near_side)
@@ -634,8 +638,8 @@ void far Add_Combat_Wall_Of_Darkness(int near_side)
                 0, 0, 0, 0, 0, 0);
         } else {
             Add_Combat_Draw_Entry(x, y, combat_wall_of_darkness_pictures[section],
-                      Get_Bitmap_Width(combat_wall_of_darkness_pictures[section]) / 2, 19, wall_frame,
-                      DRAW_STILL, 0, 0, 0, 0, 0, 0);
+                Get_Bitmap_Width(combat_wall_of_darkness_pictures[section]) / 2, 19, wall_frame, DRAW_STILL, 0, 0, 0,
+                0, 0, 0);
         }
     }
     for (section = 1; section < 4 && near_side == 0; section++) {
@@ -710,6 +714,7 @@ void far Add_Combat_Wall_Of_Darkness(int near_side)
         }
     }
 }
+
 /* Adds the Wall of Fire to the combat draw list, rising while its animation plays: near_side 0
    the far sections 0-6, 1 the near sections 7-13. */
 void far Add_Combat_Wall_Of_Fire(int near_side)
@@ -728,8 +733,8 @@ void far Add_Combat_Wall_Of_Fire(int near_side)
                 0, 0, 0, 0, 0, 0);
         } else {
             Add_Combat_Draw_Entry(x, y, combat_wall_of_fire_pictures[section],
-                      Get_Bitmap_Width(combat_wall_of_fire_pictures[section]) / 2, 19, wall_frame,
-                      DRAW_STILL, 0, 0, 0, 0, 0, 0);
+                Get_Bitmap_Width(combat_wall_of_fire_pictures[section]) / 2, 19, wall_frame, DRAW_STILL, 0, 0, 0, 0,
+                0, 0);
         }
     }
     for (section = 1; section < 4 && near_side == 0; section++) {
@@ -803,6 +808,7 @@ void far Add_Combat_Wall_Of_Fire(int near_side)
         }
     }
 }
+
 /* Adds the Magic Vortexes to the combat draw list, each move_frame eighths of the way from its
    square to the one it moves to. */
 void far Add_Combat_Vortexes(void)
@@ -823,8 +829,7 @@ void far Add_Combat_Vortexes(void)
         x = vortexes[i].move_frame * (to_screen_x - screen_x) / 8 + screen_x;
         y = vortexes[i].move_frame * (to_screen_y - screen_y) / 8 + screen_y;
         Add_Combat_Draw_Entry(x, y, vortex_picture, 13, 25,
-            (vortex_frame + i) % Get_Picture_Frame_Count(vortex_picture),
-                  DRAW_STILL, 0, 0, 0, 0, 0, 0);
+            (vortex_frame + i) % Get_Picture_Frame_Count(vortex_picture), DRAW_STILL, 0, 0, 0, 0, 0, 0);
     }
 }
 
@@ -1042,6 +1047,7 @@ void far Add_Combat_Figure(int figure_pictures_idx, int square_x, int square_y, 
     Add_Combat_Draw_Entry(x, y, figure_pictures_idx, 13, 23, moving, DRAW_FIGURE, owner, facing, enchantment_outline,
         hit_severity, moving, hit_frame);
 }
+
 /* Adds the picture of the combat spell shown over a battle unit (a combat_spell_pictures index, as
    Set_Combat_Spell_Effect gives it) to the combat draw list, moving with the unit. */
 void far Add_Combat_Spell_Effect(int square_x, int square_y, int facing_x, int facing_y, int move_step,
@@ -1061,6 +1067,7 @@ void far Add_Combat_Spell_Effect(int square_x, int square_y, int facing_x, int f
     Add_Combat_Draw_Entry(x, y, combat_spell_pictures[spell_effect], 13, 15, combat_spell_frame, DRAW_SPELL,
         0, 0, 0, 0, 0, 0);
 }
+
 /* Empties the combat draw list before the combat scene is filled again, resetting its draw order. */
 void far Clear_Combat_Draw_List(void)
 {
@@ -1071,6 +1078,7 @@ void far Clear_Combat_Draw_List(void)
         combat_draw_order[i] = i;
     }
 }
+
 /*
  * Draws frame frame of figure picture set figure_pictures_idx's picture facing facing (0-7) into
  * work_picture_buf, in player's banner colors, with realm's enchantment outline (none if -1).
@@ -1096,6 +1104,7 @@ void far Draw_Figure_Picture_To_Bitmap(int figure_pictures_idx, int facing, int 
     Set_Banner_Colors(player);
     Add_Enchantment_Outline(realm);
 }
+
 /* Adds the missiles in flight to the combat draw list, each progress percent of the way from its
    start to its target; those of pictures 1, 4 and 5 fly in an arc, drawn |progress - 50| / 4 pixels
    below the straight line, so that they are highest halfway. */
@@ -1120,11 +1129,11 @@ void far Add_Combat_Missiles(void)
         if (arc < 0) {
             arc = -arc;
         }
-        Add_Combat_Draw_Entry(x, y + arc, missile_pictures[combat_missiles[i].picture]
-            [combat_missiles[i].facing], 14, 22, 0, DRAW_MISSILE,
-                  0, 0, 0, 0, 0, 0);
+        Add_Combat_Draw_Entry(x, y + arc, missile_pictures[combat_missiles[i].picture][combat_missiles[i].facing],
+            14, 22, 0, DRAW_MISSILE, 0, 0, 0, 0, 0, 0);
     }
 }
+
 /* Stores in *x and *y where figure figure_idx of a unit of num_figures (1..8) figures stands, in
    pixels from its square's position. */
 void far Get_Combat_Figure_Position(int num_figures, int figure_idx, int *x, int *y)
@@ -1306,6 +1315,7 @@ void far Add_Combat_Draw_Entry(int x, int y, int picture, int anchor_x, int anch
     Sort_Combat_Draw_Entry();
     num_combat_draw_entries++;
 }
+
 /* Sorts the new combat draw entry (num_combat_draw_entries) into combat_draw_order before the first
    entry whose sort_key is not below its own; one that sorts last keeps its place. Returns 0 then;
    the original falls off the end after an insert, returning nothing, and no caller uses it. */
@@ -1332,6 +1342,7 @@ int far Sort_Combat_Draw_Entry(void)
     }
     combat_draw_order[insert_pos] = num_combat_draw_entries;
 }
+
 /* Maps the FIGUREX EMM pages of figure picture set figure_pictures_idx (0x638 paragraphs each, from
    EMM page idx * 3 / 2) and makes its space there empty again, so that it can be loaded or reread. */
 void far Reset_Figure_EMM_Space(int figure_pictures_idx)
@@ -1352,6 +1363,7 @@ void far Reset_Figure_EMM_Space(int figure_pictures_idx)
     Far_Poke_Word(emm_page_frame + offset, SPACE_HDR_SIZE, 0x637);
     Far_Poke_Word(emm_page_frame + offset, SPACE_HDR_USED, 1);
 }
+
 /* Maps the TILEXXX EMM pages, which hold the combat terrain tiles, and makes the 0xBFF-paragraph
    space there empty again: its header gets the space signature and only itself used. */
 void far Reset_Combat_Tile_EMM_Space(void)
@@ -1362,10 +1374,12 @@ void far Reset_Combat_Tile_EMM_Space(void)
     Far_Poke_Word(emm_page_frame, SPACE_HDR_SIZE, 0xBFF);
     Far_Poke_Word(emm_page_frame, SPACE_HDR_USED, 1);
 }
+
 /* Does nothing, and nothing calls it: a stub. */
 void far Unused_Combat_Draw_Stub(void)
 {
 }
+
 /*
  * Draws each battle unit still in combat into its figure_pictures bitmap, which the combat draw list
  * draws for each of its figures: facing its facing square, at its walking, melee or standing frame,
@@ -1457,17 +1471,8 @@ void far Draw_Battle_Unit_Figure_Bitmaps(void)
     }
     work_picture_buf = saved_work_picture_buf;
 }
+
 /* Does nothing: a stub, called once as a combat ends. */
 void far Empty_Combat_End_Hook(void)
 {
 }
-
-
-
-
-
-
-
-
-
-

@@ -114,9 +114,8 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
     Set_Draw_To_Back_Page();
     Draw_Unit_View_Screen();
     if (unit_view_no_zoom == 0)
-        Zoom_Window_To(unit_view_x, unit_view_y, unit_view_x + 217, unit_view_y + 184,
-                  unit_view_x, unit_view_y, unit_view_x + 282, unit_view_y + 184,
-                  left, top, right, bottom, 1);
+        Zoom_Window_To(unit_view_x, unit_view_y, unit_view_x + 217, unit_view_y + 184, unit_view_x, unit_view_y,
+            unit_view_x + 282, unit_view_y + 184, left, top, right, bottom, 1);
     unit_view_first_draw = 0;
     Set_Ability_Help(unit_abilities, num_abilities, 0);
     done = 0;
@@ -128,18 +127,18 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
         Set_Text_Background_Color(0xCB);
         unit_view_ok_control = NO_CONTROL;
         if (mode != UNIT_VIEW_COMBAT)
-            unit_view_ok_control = Add_Button(unit_view_x + 222, unit_view_y + 162,
-                               "Ok", blank_button_picture, "O", -1);
+            unit_view_ok_control =
+                Add_Button(unit_view_x + 222, unit_view_y + 162, "Ok", blank_button_picture, "O", -1);
         unit_dismiss_control = NO_CONTROL;
         if (mode == UNIT_VIEW_OVERLAND)
-            unit_dismiss_control = Add_Button(unit_view_x + 222, unit_view_y + 143,
-                               "Dismiss", blank_button_picture, "D", -1);
-        unused_unit_view_panel_control = Add_Click_Area(unit_view_x, unit_view_y, unit_view_x + 217,
-                           unit_view_y + 184, "", -1);
+            unit_dismiss_control =
+                Add_Button(unit_view_x + 222, unit_view_y + 143, "Dismiss", blank_button_picture, "D", -1);
+        unused_unit_view_panel_control =
+            Add_Click_Area(unit_view_x, unit_view_y, unit_view_x + 217, unit_view_y + 184, "", -1);
         unused_unit_view_button_panel = NO_CONTROL;
         if (mode != UNIT_VIEW_COMBAT)
-            unused_unit_view_button_panel = Add_Click_Area(unit_view_x + 213, unit_view_y + 133,
-                               unit_view_x + 280, unit_view_y + 183, "", -1);
+            unused_unit_view_button_panel =
+                Add_Click_Area(unit_view_x + 213, unit_view_y + 133, unit_view_x + 280, unit_view_y + 183, "", -1);
         unit_view_screen_control = Add_Click_Area(0, 0, 319, 199, "", -1);
         escape_hotkey = Add_Hotkey("\x1b");
         debug_hotkey = Add_Hotkey("X");
@@ -244,7 +243,7 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
                 Disband_Unit(unit_view_unit);
                 Empty_Player_Group_Hook(human_player);
                 Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane,
-                          unit_list[unit_view_unit].x, unit_list[unit_view_unit].y);
+                    unit_list[unit_view_unit].x, unit_list[unit_view_unit].y);
                 Set_Unit_Draw_Priorities();
                 Clear_Group_Draw_Priority();
             }
@@ -480,24 +479,23 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
         if (mode == UNIT_VIEW_BUILD)
             icons_per_row = 10;
         Draw_Stat_Icons(indent + unit_view_x + 49, unit_view_y + 47, icon, battle_unit->melee, icons_per_row,
-                  battle_unit->melee_bonus, battle_unit->melee_penalty);
+            battle_unit->melee_bonus, battle_unit->melee_penalty);
         Draw_String(indent + unit_view_x + 8, unit_view_y + 58, "Range");
         /* only rocks (10s), missiles (20s) and magical attacks (30s) show icons */
         if (battle_unit->ranged_attack_type != RANGED_NONE
-            && (battle_unit->ranged_attack_type / 10 == RANGED_KIND_ROCKS ||
-            battle_unit->ranged_attack_type / 10 == RANGED_KIND_MISSILES
+            && (battle_unit->ranged_attack_type / 10 == RANGED_KIND_ROCKS
+                || battle_unit->ranged_attack_type / 10 == RANGED_KIND_MISSILES
                 || battle_unit->ranged_attack_type / 10 == RANGED_KIND_MAGIC)) {
             Get_Range_Icon(battle_unit->ranged_attack_type, &icon);
             Draw_Stat_Icons(indent + unit_view_x + 49, unit_view_y + 58, icon, battle_unit->range, icons_per_row,
-                      battle_unit->range_bonus, battle_unit->range_penalty);
+                battle_unit->range_bonus, battle_unit->range_penalty);
         }
         Draw_String(indent + unit_view_x + 8, unit_view_y + 68, "Armor");
         Draw_Stat_Icons(indent + unit_view_x + 49, unit_view_y + 68, STAT_ICON_DEFENSE,
             battle_unit->defense, icons_per_row, battle_unit->defense_bonus, battle_unit->defense_penalty);
         Draw_String(indent + unit_view_x + 8, unit_view_y + 79, "Resist");
-        Draw_Stat_Icons(indent + unit_view_x + 49, unit_view_y + 79, STAT_ICON_RESISTANCE,
-            battle_unit->resistance, icons_per_row,
-                  battle_unit->resistance_bonus, battle_unit->resistance_penalty);
+        Draw_Stat_Icons(indent + unit_view_x + 49, unit_view_y + 79, STAT_ICON_RESISTANCE, battle_unit->resistance,
+            icons_per_row, battle_unit->resistance_bonus, battle_unit->resistance_penalty);
         Draw_String(indent + unit_view_x + 8, unit_view_y + 90, "Hits");
         Draw_Hit_Points_Icons(indent + unit_view_x + 49, unit_view_y + 90, 10, battle_unit->hit_points,
             battle_unit->front_figure_damage, icons_per_row, battle_unit->hit_points_bonus);
@@ -1077,4 +1075,3 @@ void far Init_Build_View_Abilities(int ability_count)
     unit_view_is_hero = 0;
     unit_view_first_draw = 0;
 }
-

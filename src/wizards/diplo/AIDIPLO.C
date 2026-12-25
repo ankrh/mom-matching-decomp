@@ -330,4 +330,3 @@ int far Unused_Roll_Population_Advantage(int player, int other)
     else if (advantage < 0) return -Roll_Die(-advantage);
     else return Roll_Die(advantage);
 }
-

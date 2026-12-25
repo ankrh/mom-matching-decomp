@@ -172,6 +172,7 @@ void far Apply_Disenchant_Area(int caster, int strength)
         }
     }
 }
+
 /*
  * Dispel Magic at combat square (x, y): rolls against strength to dispel the Magic Vortexes there, the
  * enchantments, Haste and Confusion's change of sides on enemy units, and every curse on the caster's
@@ -348,8 +349,10 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                         wizard_records[side].enchantments[GLOBAL_HOLY_ARMS] > 0)
                         continue;
                     if ((long)(battle_units[unit].combat_enchantments & mask) > 0) {
-                        chance = Cost_Against_Dispel(spell_data[enchantment_spells[j]].cost, battle_units[unit].owner,
-                                           spell_data[enchantment_spells[j]].realm) + strength;
+                        chance =
+                            Cost_Against_Dispel(spell_data[enchantment_spells[j]].cost, battle_units[unit].owner,
+                                spell_data[enchantment_spells[j]].realm)
+                                + strength;
                         chance = 250L * strength / chance;
                         if (Roll_Die(250) <= chance) {
                             Mark_Space(screen_space);
@@ -440,8 +443,10 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                 bit = 1 << j;
                 if ((battle_units[unit].combat_spells & bit) > 0 && bit != COMBAT_SPELL_HASTE &&
                     (bit != COMBAT_SPELL_CONFUSION || battle_units[unit].confusion != CONFUSED_CHANGES_SIDE)) {
-                    chance = Cost_Against_Dispel(spell_data[combat_spell_spells[j]].cost, enemy,
-                                       spell_data[combat_spell_spells[j]].realm) + strength;
+                    chance =
+                        Cost_Against_Dispel(spell_data[combat_spell_spells[j]].cost, enemy,
+                            spell_data[combat_spell_spells[j]].realm)
+                            + strength;
                     chance = 250L * strength / chance;
                     if (Roll_Die(250) <= chance + 500) {    /* + 500: the roll always succeeds */
                         if (bit == COMBAT_SPELL_WEB) {
@@ -472,6 +477,7 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
     Near_Allocate_Undo();
     Draw_Combat_Background();
 }
+
 /*
  * Cracks Call at combat square (x, y): each unit there that is neither Flying nor Non Corporeal has a
  * 1-in-4 chance of being destroyed by 200 irreversible damage, and a standing city wall there breaks.
@@ -505,6 +511,7 @@ void far Apply_Cracks_Call(int x, int y)
         combat_map->wall_sections[section_y][section_x] = WALL_SECTION_BROKEN;
     }
 }
+
 /*
  * Casts a combat spell that strikes every enemy unit in play (Flame Strike, Holy Word, Death Spell; Call
  * Chaos goes to Cast_Call_Chaos) or heals every own unit (Mass Healing): each unit's animation starts a
@@ -612,6 +619,7 @@ int far Cast_Spell_On_All_Units(int side, int spell, int animate, int caster)
         Show_Back_Page();
     }
 }
+
 /*
  * Flame Strike's effect: every enemy unit in play without Wraith Form or Righteousness takes the
  * spell's fire attack.
@@ -633,6 +641,7 @@ void far Apply_Flame_Strike(int side)
         }
     }
 }
+
 /*
  * Holy Word's effect: each figure of every enemy fantastic unit in play without Wraith Form or Spell
  * Lock resists against Life at -2 (-7 if undead) or is destroyed by irreversible damage.
@@ -672,6 +681,7 @@ void far Apply_Holy_Word(int side)
         }
     }
 }
+
 /*
  * Death Spell's effect: each figure of every enemy unit in play without Wraith Form or Death Immunity
  * resists against Death at -2 or is killed by a figure's worth of damage.
@@ -705,6 +715,7 @@ void far Apply_Death_Spell(int side)
         }
     }
 }
+
 /*
  * Shows a combat spell being cast at combat square (x, y): a bolt, lightning, Cracks Call or the spell's
  * animation on the square; spells on every unit go to Cast_Spell_On_All_Units, which also deals them;
@@ -798,6 +809,7 @@ int far Animate_Combat_Spell(int x, int y, int spell, int side, int animate, int
         }
     }
 }
+
 /*
  * Raise Dead's effect: brings back a fallen normal unit of the side, picked by the player in a list
  * box (the computer takes the first), at the target square (x, y), or for the computer a random free
@@ -913,6 +925,7 @@ void far Apply_Raise_Dead(int side, int caster, int x, int y)
     Draw_Combat_Screen();
     Show_Back_Page();
 }
+
 /*
  * Animate Dead's effect: raises a fallen unit of either side, picked in a list box, as an undead
  * unit of the side at full strength on a random free square of the 3 by 3 on its side.
@@ -1015,4 +1028,3 @@ void far Apply_Animate_Dead(int side, int caster)
     Apply_Combat_Effects(&battle_units[unit]);
     Animate_Unit_Appearing(unit, x, y, SPELL_ANIMATE_DEAD, caster);
 }
-

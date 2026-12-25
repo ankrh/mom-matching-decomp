@@ -504,6 +504,7 @@ void far Settle_Combat_Results(int winner, int *num_items, int *items, int outco
         Set_Mouse_Regions(1, &standard_mouse_regions[2]);
     }
 }
+
 /* Returns the unit type whose picture shows with "units rise from the dead": player's
    highest-upkeep non-hero unit with Life Steal or Create Undead, else 10 (with or without a
    hero's Vampiric item). */
@@ -651,6 +652,7 @@ void far Show_Combat_Report(void)
     Disable_Redraw_Routine();
     Undo_Space_To_Mark(screen_space);
 }
+
 /* Draws the combat report's text on the scroll: its heading, the city's fate, the fame gained
    or lost, the gold looted, the inhabitants killed and the destroyed buildings; returns its bottom y. */
 int far Draw_Combat_Report_Text(void)
@@ -796,6 +798,7 @@ int far Draw_Combat_Report_Text(void)
     }
     return y;
 }
+
 /* Returns the gold looted from conquering or razing city: 1d10 per population of a neutral city,
    else its owner's gold times the city's share of all the owner's population. */
 int far Get_City_Loot_Gold(int city)
@@ -823,6 +826,7 @@ int far Get_City_Loot_Gold(int city)
     }
     return gold;
 }
+
 /* Monsters that took a city: half the time, unless it is its owner's fortress city or no lair record
    is free, they reduce it to Ruins and guard it, with the gold looted as its treasure. Returns the
    combat report's word on the city: RAIDED_CITY_RUINED, or RAIDED_CITY_LEFT. */
@@ -914,6 +918,3 @@ int far Turn_City_Into_Ruins(void)
     }
     return RAIDED_CITY_RUINED;
 }
-
-
-

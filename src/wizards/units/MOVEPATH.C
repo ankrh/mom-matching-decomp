@@ -75,11 +75,11 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
     switch (path_mode) {
     case PATH_CHEAPEST:
     case PATH_CHEAPEST_2:
-        num_steps = Find_Group_Path(move_types[MOVE_TYPE_CAVALRY], move_types[MOVE_TYPE_FORESTER],
-            move_types[MOVE_TYPE_MOUNTAINEER], move_types[MOVE_TYPE_SWIMMING],
-                      move_types[MOVE_TYPE_SAILING], move_types[MOVE_TYPE_FLYING], start_x, start_y, dest_x,
-                      dest_y, plane, path_x,
-                      path_y, path_move_costs, 1, group_moves, num_to_carry, num_units, player);
+        num_steps =
+            Find_Group_Path(move_types[MOVE_TYPE_CAVALRY], move_types[MOVE_TYPE_FORESTER],
+                move_types[MOVE_TYPE_MOUNTAINEER], move_types[MOVE_TYPE_SWIMMING], move_types[MOVE_TYPE_SAILING],
+                move_types[MOVE_TYPE_FLYING], start_x, start_y, dest_x, dest_y, plane, path_x, path_y,
+                path_move_costs, 1, group_moves, num_to_carry, num_units, player);
         break;
     case PATH_ROAD:
         /* the road's whole path, cut to the squares after the one the group stands on */
@@ -266,6 +266,7 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
         Update_Visible_Squares();
     return 1;
 }
+
 /*
  * Moves a player's group of num_units units along the first path_length squares of the path
  * (path_x, path_y), sliding its top unit across the map view (top left square *view_x, *view_y)
@@ -500,6 +501,7 @@ void far Move_Group_Along_Path(int player, int plane, int path_length, int *view
     Reset_Window();
     Reset_Map_Draw();
 }
+
 /* A player's units at (x, y, plane) see within scouting_range squares: a computer wizard that sees
    another computer wizard's unit or city makes contact with it, both ways, and each other
    wizard's city seen (or within 3 squares) becomes known to the player. Returns the last other
@@ -551,6 +553,7 @@ int far Make_Contacts_In_Scouting_Range(int player, int x, int y, int plane, int
     }
     return unit_seen;
 }
+
 /*
  * Marks on a path map's move costs the squares a player's group of group_size units moving from
  * (from_x, from_y) to (dest_x, dest_y) cannot enter (-1): the neutral player's units, those of a
@@ -681,6 +684,7 @@ void far Block_Path_Map_Squares(char (far *move_cost)[MAP_WIDTH], int unused_num
         }
     }
 }
+
 /*
  * Lists into need_transport the units of a group that cannot fly or cross water on their own and
  * returns their count; 0 if any unit has Wind Walking, which carries the whole group.
@@ -704,6 +708,7 @@ int far List_Units_Needing_Transport(int num_units, int *units, int *need_transp
     }
     return num_need;
 }
+
 /* After a stack moves: if a transport with moves left stands with it, every unit of the stack
    that is no transport goes on patrol, its turn over. Returns 0 if no unit has an owner, else
    nothing defined.
@@ -759,4 +764,3 @@ int far Patrol_Transported_Units(int num_units, int *units)
         }
     }
 }
-

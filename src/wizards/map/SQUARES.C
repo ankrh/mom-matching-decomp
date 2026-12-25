@@ -765,4 +765,3 @@ int far Unused_Square_Water_Value(int x, int y, int plane)
     if (Square_Is_Shared(x, y, plane)) value /= 2;
     return value;
 }
-

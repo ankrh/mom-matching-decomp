@@ -663,7 +663,7 @@ void far Award_Lair_Books_And_Retorts(int player, int lair, int num_picks, int *
                 ok = 0;
                 for (j = 0; j < NUM_TWO_PICK_RETORTS && ok == 0; j++)
                     if (two_pick_retorts[j] == retort) ok = 1;
-                if (retort == RETORT_MYRRAN) ok = 0;   
+                if (retort == RETORT_MYRRAN) ok = 0;
                 if (ok == 1) {
                     /* BUG: a wizard with Life spell books can find Infernal Power in a lair, and one
                        with Death books Divine Power. Both are in two_pick_retorts, so they come only

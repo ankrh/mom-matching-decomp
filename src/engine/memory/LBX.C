@@ -20,6 +20,7 @@ int far Load_LBX_Entry(char *name, int entry)
 {
     Load_LBX_Entry_By_Mode(name, entry, 0, LOAD_ALLOCATE, 0);  /* result stays in AX: no return */
 }
+
 /* Loads an LBX entry into the start of the given space, replacing what it held; returns the
    entry's segment. */
 int far Load_LBX_Entry_Into_Space(char *name, int entry, unsigned space)
@@ -27,6 +28,7 @@ int far Load_LBX_Entry_Into_Space(char *name, int entry, unsigned space)
     /* result stays in AX: no return, no jmp to the epilogue */
     Load_LBX_Entry_By_Mode(name, entry, space, LOAD_TO_SPACE, 0);
 }
+
 /* Loads an LBX entry into the given space after the blocks it already uses; returns the entry's
    segment. */
 int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)
@@ -34,6 +36,7 @@ int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)
     /* result stays in AX: no return, no jmp to the epilogue */
     Load_LBX_Entry_By_Mode(name, entry, space, LOAD_APPEND, 0);
 }
+
 /* Loads count records, from record first, of an LBX data entry into newly allocated memory;
    returns its segment. */
 int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)
@@ -41,6 +44,7 @@ int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, 
     /* result stays in AX: no return */
     Load_LBX_Records_By_Mode(name, entry, 0, LOAD_ALLOCATE, first, count, record_size);
 }
+
 /* Loads count records, from record first, of an LBX data entry into the start of the given space,
    replacing what it held; returns the records' segment.
    Changed in CP 1.60 (M797FIX): in MAGIC.EXE its bytes hold part of the new-game screens' new
@@ -51,6 +55,7 @@ int far Unused_Load_Records_Into_Space(char *name, int entry, unsigned space, un
     /* result stays in AX: no return */
     Load_LBX_Records_By_Mode(name, entry, space, LOAD_TO_SPACE, first, count, record_size);
 }
+
 /* Loads count records, from record first, of an LBX data entry into the given space after the
    blocks it already uses; returns the records' segment.
    Changed in CP 1.60 (M797FIX): in MAGIC.EXE its bytes hold part of the new-game screens' new
@@ -61,12 +66,14 @@ int far Unused_Append_Records_To_Space(char *name, int entry, unsigned space, un
     /* result stays in AX: no return */
     Load_LBX_Records_By_Mode(name, entry, space, LOAD_APPEND, first, count, record_size);
 }
+
 /* Loads an LBX entry counted in the file's second header (at 0x200) into newly allocated memory;
    returns its segment. */
 int far Unused_Load_Header2_LBX_Entry(char *name, int entry)
 {
     Load_LBX_Entry_By_Mode(name, entry, 0, LOAD_ALLOCATE, 1);  /* result stays in AX: no return */
 }
+
 /* Loads an LBX entry counted in the file's second header into the start of the given space,
    replacing what it held; returns the entry's segment. */
 int far Unused_Load_Header2_Into_Space(char *name, int entry, unsigned space)
@@ -74,6 +81,7 @@ int far Unused_Load_Header2_Into_Space(char *name, int entry, unsigned space)
     /* result stays in AX: no return, no jmp to the epilogue */
     Load_LBX_Entry_By_Mode(name, entry, space, LOAD_TO_SPACE, 1);
 }
+
 /* Loads an LBX entry counted in the file's second header into the given space after the blocks
    it already uses; returns the entry's segment. */
 int far Unused_Append_Header2_To_Space(char *name, int entry, unsigned space)
@@ -81,6 +89,7 @@ int far Unused_Append_Header2_To_Space(char *name, int entry, unsigned space)
     /* result stays in AX: no return, no jmp to the epilogue */
     Load_LBX_Entry_By_Mode(name, entry, space, LOAD_APPEND, 1);
 }
+
 /*
  * Loads an LBX entry, from EMM if it is loaded there: mode, a LOAD_ constant, says where in memory,
  * space being the space for all but LOAD_ALLOCATE. The entry is counted in the file's
@@ -371,6 +380,7 @@ int far Load_LBX_Records_By_Mode(char *name, int entry, unsigned space, int mode
     Update_Worst_Free();
     return segment;
 }
+
 /*
  * Reads records first..first+count-1 of an LBX entry into the given near buffer (their size taken
  * modulo 60000), from EMM if Read_EMM_LBX_Records has them; quits via Quit_With_LBX_Error on any error.
@@ -467,6 +477,7 @@ void far Load_LBX_Records_To_Buffer(char *name, int entry, void *buffer, int fir
     }
     Update_Worst_Free();
 }
+
 /*
  * Opens NAME.LBX unless it is already open (reading the second header, at 0x200, when
  * second_header is set and lbx_header_mode is not 2), gives an entry's file offset and size, and returns
@@ -540,12 +551,14 @@ int far Open_LBX_Entry(char *name, int entry, long *entry_start, long *entry_siz
     *entry_size = entry_end - *entry_start;
     return lbx_file_handle;
 }
+
 /* Sets the path that the LBX loaders put before NAME.LBX when it does not open from the current
    directory. */
 void far Unused_Set_LBX_Fallback_Path(char *path)
 {
     strcpy(lbx_fallback_path, path);
 }
+
 /*
  * Quits the game with the message for an LBX error ("NAME.LBX [entry N] " and the text for
  * error_code 1..16, none for 6); pages_short is how many blocks too small a space was, passed
@@ -638,12 +651,9 @@ void far Normalize_LBX_Name(char *name)
         }
     }
 }
+
 /* Sets the free memory, in K, that the "Insufficient memory" LBX error asks for. */
 void far Set_Required_Free_Memory(int kilobytes)
 {
     required_free_memory = kilobytes;
 }
-
-
-
-

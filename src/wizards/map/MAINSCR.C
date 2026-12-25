@@ -704,6 +704,7 @@ void far Run_Main_Screen(void)
     Clear_Help_Regions();
     Reset_Window();
 }
+
 /*
  * Adds the overland main screen's controls: the group's units (or Next Turn once all units have
  * moved), the map and minimap grids while the view is not scrolling, and the buttons.
@@ -785,6 +786,7 @@ void far Add_Group_Order_Buttons(void)
         }
     }
 }
+
 /*
  * Draws the group order buttons Done, Patrol, Wait and the special action's, and sets their help;
  * with no group selected, draws Done and Patrol disabled and no special action, all without help.
@@ -1002,6 +1004,3 @@ void far Move_Group_One_Square(int direction)
     }
     Restore_Main_Screen();
 }
-
-
-

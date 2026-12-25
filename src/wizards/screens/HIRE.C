@@ -405,4 +405,3 @@ int far AI_Hire_Hero(int player_arg, int hero_slot, int unit_type)
        hired or the gold falls short, AI_Hire_Hero returns no value, leaving whatever AX holds; its
        one caller, Roll_Merchant_And_Hire_Offers, ignores the result. */
 }
-

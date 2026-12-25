@@ -50,6 +50,7 @@ void far Choose_Diplomacy_Opening(void)
         diplomacy_mode = DIPLOMACY_MENU;
     }
 }
+
 /*
  * Each turn's change of relations: wizard pacts and alliances warm them, the human player's army
  * outstripping a wizard's and (every other turn) too many cities for the land size sour them, and
@@ -146,6 +147,7 @@ void far Update_Relations(void)
         }
     }
 }
+
 /*
  * Before diplomacy_wizard's proposal: if the player has an Alliance with a wizard it is at war with
  * (the last such, if several), it asks (Agree or Forget It) that the player break it.
@@ -190,6 +192,7 @@ int far Ask_Break_Alliance_With_Enemy(void)
     }
     return 1;
 }
+
 /*
  * Rolls diplomacy_wizard's answer to the player's proposal, by its mood, the two armies on its
  * fortress's landmass and an Alliance: difficulty is how much the proposal asks, interest_kind the
@@ -259,6 +262,7 @@ int far Roll_Proposal_Acceptance(int difficulty, int interest_kind)
     if (score < 0) return ANSWER_WANTS_GOLD;
     return ANSWER_ACCEPTS;
 }
+
 /* Returns the lowest of the player's treaty, exchange and peace interest with diplomacy_wizard
    (0 when debug_diplomacy is 3); below -100 the wizard will not talk with the player.
    Changed in CP 1.60 (W065DIPL): the peace interest is no longer counted. */
@@ -277,6 +281,7 @@ int far Lowest_Diplomacy_Interest(void)
         lowest = wizard_records[PLAYER_HUMAN].peace_interest[diplomacy_wizard];
     return lowest;
 }
+
 /* Keeps every wizard's treaty interest in every other within -200..120. */
 void far Clamp_Treaty_Interest(void)
 {
@@ -292,6 +297,7 @@ void far Clamp_Treaty_Interest(void)
         }
     }
 }
+
 /* wizard learns a spell given in diplomacy (traded, paid as tribute or incentive, or ceded to a
    threat); for the human player the diplomacy screen's buffers and pictures are then loaded again. */
 void far Learn_Diplomacy_Spell(int wizard, int spell)
@@ -299,6 +305,7 @@ void far Learn_Diplomacy_Spell(int wizard, int spell)
     Learn_Spell(wizard, spell, 0);
     if (wizard == human_player) Load_Diplomacy_Pictures();
 }
+
 /* A computer wizard allied with two computer wizards at war with each other breaks both
    alliances (only for allies numbered above it).
    Changed in CP 1.60 (W452DIPL): it does nothing and is no longer called. */
@@ -324,6 +331,7 @@ void far Break_Conflicting_Alliances(void)
         }
     }
 }
+
 /* Sets the treaty between two wizards both ways, ends
    their hostility, and clears both wizards' unit orders when the player is one of them. */
 void far Set_Treaty(int wizard, int other_wizard, int treaty)
@@ -337,6 +345,7 @@ void far Set_Treaty(int wizard, int other_wizard, int treaty)
         AI_Clear_Unit_Orders(other_wizard);
     }
 }
+
 /* Makes a peace treaty between two wizards: ends the war, improves their relations by 40,
    gives the player 8..13 turns of peace and ends their city spells on each other's cities.
    Changed in CP 1.60 (W066DIPL): peace treaty turns are set between two computer wizards too, not
@@ -368,6 +377,7 @@ void far Make_Peace_Treaty(int wizard, int other_wizard)
         AI_Clear_Unit_Orders(other_wizard);
     }
 }
+
 /* Lowers wizard's treaty, exchange and peace interest with other_wizard by 10 each,
    after a proposal, tribute or exchange.
    Changed in CP 1.60 (W405DIPL): it no longer lowers the peace interest, only the treaty and
@@ -378,6 +388,7 @@ void far Lower_Diplomacy_Interest(int wizard, int other_wizard)
     wizard_records[wizard].exchange_interest[other_wizard] -= 10;
     wizard_records[wizard].peace_interest[other_wizard] -= 10;
 }
+
 /*
  * Changes other_wizard's relations with wizard by change, for something wizard did, scaled by the
  * mood, personalities and treaty; for the player, the largest change queues the DIPLOMSG message
@@ -511,6 +522,7 @@ int far Change_Relations(int change, int wizard, int other_wizard, int message, 
         wizard_records[other_wizard].hostility[wizard] = HOSTILITY_NONE;
     wizard_records[other_wizard].hostility_timer = Roll_Die(10) + 15;
 }
+
 /* wizard declares war on enemy, breaking any treaty first: relations fall to -76..-100 and all
    interest in talks ends; a human player who had not met the other is due its greeting.
    Returns 0 when they are already at war.
@@ -546,6 +558,7 @@ int far Declare_War(int wizard, int enemy)
     wizard_records[enemy].hostility_timer = Roll_Die(10) + 15;
     wizard_records[wizard].hostility_timer = Roll_Die(10) + 15;
 }
+
 /*
  * wizard breaks its wizard pact or alliance with other_wizard: the treaty ends both ways, is
  * remembered as broken, relations sour and all interest in talks ends; returns 0 when the two
@@ -602,6 +615,7 @@ int far Break_Treaty(int wizard, int other_wizard)
     wizard_records[wizard].hostility_timer = Roll_Die(10) + 15;
     wizard_records[other_wizard].hostility_timer = Roll_Die(10) + 15;
 }
+
 /* Lists in tradable_spells up to ten spells giver knows and receiver lacks, costing receiver at
    least min_cost to research, with each one's cost to receiver; returns 0 if none, else nothing. */
 int far List_Exchange_Spells_And_Costs(int giver, int receiver, int min_cost)
@@ -624,6 +638,7 @@ int far List_Exchange_Spells_And_Costs(int giver, int receiver, int min_cost)
     for (i = 0; i < num_tradable_spells; i++)
         tradable_spell_costs[i] = Wizard_Research_Cost(receiver, tradable_spells[i]);
 }
+
 /*
  * The player offers diplomacy_wizard tribute: up to four gold amounts scaled to the wizard's own
  * gold (those the player cannot pay grayed out), or one of up to four spells; either raises its
@@ -753,6 +768,7 @@ void far Offer_Tribute(void)
         Show_Diplomacy_Reply(MESSAGE_TIRED_OF_TALKING, ANSWER_ACCEPTS);
     }
 }
+
 /*
  * The player's Exchange Spells: picks one of up to five spells diplomacy_wizard knows, then one of
  * theirs (up to four, worth at least as much to the wizard) to give; both learn. Giving the dearer
@@ -864,6 +880,7 @@ void far Exchange_Spells(void)
     if (wizard_records[PLAYER_HUMAN].exchange_interest[diplomacy_wizard] > 50)
         wizard_records[PLAYER_HUMAN].exchange_interest[diplomacy_wizard] = 50;
 }
+
 /* On making peace: ends every city spell either wizard has on the other's cities. */
 void far Remove_City_Spells_Between(int wizard_a, int wizard_b)
 {
@@ -890,4 +907,3 @@ void far Remove_City_Spells_Between(int wizard_a, int wizard_b)
         }
     }
 }
-

@@ -18,4 +18,3 @@ void far Empty_Loaded_Game_Hook(void)
 void far Empty_Main_Screen_Draw_Hook(void)
 {
 }
-

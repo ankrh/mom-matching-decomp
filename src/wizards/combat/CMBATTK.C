@@ -584,8 +584,8 @@ void far Animate_Ranged_Attack(int attacker, int target, int target_damage, int 
         sound = -1;
     if (target != NOT_A_UNIT)
         Start_Ranged_Attack_Missiles(battle_units[attacker].figures, battle_units[target].figures,
-            battle_units[attacker].x, battle_units[attacker].y,
-                  battle_units[target].x, battle_units[target].y, picture);
+            battle_units[attacker].x, battle_units[attacker].y, battle_units[target].x, battle_units[target].y,
+            picture);
     else
         Start_Ranged_Attack_Missiles(battle_units[attacker].figures, 1, battle_units[attacker].x,
             battle_units[attacker].y, x, y, picture);
@@ -1146,8 +1146,7 @@ void far Draw_Spell_Cast_Message(int caster, int spell)
            hero in its slot. The hero is looked up in the heroes of battle_units' owner, the side
            that controls it, not of its own wizard. Fixed in CP 1.60 (W719FIX). */
         strcpy(message_buffer,
-                  wizard_records[battle_units[caster].owner]
-                      .heroes[unit_list[battle_units[caster].unit_idx].hero_idx].name);
+            wizard_records[battle_units[caster].owner].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].name);
         strcat(message_buffer, " has cast ");
     } else {
         strcpy(message_buffer, "The ");
@@ -1234,4 +1233,3 @@ int far Get_Combat_Winner(void)
         return combat_attacker;
     return -1;
 }
-

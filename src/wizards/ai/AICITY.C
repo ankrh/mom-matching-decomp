@@ -439,4 +439,3 @@ int far Grand_Vizier_Choose_Production(int city)
     pick = Pick_By_Weight(weights, num_choices);
     city_list[city].producing = choices[pick];
 }
-

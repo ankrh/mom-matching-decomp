@@ -336,4 +336,3 @@ void far DOS_Print_String(char *message)
         int 0x21
     }
 }
-

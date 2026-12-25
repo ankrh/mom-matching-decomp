@@ -63,6 +63,7 @@ void far Run_Mirror_Screen(int wizard, int x1, int y1, int x2, int y2)
     Disable_Redraw_Routine();
     screen_transition = TRANSITION_DISSOLVE;
 }
+
 /*
  * Draws mirror_wizard's Mirror page (name; for another wizard their relations, treaty, personality
  * and objective; gold, mana, spell books, fame, retorts and heroes) and points the page's help
@@ -294,4 +295,3 @@ void far Load_Mirror_Pictures(void)
         }
     }
 }
-

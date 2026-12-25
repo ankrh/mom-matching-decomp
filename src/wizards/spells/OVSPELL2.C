@@ -50,7 +50,7 @@ int far Cast_Death_Wish(int player)
         in_reach[j] = 1;
     }
     for (i = 0; i < city_count; i++) {
-        passes = Spell_Passes_City_Defenses(SPELL_DEATH_WISH,i, player, 0);
+        passes = Spell_Passes_City_Defenses(SPELL_DEATH_WISH, i, player, 0);
         if (passes == 0) {
             List_City_Garrison(i, &num_garrison, garrison);
             for (j = 0; j < num_garrison; j++) {
@@ -617,7 +617,7 @@ int far Cast_Transmute(int player)
         while (done == 0 && ok == 1) {
             ok = Pick_Spell_Target(TARGET_SQUARE, &x, &y, &plane, &left, &top, "Transmute");
             if (ok == 1) {
-               
+
                 if ((square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_COAL ||
                     (square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_IRON_ORE ||
                     (square_terrain_specials[plane][y][x] & SPECIAL_MINERAL_MASK) == SPECIAL_SILVER_ORE ||

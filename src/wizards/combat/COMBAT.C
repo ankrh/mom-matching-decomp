@@ -278,8 +278,9 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                     input = 0;
                 }
             }
-            if ((battle_units[active_battle_unit].moves < 1 && battle_units[active_battle_unit].action != ACTION_DONE)
-                    || battle_units[active_battle_unit].status > BATTLE_ACTIVE) {
+            if ((battle_units[active_battle_unit].moves < 1
+                    && battle_units[active_battle_unit].action != ACTION_DONE)
+                || battle_units[active_battle_unit].status > BATTLE_ACTIVE) {
                 battle_units[active_battle_unit].moving = 0;
                 battle_units[active_battle_unit].moves = 0;
                 battle_units[active_battle_unit].action = ACTION_DONE;

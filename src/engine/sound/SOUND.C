@@ -244,8 +244,9 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
                 music_driver_description->io_port = music_io_default;
                 music_driver_description->irq = music_irq_default;
                 if (AIL_detect_device(music_driver_handle, music_driver_description->io_port,
-                    music_driver_description->irq, music_driver_description->dma_channel,
-                              music_driver_description->drq) == 0) {
+                        music_driver_description->irq, music_driver_description->dma_channel,
+                        music_driver_description->drq)
+                    == 0) {
                     AIL_shutdown(0L);
                     playback_mode = PLAY_NOTHING;
                     Quit_With_Sound_Error(SOUND_ERROR_MUSIC_SETTINGS);
@@ -272,8 +273,9 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
                 digi_driver_description->io_port = digi_io_default;
                 digi_driver_description->irq = digi_irq_default;
                 if (AIL_detect_device(digi_driver_handle, digi_driver_description->io_port,
-                    digi_driver_description->irq, digi_driver_description->dma_channel,
-                              digi_driver_description->drq) == 0) {
+                        digi_driver_description->irq, digi_driver_description->dma_channel,
+                        digi_driver_description->drq)
+                    == 0) {
                     AIL_shutdown(0L);
                     playback_mode = PLAY_NOTHING;
                     Quit_With_Sound_Error(SOUND_ERROR_DIGI_SETTINGS);
@@ -333,6 +335,7 @@ int far Init_Sound_Drivers(int music_drv, int mode, int music_io, int music_irq,
     }
     return 1;
 }
+
 /*
  * Plays the loaded LBX entry at segment entry_seg: music (ENTRY_MUSIC, XMIDI, with its
  * timbres from the FAT. file) only with playback_mode PLAY_MUSIC_AND_SOUNDS, a sound (ENTRY_SOUND, VOC) also
@@ -435,6 +438,7 @@ int far Play_Music_Or_Sound(int entry_seg)
         }
     }
 }
+
 /* Sets the loaded music's volume, percent (clamped to 0..100), at once; returns 0 if the
    sound is not started (the original returns no value otherwise). */
 int far Unused_Set_Music_Volume(int percent)
@@ -716,5 +720,3 @@ void far Quit_With_Sound_Error(int error)
     Quit_With_Message(msg);
 }
 #pragma option -a-
-
-

@@ -38,6 +38,7 @@ void far List_Combat_Enchantment_Icons(void)
         }
     }
 }
+
 /* 1 if the battle unit has a spell of its own to cast in combat, which gives it the Spell button:
    Healing, Fire Ball, Doombolt or Web Spell, Summon Demons uses left (ABILITY_SUMMON_DEMONS) or
    Caster 40; else 0. Caster 20 is not tested: the callers give either Caster the button by mana. */
@@ -314,6 +315,7 @@ int far Resolve_Fleeing_Units(int winner)
     }
     Build_Flee_Losses_Message(num_lost, lost_unit_types);
 }
+
 /* The city_list index of owner's city at square (x, y) of plane, or -1 if it has none there. */
 int far Find_Owned_City_At(int x, int y, int plane, int owner)
 {
@@ -327,6 +329,7 @@ int far Find_Owned_City_At(int x, int y, int plane, int owner)
     }
     return found;
 }
+
 /* Moves player_idx's fleeing battle units (BATTLE_FLED) out of combat onto square (x, y) of plane, as
    many as the group there has room for, setting their status to 0. On water without Wind Walking
    only those that can cross water go, and the rest as far as their ships carry them. 0, moving
@@ -446,6 +449,7 @@ int far Move_Unit_If_Room(int x, int y, int plane, int unit_idx, int num_units)
     unit_list[unit_idx].plane = plane;
     return 1;
 }
+
 /* While the player moves a battle unit: shows the active unit's square and the square under the
    pointer, and sets the cursor over the whole screen for what a click there would do; a wall section
    takes the ranged attack's, the panel and own units CURSOR_HAND. */
@@ -539,6 +543,7 @@ void far Set_Combat_Move_Cursor(void)
     combat_mouse_region->y2 = 199;
     Set_Mouse_Regions(1, combat_mouse_region);
 }
+
 /* The mouse cursor for the human's battle unit attacker_idx aiming at target_idx: the
    ranged attack's if it has a rock, missile or magical ranged attack and can see the target, else
    CURSOR_NOT_ALLOWED. An invisible target is seen with True Sight or when attacker_sees_invisible is set. */
@@ -574,6 +579,7 @@ int far Get_Ranged_Attack_Cursor(int attacker_idx, int target_idx)
         cursor = CURSOR_NOT_ALLOWED;
     return cursor;
 }
+
 /* Adds the combat screen's controls for the combat enchantments shown, up to 4 a side from
    first_attacker_enchantment_icon and first_defender_enchantment_icon on: the human player's at x 247, the
    other's at 8. */
@@ -586,18 +592,19 @@ void far Add_Combat_Enchantment_Controls(void)
     else
         x = 8;
     for (i = 0; i + first_attacker_enchantment_icon < num_attacker_enchantment_icons && i < 4; i++)
-        attacker_enchantment_controls[i] = Add_Picture_Area(x + i * 17, 179,
-            attacker_enchantment_icons[i + first_attacker_enchantment_icon][0], "",
-                              attacker_enchantment_icons[i + first_attacker_enchantment_icon][1]);
+        attacker_enchantment_controls[i] =
+            Add_Picture_Area(x + i * 17, 179, attacker_enchantment_icons[i + first_attacker_enchantment_icon][0], "",
+                attacker_enchantment_icons[i + first_attacker_enchantment_icon][1]);
     if (combat_defender == human_player)
         x = 247;
     else
         x = 8;
     for (i = 0; i + first_defender_enchantment_icon < num_defender_enchantment_icons && i < 4; i++)
-        defender_enchantment_controls[i] = Add_Picture_Area(x + i * 17, 179,
-            defender_enchantment_icons[i + first_defender_enchantment_icon][0], "",
-                              defender_enchantment_icons[i + first_defender_enchantment_icon][1]);
+        defender_enchantment_controls[i] =
+            Add_Picture_Area(x + i * 17, 179, defender_enchantment_icons[i + first_defender_enchantment_icon][0], "",
+                defender_enchantment_icons[i + first_defender_enchantment_icon][1]);
 }
+
 /* How the battle unit moves on the combat map, by its movement flags (a MOVE_KIND_ constant);
    a sailing unit with Forester or Mountaineer walks.
    Changed in CP 1.60 (W570FIX): a non-corporeal unit that does not fly moves as a flying unit does,
@@ -644,6 +651,7 @@ void far Add_Summoned_Battle_Unit(int owner, int unit_idx, int x, int y)
         }
     }
 }
+
 /* Loads unit_list[unit_idx] into battle unit battle_unit_idx as owner's, standing at (x, y), with a
    free set of figure pictures. */
 void far Load_Summoned_Battle_Unit(int battle_unit_idx, int owner, int unit_idx, int x, int y)
@@ -669,6 +677,7 @@ void far Load_Summoned_Battle_Unit(int battle_unit_idx, int owner, int unit_idx,
     battle_units[battle_unit_idx].moving = 0;
     battle_units[battle_unit_idx].action = ACTION_NONE;
 }
+
 /* Sets up the battle units at the start of a combat: the attacker's num_attackers units (unit_list
    indices) and the defender's at the combat square, the sides, their deployment and the wizards'
    combat skill (none while banished). Returns how many battle units the defender has.
@@ -784,6 +793,7 @@ int far Set_Up_Battle_Units(int num_attackers, int *attacker_units)
         wizard_records[combat_defender].combat_skill_left = 0;
     return num_defenders;
 }
+
 /* 1 if the battle unit's movement flags say it flies and neither Web nor Black Sleep holds it; else 0. */
 int far Battle_Unit_Has_Flying_Movement(int battle_unit_idx)
 {
@@ -794,6 +804,7 @@ int far Battle_Unit_Has_Flying_Movement(int battle_unit_idx)
     if (battle_units[battle_unit_idx].combat_spells & COMBAT_SPELL_BLACK_SLEEP) flying = 0;
     return flying;
 }
+
 /* 1 if the battle unit flies (Wind Walking, Flight, its unit type's or its own movement flags)
    and neither Web nor Black Sleep holds it; else 0. The second parameter is not used.
    Changed in CP 1.60 (W108FIX): Wind Walking no longer counts as flying in combat. */
@@ -814,6 +825,7 @@ int far Battle_Unit_Is_Flying(int battle_unit_idx, int unused)
     if (battle_units[battle_unit_idx].combat_spells & COMBAT_SPELL_BLACK_SLEEP) flying = 0;
     return flying;
 }
+
 /* 1 if battle unit attacker_idx can reach target_idx: always, unless the target flies and the
    attacker neither flies nor has a ranged attack of any kind; else 0. */
 int far Attacker_Can_Reach_Target(int attacker_idx, int target_idx)
@@ -834,6 +846,7 @@ int far Attacker_Can_Reach_Target(int attacker_idx, int target_idx)
         result = 1;
     return result;
 }
+
 /* Stops the sound playing and returns the battle unit's movement sound, loaded into world_data_space
    past its mark, which is undone at once: the sound stays there until the space is next filled. */
 int far Get_Battle_Unit_Move_Sound(int battle_unit_idx)
@@ -847,6 +860,7 @@ int far Get_Battle_Unit_Move_Sound(int battle_unit_idx)
     Undo_Space_To_Mark(world_data_space);
     return sound;
 }
+
 /* Gives combat back to the player when they stop Auto: turns auto_combat off, makes their next
    battle unit that can move the active one and fills combat_grid for it. */
 void far End_Auto_Combat(void)
@@ -855,6 +869,7 @@ void far End_Auto_Combat(void)
     Activate_Next_Battle_Unit(human_player);
     Fill_Combat_Grid();
 }
+
 /* Writes into message_buffer "While fleeing you lost: " and how many of each unit type (up to 9 kinds) in the
    count entries of unit_types_lost, e.g. "... 2 Spearmen and 1 Priest."; "" if count < 1. */
 void far Build_Flee_Losses_Message(int count, int *unit_types_lost)
@@ -904,8 +919,3 @@ void far Build_Flee_Losses_Message(int count, int *unit_types_lost)
     } else
         strcpy(message_buffer, "");
 }
-
-
-
-
-

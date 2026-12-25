@@ -233,4 +233,3 @@ next_char:
 end_of_text:
     asm pop ds
 }
-

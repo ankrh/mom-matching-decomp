@@ -173,8 +173,8 @@ void far Draw_Group_List(void)
         stat_y = row_y + 7;
         stats[0] = battle_unit->melee;
         if (battle_unit->ranged_attack_type != RANGED_NONE
-            && (battle_unit->ranged_attack_type / 10 == RANGED_KIND_ROCKS ||
-            battle_unit->ranged_attack_type / 10 == RANGED_KIND_MISSILES
+            && (battle_unit->ranged_attack_type / 10 == RANGED_KIND_ROCKS
+                || battle_unit->ranged_attack_type / 10 == RANGED_KIND_MISSILES
                 || battle_unit->ranged_attack_type / 10 == RANGED_KIND_MAGIC))
             stats[1] = battle_unit->range;
         else
@@ -252,4 +252,3 @@ void far Add_Group_List_Controls(int pick_unit)
     }
     group_list_escape_control = Add_Click_Area(0, 0, 319, 199, "\033", -1);
 }
-

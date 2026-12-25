@@ -588,4 +588,3 @@ int far Square_Next_To_Ocean_Or_Shore(int x, int y, int plane)
         return 1;
     return 0;
 }
-

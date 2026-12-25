@@ -1668,8 +1668,8 @@ void far Draw_Custom_Picks_Screen(void)
         x += 8;
     }
     for (i = 0; i < wizard_records[PLAYER_HUMAN].spell_books[REALM_SORCERY]; i++) {
-        Draw_Picture(i * 8 + 197, 153, new_game_book_pictures[sorcery_book_variants[i]
-            + PRESET_SORCERY * BOOK_PICTURES]);
+        Draw_Picture(i * 8 + 197, 153,
+            new_game_book_pictures[sorcery_book_variants[i] + PRESET_SORCERY * BOOK_PICTURES]);
         Draw_Picture(x, 135, new_game_book_pictures[portrait_book_variants[i] + PRESET_SORCERY * BOOK_PICTURES]);
         x += 8;
     }
@@ -2595,4 +2595,3 @@ void far Show_Back_Page(void)
 {
     Draw_Controls_And_Flip();
 }
-

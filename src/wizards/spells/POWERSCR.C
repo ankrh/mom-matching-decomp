@@ -291,8 +291,8 @@ int far Run_Combat_Additional_Power(int spell, int slot, int caster)
             max_additional_power = wizard_records[PLAYER_HUMAN].combat_skill_left * (x + 100L) / 100;
         }
         while (max_additional_power + spell_data[spell].cost
-               - (int)((max_additional_power + (long)spell_data[spell].cost) * x / 100)
-                   > wizard_records[PLAYER_HUMAN].combat_skill_left) {
+                - (int)((max_additional_power + (long)spell_data[spell].cost) * x / 100)
+            > wizard_records[PLAYER_HUMAN].combat_skill_left) {
             max_additional_power--;
         }
         x = Combat_Cost_Multiplier(PLAYER_HUMAN);
@@ -372,8 +372,7 @@ void far Load_Disjunction_Screen(int spell)
     Draw_Clipped_Picture(left, top + (num_players - 2) * 46 - 138, spell_screen_picture);
     if (top > 0) {
         VGA_Draw_Line(left, top - 1, left + 208, top - 1, 1);
-        VGA_Draw_Line(left, top + (num_players - 2) * 46 + 62, left + 208,
-                  top + (num_players - 2) * 46 + 62, 1);
+        VGA_Draw_Line(left, top + (num_players - 2) * 46 + 62, left + 208, top + (num_players - 2) * 46 + 62, 1);
     }
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
@@ -462,8 +461,8 @@ void far Draw_Disjunction_Screen(void)
                 }
                 Set_Font(2, 1, 0, 0);
                 Set_Text_Background_Color(0xBA);
-                Far_String_Copy(name, 0, spell_data[wizard_enchantments[wizard - 1][line
-                    + enchantment_list_scroll[wizard - 1]]].name);
+                Far_String_Copy(name, 0,
+                    spell_data[wizard_enchantments[wizard - 1][line + enchantment_list_scroll[wizard - 1]]].name);
                 Draw_String(row_x, row_y + line * 13, name);
             }
         }
@@ -613,6 +612,7 @@ int far Run_Disjunction_Screen(int spell, int player)
        in AX; it reads ok only for Nature's Wrath after a Chaos or Death spell, and Disjunction is
        Arcane, Disjunction True and Spell Binding Sorcery */
 }
+
 /*
  * Resolves the human player's Spell Binding on the enchantment at line (3 * (wizard - 1) + its
  * row on screen) of wizard's list: on success it becomes player's; then shows it on the screen.
@@ -764,4 +764,3 @@ void far Apply_Disjunction(int line, int player, int spell, int wizard)
     spell_screen_detail = 1;
     Wait_For_Input();
 }
-

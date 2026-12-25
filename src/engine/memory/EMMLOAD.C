@@ -76,6 +76,7 @@ void far Init_EMM(void)
         Quit_With_Message(buf);
     }
 }
+
 /* Loads LBX file name into EMM under a handle that is not reserved (kind 0), via Load_LBX_File_To_EMM. */
 void far Unused_Load_LBX_To_EMM(char *name)
 {
@@ -87,6 +88,7 @@ void far Load_LBX_To_Reserved_EMM(char *name)
 {
     Load_LBX_File_To_EMM(name, 1);
 }
+
 /*
  * Loads LBX file name whole into EMM under a handle of its name, reserved (1) or not (0); quits if it
  * is already there, or if reserved EMM is short. Returns the handle, or 0 if unreserved EMM is short.
@@ -168,6 +170,7 @@ int far Load_LBX_File_To_EMM(char *name, int reserved)
        or quits, and the game holds far fewer than 40 handles. */
     return handle;
 }
+
 /* Loads entry of LBX file name into unreserved EMM under its own handle, named emm_name.
    Changed in CP 1.60 (W816OPT): in WIZARDS.EXE its bytes hold part of Allocate_Game_Data's new
    code. */
@@ -175,6 +178,7 @@ void far Unused_Load_Entry_To_EMM(char *name, int entry, char *emm_name)
 {
     Load_Entry_To_EMM_By_Header(name, entry, 0, emm_name);
 }
+
 /* Loads entry of LBX file name, counted in the file's second header, into unreserved EMM under
    its own handle, named emm_name.
    Changed in CP 1.60 (W816OPT): in WIZARDS.EXE its bytes hold part of Allocate_Game_Data's new
@@ -183,6 +187,7 @@ void far Unused_Load_2nd_Hdr_Entry_To_EMM(char *name, int entry, char *emm_name)
 {
     Load_Entry_To_EMM_By_Header(name, entry, 1, emm_name);
 }
+
 /*
  * Loads entry of LBX file name, counted in its first or second header, into unreserved EMM under its
  * own handle, named emm_name; quits if that name is already in EMM or EMM is short.
@@ -249,18 +254,21 @@ void far Load_Entry_To_EMM_By_Header(char *name, int entry, int second_header, c
         }
     }
 }
+
 /* Loads at most max_size bytes of entry of LBX file name, from byte skip on, into EMM under its
    own handle, named emm_name. */
 void far Unused_Load_Entry_Part_To_EMM(char *name, int entry, char *emm_name, long skip, long max_size)
 {
     Load_Entry_Part_To_EMM_By_Header(name, entry, 0, emm_name, skip, max_size);
 }
+
 /* Loads at most max_size bytes of entry of LBX file name, counted in the file's second header, from
    byte skip on, into EMM under its own handle, named emm_name. */
 void far Unused_Load_2nd_Hdr_Part_To_EMM(char *name, int entry, char *emm_name, long skip, long max_size)
 {
     Load_Entry_Part_To_EMM_By_Header(name, entry, 1, emm_name, skip, max_size);
 }
+
 /*
  * Loads at most max_size bytes of entry of LBX file name, counted in its first or second header, from
  * byte skip on, into EMM under its own handle, named emm_name; quits if that name is already in EMM,
@@ -336,6 +344,7 @@ void far Load_Entry_Part_To_EMM_By_Header(char *name, int entry, int second_head
         }
     }
 }
+
 /*
  * Loads entry of LBX file name, if it is in EMM, counted in its first or second header, into new
  * space, space seg or the end of space seg (mode, a LOAD_ constant); returns the segment, or 0. A picture in
@@ -429,6 +438,7 @@ int far Load_EMM_LBX_Entry(char *name, int entry, unsigned seg, int mode, int se
     }
     return result;
 }
+
 /*
  * Loads the 16-byte header of picture entry of LBX file name, in reserved EMM under handle, into one
  * new paragraph, paragraph of space seg or paragraph at its end (mode, a LOAD_ constant), and points it at the
@@ -487,6 +497,7 @@ int far Load_Reserved_EMM_Picture(int handle, char *name, int entry, unsigned se
     Far_Poke_Word(result, PIC_EMM_OFFSET, page_offset);
     return result;
 }
+
 /*
  * Loads records first..first+count-1 of entry of LBX file name, if it is loaded into EMM, into new
  * space, space seg or the end of space seg (mode, a LOAD_ constant); returns the segment, or 0 if it is not in
@@ -574,6 +585,7 @@ int far Load_EMM_LBX_Records(char *name, int entry, unsigned seg, int mode, int 
     }
     return result;
 }
+
 /* Reads records first..first+count-1 of entry of LBX file name, if it is loaded into EMM, into
    the near buffer buf in one read; returns -1, or 0 if it is not in EMM or the entry, record size
    or count does not fit. */
@@ -635,6 +647,7 @@ int far Find_EMM_Handle(char *name)
     }
     return handle;
 }
+
 /* Releases every EMM handle the game holds, and the overlay's, as the game exits. */
 void far Release_EMM_Handles(void)
 {
@@ -647,6 +660,7 @@ void far Release_EMM_Handles(void)
         EMM_Release_Handle(emm_overlay_handle);
     }
 }
+
 /* Releases the reserved EMM handles, before another of the game's programs runs; the LBX files
    loaded unreserved stay in EMM for it. */
 void far Release_Reserved_EMM(void)
@@ -659,6 +673,7 @@ void far Release_Reserved_EMM(void)
         }
     }
 }
+
 /* Takes LBX file name out of EMM, if it is loaded there and is on disk, giving a reserved handle's
    pages back to the reserved EMM. */
 void far Unused_Unload_LBX_From_EMM(char *name)
@@ -797,6 +812,7 @@ void far Unused_Save_Buffer_To_VGA_File(char *buf, unsigned count)
     asm mov data_seg, ax
     EMM_Write((unsigned)buf, data_seg, 0x10000L, count, vga_file_handle);
 }
+
 /* Restores count bytes of the near buffer buf from VGAFILEH's fifth 16K page, as
    Unused_Save_Buffer_To_VGA_File saved them. Changed in CP 1.60 (W816OPT): in WIZARDS.EXE its bytes hold
    part of Allocate_Game_Data's new code. */
@@ -809,6 +825,7 @@ void far Unused_Load_Buffer_From_VGA_File(char *buf, unsigned count)
     asm mov data_seg, ax
     EMM_Read(buf, data_seg, 0x10000L, count, vga_file_handle);
 }
+
 /* Maps EMMDATAH's four 16K pages into the page frame, where the blocks Allocate_First_EMM_Block allocates live. */
 void far Map_EMM_Data(void)
 {
@@ -944,6 +961,7 @@ void far Set_Required_EMM(int kb)
 {
     emm_required_kb = kb;
 }
+
 /* Writes the "not enough expanded memory" message, with emm_required_kb, into buf. */
 void far Required_EMM_Message(char *buf)
 {
@@ -954,4 +972,3 @@ void far Required_EMM_Message(char *buf)
     strcat(buf, text);
     strcat(buf, "K of expanded memory.");
 }
-

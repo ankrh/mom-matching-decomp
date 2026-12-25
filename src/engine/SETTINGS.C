@@ -314,7 +314,6 @@ void far Reset_Settings_And_Hall_Of_Fame(void)
 /* Sets the settings screen's help: its 21 regions from HLPENTRY.LBX entry 34. */
 void far Set_Settings_Screen_Help(void)
 {
-    Load_LBX_Records_To_Buffer("hlpentry.lbx", HELP_SETTINGS,help_regions, 0, 21, sizeof(struct Help_Region));
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", HELP_SETTINGS, help_regions, 0, 21, sizeof(struct Help_Region));
     Set_Help_Regions(help_regions, 21);
 }
-

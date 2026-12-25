@@ -91,16 +91,13 @@ int far AI_Pick_Research_Spell(int player)
                 weights[i] /= 10;
             if (known_groups[ai_group] == 0
                 && (ai_group == SPELL_GROUP_COMBAT_ATTACK_1 || ai_group == SPELL_GROUP_COMBAT_ATTACK_2
-                || ai_group == SPELL_GROUP_COMBAT_ATTACK_3 || ai_group == SPELL_GROUP_COMBAT_ATTACK_4
-                    || ai_group == SPELL_GROUP_COMBAT_ENCHANTMENT_1
-                    || ai_group == SPELL_GROUP_COMBAT_ENCHANTMENT_2
-                    || ai_group == SPELL_GROUP_COMBAT_ENCHANTMENT_3
-                    || ai_group == SPELL_GROUP_COMBAT_ENCHANTMENT_4
+                    || ai_group == SPELL_GROUP_COMBAT_ATTACK_3 || ai_group == SPELL_GROUP_COMBAT_ATTACK_4
+                    || ai_group == SPELL_GROUP_COMBAT_ENCHANTMENT_1 || ai_group == SPELL_GROUP_COMBAT_ENCHANTMENT_2
+                    || ai_group == SPELL_GROUP_COMBAT_ENCHANTMENT_3 || ai_group == SPELL_GROUP_COMBAT_ENCHANTMENT_4
                     || ai_group == SPELL_GROUP_COMBAT_SPECIAL_1 || ai_group == SPELL_GROUP_COMBAT_SPECIAL_2
                     || ai_group == SPELL_GROUP_COMBAT_SPECIAL_3 || ai_group == SPELL_GROUP_COMBAT_SPECIAL_4
                     || ai_group == SPELL_GROUP_COMBAT_SUMMONING_1 || ai_group == SPELL_GROUP_COMBAT_SUMMONING_2
-                    || ai_group == SPELL_GROUP_COMBAT_SUMMONING_3
-                    || ai_group == SPELL_GROUP_COMBAT_SUMMONING_4))
+                    || ai_group == SPELL_GROUP_COMBAT_SUMMONING_3 || ai_group == SPELL_GROUP_COMBAT_SUMMONING_4))
                 weights[i] /= 5;
         }
         if (wizard_records[player].objective == OBJECTIVE_MILITARIST
@@ -222,6 +219,7 @@ void far AI_Pick_Overland_Spell(int player)
         spell = SPELL_NONE;
     Start_Casting_Overland_Spell(player, spell, slot);
 }
+
 /*
  * A computer wizard picks by weighted chance the kind of overland spell to cast this turn, as AI_Pick_Overland_Spell
  * goes on; returns an AI_SPELL_KIND_ constant.
@@ -440,8 +438,10 @@ int far AI_Pick_Spell_Kind(int player)
             || wizard_records[player].historian[SPELL_GROUP_GREAT_UNSUMMONING] == 1
             || ai_known_spell_groups[SPELL_GROUP_DEATH_WISH] == 1
             || ai_known_spell_groups[SPELL_GROUP_AGAINST_WIZARD] == 1)
-            kind_weights[AI_SPELL_KIND_HOSTILE] = (hostile_weights[wizard_records[player].target_wizard_idx]
-                               + personality_hostility_bonus[wizard_records[player].personality]) / 4;
+            kind_weights[AI_SPELL_KIND_HOSTILE] =
+                (hostile_weights[wizard_records[player].target_wizard_idx]
+                    + personality_hostility_bonus[wizard_records[player].personality])
+                    / 4;
     }
     if (kind_weights[AI_SPELL_KIND_HOSTILE] < 0)
         kind_weights[AI_SPELL_KIND_HOSTILE] = 0;
@@ -628,6 +628,7 @@ void far AI_List_Known_Spells(int player)
             }
         }
 }
+
 /*
  * A computer wizard picks the summoning to cast among those it knows, by weighted chance, the dearer
  * creatures likelier; also Floating Island, a spirit to meld with nodes, the hero spells, Enchant
@@ -883,6 +884,7 @@ int far AI_Pick_Summoning_Spell(int player)
     }
     return SPELL_NONE;
 }
+
 /*
  * The computer wizard's choice of a spell for its own units (most of them unit enchantments) or
  * Enchant Road to cast, by fixed weights among those it knows, lowered for realms an Enchantment
@@ -1134,6 +1136,7 @@ int far AI_Pick_Opposing_Enchantment(int player)
     }
     return SPELL_NONE;
 }
+
 /*
  * The computer wizard's choice of an Enchantment it lacks, or of Great Unsummoning, Spell Binding
  * or Death Wish, weighted by cost, lowered for realms an Enchantment hinders; returns the spell
@@ -1254,6 +1257,7 @@ int far AI_Pick_Enchantment(int player)
     }
     return SPELL_NONE;
 }
+
 /*
  * The computer wizard's choice of a spell against another wizard's cities, nodes, units or mana,
  * weighted by cost; the city spells, Corruption, Raise Volcano and Warp Node only once it knows
@@ -1374,6 +1378,7 @@ int far AI_Pick_Hostile_Spell(int player)
     }
     return SPELL_NONE;
 }
+
 /*
  * The computer wizard's choice of a spell on its own cities or lands (a city enchantment, Move
  * Fortress, Transmute or Change Terrain) among those it knows that have a target now, by fixed or
@@ -1510,6 +1515,7 @@ int far AI_Life_Spells_Opposed(void)
             return 1;
     return 0;
 }
+
 /* Returns 1 if any wizard has Tranquility or Nature's Wrath, which hinder Chaos spells, else 0. */
 int far AI_Chaos_Spells_Opposed(void)
 {
@@ -1537,6 +1543,7 @@ int far AI_Death_Spells_Opposed(void)
     }
     return 0;
 }
+
 /* Returns 1 if any wizard has Evil Omens, which hinders Nature spells, else 0 (as AI_Life_Spells_Opposed).
    Changed in CP 1.60 (W441AI, W527AI): its bytes hold part of AI_Pick_Enemy_Land_Square's new
    code. */
@@ -1763,6 +1770,7 @@ int far AI_Find_Flying_Fortress_City(int player, int *city)
     *city = result;
     return 1;
 }
+
 /* Earth Gate's target: stores in *city the player's most valuable city without Earth Gate and
    returns 1; returns 0 if there is none. */
 int far AI_Find_Earth_Gate_City(int player, int *city)
@@ -1784,6 +1792,7 @@ int far AI_Find_Earth_Gate_City(int player, int *city)
     *city = best_city;
     return 1;
 }
+
 /* Gaia's Blessing's target: stores in *city the player's most valuable city without Gaia's
    Blessing and returns 1; returns 0 if there is none. */
 int far AI_Find_Gaias_Blessing_City(int player, int *city)
@@ -1805,6 +1814,7 @@ int far AI_Find_Gaias_Blessing_City(int player, int *city)
     *city = best_city;
     return 1;
 }
+
 /* Wall of Fire's target: stores in *city the player's most valuable city without Wall of Fire and
    returns 1; returns 0 if there is none. */
 int far AI_Find_Wall_Of_Fire_City(int player, int *city)
@@ -1826,6 +1836,7 @@ int far AI_Find_Wall_Of_Fire_City(int player, int *city)
     *city = best_city;
     return 1;
 }
+
 /* Wall of Darkness's target: stores in *city the player's most valuable city without Wall of
    Darkness and returns 1; returns 0 if there is none. */
 int far AI_Find_Wall_Of_Darkness_City(int player, int *city)
@@ -2358,6 +2369,7 @@ int far Wizard_Knows_Any_City(int player)
             return 1;
     return 0;
 }
+
 /*
  * The computer player's target unit for a unit spell: passes the spell's
  * enchantment bit and limits to AI_Pick_Unit_Enchantment_Target, which stores the unit in *unit.
@@ -2532,6 +2544,7 @@ int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *u
     *unit = best;
     return 1;
 }
+
 /*
  * The computer wizard's Warp Node target: picks the human player one time in 2, else
  * another wizard, stores in *node that wizard's most powerful node that is already warped (see the
@@ -2570,6 +2583,7 @@ int far AI_Pick_Warp_Node_Target(int *node, int spell)
     *node = best_node;
     return 1;
 }
+
 /*
  * The computer player's target for Spell Binding, Disjunction or Disjunction True: weighs each other
  * wizard's Enchantments by the player's realms and stores the wizard and enchantment index with the
@@ -2816,6 +2830,7 @@ int far AI_Pick_Square_Spell_Target(int target_kind, int *out_x, int *out_y, int
         AI_Quit_Spell_Not_Found(spell);
     unused_kind = target_kind;
 }
+
 /* The computer wizard's Ice Storm, Fire Storm, Black Wind or Stasis target: stores the square of the
    strongest enemy group within 2 squares of one of owner's cities (3 with City Walls, 5 with an
    Oracle) or units, and returns 1; else 0. */
@@ -2885,6 +2900,7 @@ int far AI_Pick_Enemy_Group_Square(int owner, int *out_x, int *out_y, int *out_p
     *out_plane = best_plane;
     return 1;
 }
+
 /*
  * The computer wizard's Floating Island target: picks one of owner's cities at random (up to 200
  * tries), then looks along the four straight lines from it, 0 to 9 squares out, for a square that
@@ -2970,6 +2986,7 @@ int far AI_Pick_Floating_Island_Square(int owner, int *out_x, int *out_y, int *o
     *out_plane = plane;
     return 1;
 }
+
 /* The computer wizard's Enchant Road target: of the cities its units stand in, the one with the
    strongest garrison (ai_city_own_strength) that has a road but no enchanted road; stores its square
    and returns 1, else 0. owner is copied but unused. */
@@ -3020,6 +3037,7 @@ int far AI_Pick_Enchant_Road_Square(int owner, int *out_x, int *out_y, int *out_
     *out_plane = city_list[best].plane;
     return 1;
 }
+
 /*
  * The computer wizard's Disenchant True or Disenchant Area target: one time in 2 a human player's
  * city with Flying Fortress, else owner's most powerful warped node, else owner's most
@@ -3061,7 +3079,7 @@ int far AI_Pick_Disenchant_Square(int owner, int *out_x, int *out_y, int *out_pl
     for (i = 0; i < city_count; i++)
         if (city_list[i].owner == owner
             && (city_list[i].city_spells[CITY_SPELL_CURSED_LANDS] != 0
-            || city_list[i].city_spells[CITY_SPELL_FAMINE] != 0
+                || city_list[i].city_spells[CITY_SPELL_FAMINE] != 0
                 || city_list[i].city_spells[CITY_SPELL_CHAOS_RIFT] != 0
                 || city_list[i].city_spells[CITY_SPELL_EVIL_PRESENCE] != 0)
             && ai_city_own_value[i] > max) {
@@ -3176,6 +3194,7 @@ int far AI_Pick_Enemy_Land_Square(int owner, int *out_x, int *out_y, int *out_pl
     }
     return 0;
 }
+
 /*
  * Never called: as AI_Pick_Enemy_Land_Square does for Raise Volcano, but allowing rivers. Stores a land square near
  * the most valuable enemy city owner knows of that is no volcano, mountain, hills or node and has no
@@ -3286,6 +3305,7 @@ int far AI_Pick_Plane_Shift_Square(int i, int *out_x, int *out_y, int *out_plane
     *out_plane = ai_own_groups[best].plane;
     return 1;
 }
+
 /* The computer wizard's Nature's Cures target: stores the square of owner's most damaged unit and
    returns 1; returns 0 if none of its units is damaged. */
 int far AI_Pick_Natures_Cures_Square(int owner, int *out_x, int *out_y, int *out_plane)
@@ -3313,6 +3333,7 @@ int far AI_Pick_Natures_Cures_Square(int owner, int *out_x, int *out_y, int *out
     *out_plane = unit_list[best].plane;
     return 1;
 }
+
 /*
  * The computer player's target wizard for Drain Power, Subversion, Cruel Unminding or Spell Blast:
  * one of the wizards it is hostile to (the first in its list one time in 2), stored in *wizard.
@@ -3338,12 +3359,14 @@ int far AI_Pick_Wizard_Spell_Target(int *wizard, int spell, int player)
     } else
         AI_Quit_Spell_Not_Found(spell);
 }
+
 /* The computer player's Spell Ward target, with its arguments in the order of the other spell
    target pickers: as AI_Pick_Spell_Ward_City, the city in *city and the ward's realm in *realm. */
 int far AI_Pick_Spell_Ward_Target(int *city, int *realm, int player)
 {
     return AI_Pick_Spell_Ward_City(player, city, realm);
 }
+
 /* Whether owner has more cities on Myrror than the human player: 1 if so, else 0. */
 int far More_Myrror_Cities_Than_Human(int owner)
 {
@@ -3375,6 +3398,7 @@ int far More_Myrror_Cities_Than_Human(int owner)
         return 1;
     return 0;
 }
+
 /* Whether square x, y of plane takes a Floating Island: 1 for ocean and shore tiles (square_terrain
    mod NUM_TERRAINS, as Square_Is_Ocean_Or_Shore), save lakes and their river mouths; else 0. */
 int far Square_Takes_Floating_Island(int x, int y, int plane)
@@ -3520,17 +3544,3 @@ int far Summoning_Circle_At_Fortress(int owner)
     else
         return 1;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-

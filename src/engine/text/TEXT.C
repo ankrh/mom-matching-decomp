@@ -1348,4 +1348,3 @@ void far Unused_Draw_Far_Str_Justify_Bmp(int x, int y, void far *text, int width
     Far_String_Copy(near_buffer, 0, text);
     Draw_Justified_String_To_Bitmap(x, y, near_buffer, width, bitmap_seg);
 }
-

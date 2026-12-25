@@ -145,4 +145,3 @@ void far Unused_Update_Wizard_Cities(int wizard)
         }
     }
 }
-

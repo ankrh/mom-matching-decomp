@@ -169,6 +169,7 @@ void far String_To_Upper(char *str)
         if (str[i] >= 'a' && str[i] <= 'z')
             str[i] += 'A' - 'a';
 }
+
 /* Lower-cases the string str in place, ASCII letters only. */
 void far Unused_String_To_Lower(char *str)
 {
@@ -881,4 +882,3 @@ same:
     asm pop es
     asm pop ds
 }
-

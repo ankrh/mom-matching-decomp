@@ -625,6 +625,7 @@ void far Unused_Start_Recording(void)
         recorder_mode = 1;
     }
 }
+
 /* Starts playing back the recording from its start, if Unused_Init_Recorder set up a recorder buffer. Nothing
    calls it. */
 void far Unused_Start_Playback(void)
@@ -635,12 +636,14 @@ void far Unused_Start_Playback(void)
         recorder_mode = -1;
     }
 }
+
 /* Stops recording or playing back. Nothing calls it. */
 void far Unused_Stop_Record_Or_Playback(void)
 {
     recorder_mode = 0;
     Stop_Recorder();
 }
+
 /* Sets up the recorder with a buffer of max_entries entries (4 bytes each), so that recordings can be
    made and played back; setting is kept in unused_recorder_setting, which nothing reads. Nothing calls it. */
 void far Unused_Init_Recorder(int max_entries, int setting)
@@ -650,6 +653,7 @@ void far Unused_Init_Recorder(int max_entries, int setting)
     unused_recorder_setting = setting;
     recorder_max_entries = max_entries;
 }
+
 /* Loads a recording from file_name into the recorder buffer (4 bytes an entry), finds its end, and
    leaves the recorder idle. Nothing calls it. */
 void far Unused_Load_Recording(char *file_name)
@@ -665,6 +669,7 @@ void far Unused_Load_Recording(char *file_name)
         recorder_mode = 0;
     }
 }
+
 /* Saves the whole recorder buffer (4 bytes an entry) to file_name and leaves the recorder idle. Nothing
    calls it. */
 void far Unused_Save_Recording(char *file_name)
@@ -678,6 +683,7 @@ void far Unused_Save_Recording(char *file_name)
         recorder_mode = 0;
     }
 }
+
 /* Stops Esc and a right-click from cancelling a screen with a mouse (Get_Mouse_Input returning -1):
    Esc then goes on to a screen's Esc hotkey, and a right-click picks the control under it, negated.
    Lasts until Unused_Enable_Cancel or Init_Input. */
@@ -685,22 +691,26 @@ void far Disable_Cancel(void)
 {
     cancel_disabled = 1;
 }
+
 /* Lets Esc and a right-click cancel a screen again (Get_Mouse_Input returns -1 for them). Nothing calls it. */
 void far Unused_Enable_Cancel(void)
 {
     cancel_disabled = 0;
 }
+
 /* Makes Get_Mouse_Input return a control as soon as it is pressed, without waiting for its release.
    Nothing calls it. */
 void far Unused_Enable_Return_On_Press(void)
 {
     return_on_press = 1;
 }
+
 /* Makes Get_Mouse_Input wait again for a pressed control's release. Nothing calls it. */
 void far Unused_Disable_Return_On_Press(void)
 {
     return_on_press = 0;
 }
+
 /* Makes a right-click inside one of the count regions show that region's help (Show_Help_At_Pointer);
    the regions are kept by address, not copied. */
 void far Set_Help_Regions(struct Help_Region *regions, int count)
@@ -709,6 +719,7 @@ void far Set_Help_Regions(struct Help_Region *regions, int count)
     help_regions_on = 1;
     help_region_count = count;
 }
+
 /* Removes the help regions Set_Help_Regions set, so that a right-click shows no help. */
 void far Clear_Help_Regions(void)
 {
@@ -716,6 +727,7 @@ void far Clear_Help_Regions(void)
     help_region_count = 0;
     cur_help_regions = 0;
 }
+
 /* Shows the help of the first help region (Set_Help_Regions) under the pointer that has help, for a
    right-click (Get_Mouse_Input). Returns 0 if it showed one, 1 if there was none. */
 int far Show_Help_At_Pointer(void)
@@ -745,6 +757,7 @@ int far Show_Help_At_Pointer(void)
     }
     return 1;
 }
+
 /* Returns the width in pixels of control |control| (as Get_Mouse_Input returns it, negated for a
    right-click); 0 if there is no such control. Nothing calls it. */
 int far Unused_Get_Control_Width(int control)
@@ -756,6 +769,7 @@ int far Unused_Get_Control_Width(int control)
     width = control_table[control].x2 - control_table[control].x1 + 1;
     return width;
 }
+
 /* Returns the height in pixels of control |control|; 0 if there is no such control. Nothing calls it. */
 int far Unused_Get_Control_Height(int control)
 {
@@ -766,28 +780,33 @@ int far Unused_Get_Control_Height(int control)
     height = control_table[control].y2 - control_table[control].y1 + 1;
     return height;
 }
+
 /* Returns the pointer x of the last click on a control with a mouse (click_x). Nothing calls it. */
 int far Unused_Get_Click_X(void)
 {
     return click_x;
 }
+
 /* Returns the pointer y of the last click on a control with a mouse (click_y). Nothing calls it. */
 int far Unused_Get_Click_Y(void)
 {
     return click_y;
 }
+
 /* Returns the mouse buttons of the last click on a control (a CLICK_ constant).
    Nothing calls it. */
 int far Unused_Get_Click_Button(void)
 {
     return click_button;
 }
+
 /* Returns the control held pressed under the pointer (pressed_control), 0 for none, so that a
    screen's redraw routine can draw it pressed. */
 int far Get_Pressed_Control(void)
 {
     return pressed_control;
 }
+
 /* Without a mouse, Get_Input's input: handles one key on the screen's controls, as Get_Mouse_Input does
    for the mouse. Returns the control picked (a set-value area's value), -1 for Esc, 0 for none. */
 int far Get_Keyboard_Input(void)
@@ -1376,6 +1395,7 @@ int far Find_Control_In_Direction(int dir_x, int dir_y, int from_control, int x,
     }
     return nearest;
 }
+
 /* Without a mouse, moves the keyboard pointer to the center of the control, if that is on the screen. */
 void far Move_Pointer_To_Control(int control)
 {
@@ -1399,6 +1419,7 @@ void far Move_Pointer_To_Control(int control)
         }
     }
 }
+
 /* Returns the first control whose rectangle holds the pointer's hot spot (setting the cursor shape
    for the point and cursor_hotspot), 0 for none. */
 int far Find_Control_At_Pointer(void)
@@ -1430,6 +1451,7 @@ int far Find_Control_At_Pointer(void)
     }
     return found;
 }
+
 /* Returns the control under the pointer, as a screen's redraw shows it hovered: a set-value area
    stores its value and gives its return value, a list entry that cannot be selected gives 0, and a
    grid stores the cell under the pointer (unless a grid is highlighted). */
@@ -1462,6 +1484,7 @@ int far Get_Hovered_Control(void)
         return control;
     }
 }
+
 /* Waits for a key and returns the game's code for it (Read_Game_Key). */
 int far Unused_Wait_For_Key(void)
 {
@@ -1469,6 +1492,7 @@ int far Unused_Wait_For_Key(void)
     }
     return Read_Game_Key();
 }
+
 /* Throws away pending input: forgets the pressed control, reads away every waiting key and, with a
    mouse, redraws the screen until the buttons are released and drops the click.
    Changed in CP 1.60 (W641FIX): while a mouse button is held it waits without redrawing the
@@ -1670,6 +1694,7 @@ int far Move_To_Control_In_Direction(char direction)
     }
     return control;
 }
+
 /* Lets the player edit text entry control `control` in place (arrows, Backspace, Del, typing up to
    its max_len characters and its width) until Enter, Esc or a click, and stores the text back. */
 void far Edit_Text_Entry(int control)
@@ -1851,8 +1876,9 @@ int far Edit_Text(int x, int y, int width, char *text, int max_len, int backgrou
         Take_Click_Point();
     }
     Set_Input_Delay(1);
-    control = Add_Text_Entry(x, y, width, text, max_len, background, right_align, cursor_style, cursor_colors,
-                        "", help_entry);
+    control =
+        Add_Text_Entry(x, y, width, text, max_len, background, right_align, cursor_style, cursor_colors, "",
+            help_entry);
     highlighted_control = control;
     text_entry_cursor = 0;
     cursor_blink_count = 0;
@@ -2016,7 +2042,7 @@ void far Draw_Text_Entry(int control, char *text)
     bottom = Get_Font_Height() - 1;
     if (control_table[c].u.text_entry.background != 0) {
         VGA_Fill_Rectangle(control_table[c].x1 - 1, control_table[c].y1, control_table[c].x2, control_table[c].y2,
-                  control_table[c].u.text_entry.background);
+            control_table[c].u.text_entry.background);
     }
     cursor_char[1] = 0;
     switch (control_table[c].u.text_entry.cursor_style) {
@@ -2034,13 +2060,13 @@ void far Draw_Text_Entry(int control, char *text)
             cursor_y = control_table[c].y1 + bottom;
             for (line = 0; count > 0; line++, count--) {
                 VGA_Draw_Line(cursor_x, cursor_y - count + 1, cursor_x + char_width + 1, cursor_y - count + 1,
-                          cursor_colors[line]);
+                    cursor_colors[line]);
             }
         } else if (cursor_blink_count != 0) {
             count = bottom - (cursor_blink_count - bottom);
             for (line = 0; count > 0; line++, count--) {
                 VGA_Draw_Line(cursor_x, control_table[c].y1 + count - 1, cursor_x + char_width + 1,
-                          control_table[c].y1 + count - 1, cursor_colors[bottom - line - 1]);
+                    control_table[c].y1 + count - 1, cursor_colors[bottom - line - 1]);
             }
         }
         break;
@@ -2101,6 +2127,7 @@ int far Add_Text_Entry(int x, int y, int width, char *text, int max_len, int bac
     control_count = control_count + 1;
     return control_count - 1;
 }
+
 /* Adds a text field control for `text`, typed into while picked (Get_Mouse_Input), with no key.
    Returns its index. The save slots (LOADSAVE.C) pass no font_style, so GLOBALS.H lists no parameters. */
 int far Add_Text_Field(int x, int y, int width, char *text, int max_len, int background, int active_picture,
@@ -2124,11 +2151,13 @@ int far Add_Text_Field(int x, int y, int width, char *text, int max_len, int bac
     control_count = control_count + 1;
     return control_count - 1;
 }
+
 /* Moves the bottom edge of control `control` up one pixel. */
 void far Unused_Shorten_Control(int control)
 {
     control_table[control].y2 = control_table[control].y2 - 1;
 }
+
 /* Adds a list entry control for the string at `text`, shown selected (boxed by Draw_Rectangle_Effect
    with the highlight arguments) while the int at `selection` holds `value`. Returns its index. */
 int far Add_List_Entry(int x, int y, int width, char *text, int enabled, int *selection, int value, int highlight_mode,
@@ -2160,6 +2189,7 @@ int far Add_List_Entry(int x, int y, int width, char *text, int enabled, int *se
     control_count = control_count + 1;
     return control_count - 1;
 }
+
 /* Adds a key string control: off screen, picked by typing the keys of `keys` (such as "RVL") in turn;
    it starts at the first key. Returns its index. */
 int far Add_Key_String(char *keys)
@@ -2186,6 +2216,7 @@ int far Add_Key_String(char *keys)
     control_count = control_count + 1;
     return control_count - 1;
 }
+
 /* Adds a picture area control: a click area at x, y the size of `picture`, which it does not
    draw, also picked by the key *key. Returns its index. */
 int far Add_Picture_Area(int x, int y, int picture, char *key, int help_entry)
@@ -2204,6 +2235,7 @@ int far Add_Picture_Area(int x, int y, int picture, char *key, int help_entry)
     control_count = control_count + 1;
     return control_count - 1;
 }
+
 /* Add_Picture_Area with the area clipped to the clip window; CONTROL_OUTSIDE, and no control, if the
    picture lies wholly outside it. */
 int far Unused_Add_Clipped_Picture_Area(int x, int y, int picture, char *key, int help_entry)
@@ -2249,12 +2281,14 @@ int far Unused_Add_Clipped_Picture_Area(int x, int y, int picture, char *key, in
     control_count = control_count + 1;
     return control_count - 1;
 }
+
 /* Sets how far a pressed button's text is drawn from its center. */
 void far Set_Pressed_Text_Offset(int x_offset, int y_offset)
 {
     pressed_text_x_offset = x_offset;
     pressed_text_y_offset = y_offset;
 }
+
 /* Fills in the next control, without adding it, as a button at x, y: the size of `picture` (its first
    frame drawn up, its second pressed), with `label` centered on it in the current font. */
 void far Init_Button_Control(int x, int y, char *label, int picture, char *key, int help_entry)
@@ -2274,6 +2308,7 @@ void far Init_Button_Control(int x, int y, char *label, int picture, char *key, 
         control_table[control_count].hotkey -= 32;
     }
 }
+
 /* Adds a button, drawn pressed while it is highlighted. Returns its index. */
 int far Add_Button(int x, int y, char *label, int picture, char *key, int help_entry)
 {
@@ -2282,6 +2317,7 @@ int far Add_Button(int x, int y, char *label, int picture, char *key, int help_e
     control_count = control_count + 1;
     return control_count - 1;
 }
+
 /* Adds a toggle button: picking it flips the int at address `variable` between 0 and 1, and it
    is drawn pressed while that is nonzero. Returns its index. */
 int far Unused_Add_Toggle_Button(int x, int y, char *label, int picture, int *variable, char *key, int help_entry)
@@ -2292,6 +2328,7 @@ int far Unused_Add_Toggle_Button(int x, int y, char *label, int picture, int *va
     control_count = control_count + 1;
     return control_count - 1;
 }
+
 /* Adds a latching button: picking it sets the int at address `variable` to 1; while that is
    nonzero it is drawn pressed and picking it does nothing. Returns its index. */
 int far Add_Latching_Button(int x, int y, char *label, int picture, int *variable, char *key, int help_entry)
@@ -2302,6 +2339,7 @@ int far Add_Latching_Button(int x, int y, char *label, int picture, int *variabl
     control_count = control_count + 1;
     return control_count - 1;
 }
+
 /* Adds a radio button: highlighting it stores `value` in the int at address `variable`, and
    it is drawn pressed while that holds its value. Returns its index. */
 int far Unused_Add_Radio_Button(int x, int y, char *label, int picture, int *variable, int value, char *key,
@@ -2314,6 +2352,7 @@ int far Unused_Add_Radio_Button(int x, int y, char *label, int picture, int *var
     control_count = control_count + 1;
     return control_count - 1;
 }
+
 /* Adds a click area control over the rectangle (x1, y1)-(x2, y2), also picked by the key *key,
    with HELP.LBX record help_entry (-1 for none). Returns its index. */
 int far Add_Click_Area(int x1, int y1, int x2, int y2, char *key, int help_entry)
@@ -2331,6 +2370,7 @@ int far Add_Click_Area(int x1, int y1, int x2, int y2, char *key, int help_entry
     control_count = control_count + 1;
     return control_count - 1;
 }
+
 /* Add_Click_Area with the rectangle clipped to the clip window; CONTROL_OUTSIDE, and no control, if it lies
    wholly outside. */
 int far Unused_Add_Clipped_Click_Area(int x1, int y1, int x2, int y2, char *key, int help_entry)
@@ -2370,6 +2410,7 @@ int far Unused_Add_Clipped_Click_Area(int x1, int y1, int x2, int y2, char *key,
     control_count = control_count + 1;
     return control_count - 1;
 }
+
 /* Adds a click area off screen, so that only the key *key picks it. Returns its index. */
 int far Add_Hotkey(char *key)
 {
@@ -2386,6 +2427,7 @@ int far Add_Hotkey(char *key)
     control_count = control_count + 1;
     return control_count - 1;
 }
+
 /* Adds a click area over (x1, y1)-(x2, y2) that, when picked, stores value in the int at address
    `variable` and makes Get_Input return return_value rather than its index. Returns its index. */
 int far Add_Set_Value_Area(int return_value, int *variable, int value, int x1, int y1, int x2, int y2, char *key,
@@ -2407,6 +2449,7 @@ int far Add_Set_Value_Area(int return_value, int *variable, int value, int x1, i
     control_count = control_count + 1;
     return control_count - 1;
 }
+
 /* Adds a grid control of cols x rows cells, each cell_width x cell_height, at x, y; a click stores the
    cell's column and row at *col and *row. Returns the control's index. */
 int far Add_Grid_Control(int x, int y, int cell_width, int cell_height, int cols, int rows, int *col, int *row,
@@ -2430,6 +2473,7 @@ int far Add_Grid_Control(int x, int y, int cell_width, int cell_height, int cols
     control_count = control_count + 1;
     return control_count - 1;
 }
+
 /* Adds a slider control for the int *value in the data segment (Add_Far_Slider_Control with segment 0).
    Returns its control index only as Add_Far_Slider_Control leaves it in AX: the return was forgotten. */
 int far Add_Slider_Control(int x, int y, int range_min, int range_max, int min_value, int max_value, int w,
@@ -2437,6 +2481,7 @@ int far Add_Slider_Control(int x, int y, int range_min, int range_max, int min_v
 {
     Add_Far_Slider_Control(x, y, range_min, range_max, min_value, max_value, w, h, value, 0, key, help_entry);
 }
+
 /* Adds a slider control w x h at x, y for the int at value_seg:value (DS if 0): the slider's ends stand
    for range_min..range_max, the value is kept within min_value..max_value. Returns the control's index. */
 int far Add_Far_Slider_Control(int x, int y, int range_min, int range_max, int min_value, int max_value, int w, int h,
@@ -2471,6 +2516,7 @@ int far Add_Far_Slider_Control(int x, int y, int range_min, int range_max, int m
     control_count = control_count + 1;
     return control_count - 1;
 }
+
 /* Sets the slider control's value from the pointer: its place along the slider (left to right, or bottom
    to top) scaled to the slider's range, kept within its minimum and maximum. */
 void far Set_Slider_From_Pointer(int control)
@@ -2529,6 +2575,7 @@ void far Set_Slider_From_Pointer(int control)
     asm mov es:[bx], ax
     asm pop es
 }
+
 /* The '+' key on slider control n: raises its value by 5 percent of the slider's range, not above
    its maximum. */
 void far Raise_Slider_Value(int n)
@@ -2612,6 +2659,7 @@ void far Lower_Slider_Value(int n)
     asm mov word ptr es:[bx], ax
     asm pop es
 }
+
 /* Empties the control table, keeping only entry 0, and forgets the highlighted and pressed controls
    and the active text field. */
 void far Clear_Controls(void)
@@ -2622,6 +2670,7 @@ void far Clear_Controls(void)
     text_field_active = 0;
     text_field_control = -1;
 }
+
 /* Sets list_color_set_1, the list entries' color set for color block 1 (Set_Font's color_set_1),
    to color_set if it is 1 to 14, else to 0. Nothing calls it. */
 void far Unused_Set_List_Color_Set_1(int color_set)
@@ -2632,6 +2681,7 @@ void far Unused_Set_List_Color_Set_1(int color_set)
         list_color_set_1 = 0;
     }
 }
+
 /*
  * Runs a scrolling list: shows `rows` of the list's entries (strings `stride` bytes apart at `list`, ended
  * by an empty one; `selectable` flags each, 0 for all) under the title, with page up and page down buttons,
@@ -3045,6 +3095,7 @@ void far Unused_Disable_List_Hover_Select(void)
 {
     list_hover_selects = 0;
 }
+
 /* The up and down keys, diagonals too, in a list (Move_To_Control_In_Direction): steps to the next
    (direction 1, down) or previous (-1, up) selectable list entry from the one under the pointer (or
    from the list's selection), wrapping round, or, for a scrolling list (list_scrolls), asks it to
@@ -3163,18 +3214,21 @@ int far Move_To_Adjacent_List_Entry(int direction)
     }
     return i;
 }
+
 /* Drops every control added after control n, so a screen loop can add its changing controls again. */
 void far Clear_Controls_After(int n)
 {
     control_count = n + 1;
     highlighted_control = -1;
 }
+
 /* Returns the number of entries in the control table, entry 0 included: the index the next control
    added gets. */
 int far Get_Control_Count(void)
 {
     return control_count;
 }
+
 /* At start-up, sets up the screens' controls: allocates the control table and takes input from the
    mouse (input_mode 1, if a mouse driver is found) or from the keyboard alone (0 or 2). */
 void far Init_Input(int input_mode)
@@ -3218,6 +3272,7 @@ void far Init_Input(int input_mode)
     cancel_disabled = 0;
     Clear_Controls();
 }
+
 /* Reads one input on the screen's controls, the mouse's (Get_Mouse_Input) or else the keyboard's (Get_Keyboard_Input),
    and draws on the back page again. Returns the control picked, -1 for Esc, and 0 for none, also while
    input_delay counts down or no control is set up. */
@@ -3251,21 +3306,25 @@ void far Set_Input_Delay(int delay)
     Take_Click();
     Take_Click_Point();
 }
+
 /* Returns input_delay, the calls to Get_Input left before it reads input again. Nothing calls it. */
 int far Unused_Get_Input_Delay(void)
 {
     return input_delay;
 }
+
 /* Makes list entry control n unselectable; other kinds of control are left alone. Nothing calls it. */
 void far Unused_Disable_List_Entry(int n)
 {
     if (control_table[n].type == CONTROL_LIST_ENTRY) control_table[n].enabled = 0;
 }
+
 /* Makes list entry control n selectable again; other kinds of control are left alone. Nothing calls it. */
 void far Unused_Enable_List_Entry(int n)
 {
     if (control_table[n].type == CONTROL_LIST_ENTRY) control_table[n].enabled = 1;
 }
+
 /* Draws the screen's controls on the back page, each by its type (the highlighted one by Set_Control_Highlight),
    keeping sliders' values in range and blinking the text field's cursor; the debug keys ` and ~
    outline the controls and the help regions. */
@@ -3302,8 +3361,8 @@ void far Draw_Controls(void)
                 Set_Font(control_table[i].font, control_table[i].color_set);
                 h = (Get_Font_Height() - 1) / 2;
                 Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
-                          control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
-                          control_table[i].u.button.label);
+                    control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
+                    control_table[i].u.button.label);
                 break;
             case CONTROL_TOGGLE:
                 if (*control_table[i].u.button.variable == 0) {
@@ -3312,8 +3371,8 @@ void far Draw_Controls(void)
                     Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (Get_Font_Height() - 1) / 2;
                     Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
-                              control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
-                              control_table[i].u.button.label);
+                        control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
+                        control_table[i].u.button.label);
                 } else {
                     if (control_table[i].u.button.full_frames == 0) {
                         Reset_Picture_Frame(control_table[i].u.button.picture);
@@ -3324,11 +3383,11 @@ void far Draw_Controls(void)
                     Draw_Picture(control_table[i].x1, control_table[i].y1, control_table[i].u.button.picture);
                     Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (Get_Font_Height() - 1) / 2;
-                    Draw_String_Centered(control_table[i].x1
-                        + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
-                              control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2
-                              + pressed_text_y_offset - h,
-                              control_table[i].u.button.label);
+                    Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2
+                            + pressed_text_x_offset,
+                        control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset
+                            - h,
+                        control_table[i].u.button.label);
                 }
                 break;
             case CONTROL_LATCHING:
@@ -3338,8 +3397,8 @@ void far Draw_Controls(void)
                     Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (Get_Font_Height() - 1) / 2;
                     Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
-                              control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
-                              control_table[i].u.button.label);
+                        control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
+                        control_table[i].u.button.label);
                 } else {
                     if (control_table[i].u.button.full_frames == 0) {
                         Reset_Picture_Frame(control_table[i].u.button.picture);
@@ -3350,11 +3409,11 @@ void far Draw_Controls(void)
                     Draw_Picture(control_table[i].x1, control_table[i].y1, control_table[i].u.button.picture);
                     Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (Get_Font_Height() - 1) / 2;
-                    Draw_String_Centered(control_table[i].x1
-                        + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
-                              control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2
-                              + pressed_text_y_offset - h,
-                              control_table[i].u.button.label);
+                    Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2
+                            + pressed_text_x_offset,
+                        control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset
+                            - h,
+                        control_table[i].u.button.label);
                 }
                 break;
             case CONTROL_RADIO:
@@ -3364,8 +3423,8 @@ void far Draw_Controls(void)
                     Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (Get_Font_Height() - 1) / 2;
                     Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
-                              control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
-                              control_table[i].u.button.label);
+                        control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
+                        control_table[i].u.button.label);
                 } else {
                     if (control_table[i].u.button.full_frames == 0) {
                         Reset_Picture_Frame(control_table[i].u.button.picture);
@@ -3376,11 +3435,11 @@ void far Draw_Controls(void)
                     Draw_Picture(control_table[i].x1, control_table[i].y1, control_table[i].u.button.picture);
                     Set_Font(control_table[i].font, control_table[i].color_set);
                     h = (Get_Font_Height() - 1) / 2;
-                    Draw_String_Centered(control_table[i].x1
-                        + (control_table[i].x2 - control_table[i].x1) / 2 + pressed_text_x_offset,
-                              control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2
-                              + pressed_text_y_offset - h,
-                              control_table[i].u.button.label);
+                    Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2
+                            + pressed_text_x_offset,
+                        control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset
+                            - h,
+                        control_table[i].u.button.label);
                 }
                 break;
             case CONTROL_LIST_ENTRY:
@@ -3399,11 +3458,9 @@ void far Draw_Controls(void)
                     }
                 } else {
                     Draw_Rectangle_Effect(control_table[i].x1 - 1, control_table[i].y1 - w + 1, control_table[i].x2,
-                              control_table[i].y1 + h + 1, control_table[i].highlight_mode,
-                              control_table[i].u.list_entry.highlight_arg1,
-                              control_table[i].u.list_entry.highlight_arg2,
-                              control_table[i].u.list_entry.highlight_arg3,
-                              control_table[i].u.list_entry.highlight_arg4);
+                        control_table[i].y1 + h + 1, control_table[i].highlight_mode,
+                        control_table[i].u.list_entry.highlight_arg1, control_table[i].u.list_entry.highlight_arg2,
+                        control_table[i].u.list_entry.highlight_arg3, control_table[i].u.list_entry.highlight_arg4);
                     Draw_String(control_table[i].x1, control_table[i].y1 + 1, control_table[i].u.list_entry.text);
                 }
                 break;
@@ -3544,14 +3601,14 @@ void far Draw_Controls(void)
             /* a Help_Region read as 5 ints (help_entry, x1, y1, x2, y2) */
             j = i * 5;
             if (cur_help_regions[j] != -1) {
-                Draw_Clipped_Line(cur_help_regions[j + 1], cur_help_regions[j + 2],
-                          cur_help_regions[j + 3], cur_help_regions[j + 2], 180);
-                Draw_Clipped_Line(cur_help_regions[j + 1], cur_help_regions[j + 2],
-                          cur_help_regions[j + 1], cur_help_regions[j + 4], 180);
-                Draw_Clipped_Line(cur_help_regions[j + 1], cur_help_regions[j + 4],
-                          cur_help_regions[j + 3], cur_help_regions[j + 4], 180);
-                Draw_Clipped_Line(cur_help_regions[j + 3], cur_help_regions[j + 2],
-                          cur_help_regions[j + 3], cur_help_regions[j + 4], 180);
+                Draw_Clipped_Line(cur_help_regions[j + 1], cur_help_regions[j + 2], cur_help_regions[j + 3],
+                    cur_help_regions[j + 2], 180);
+                Draw_Clipped_Line(cur_help_regions[j + 1], cur_help_regions[j + 2], cur_help_regions[j + 1],
+                    cur_help_regions[j + 4], 180);
+                Draw_Clipped_Line(cur_help_regions[j + 1], cur_help_regions[j + 4], cur_help_regions[j + 3],
+                    cur_help_regions[j + 4], 180);
+                Draw_Clipped_Line(cur_help_regions[j + 3], cur_help_regions[j + 2], cur_help_regions[j + 3],
+                    cur_help_regions[j + 4], 180);
             }
         }
     }
@@ -3575,8 +3632,8 @@ void far Set_Control_Highlight(int n, int highlighted)
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2,
-                      control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 - h,
-                      control_table[n].u.button.label);
+                control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 - h,
+                control_table[n].u.button.label);
         } else {
             if (control_table[n].u.button.full_frames == 0) {
                 Reset_Picture_Frame(control_table[n].u.button.picture);
@@ -3588,9 +3645,9 @@ void far Set_Control_Highlight(int n, int highlighted)
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2
-                + pressed_text_x_offset,
-                      control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + pressed_text_y_offset - h,
-                      control_table[n].u.button.label);
+                    + pressed_text_x_offset,
+                control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + pressed_text_y_offset - h,
+                control_table[n].u.button.label);
         }
         break;
     case CONTROL_TOGGLE:
@@ -3600,8 +3657,8 @@ void far Set_Control_Highlight(int n, int highlighted)
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2,
-                      control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 - h,
-                      control_table[n].u.button.label);
+                control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 - h,
+                control_table[n].u.button.label);
         } else {
             if (control_table[n].u.button.full_frames == 0) {
                 Reset_Picture_Frame(control_table[n].u.button.picture);
@@ -3613,9 +3670,9 @@ void far Set_Control_Highlight(int n, int highlighted)
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2
-                + pressed_text_x_offset,
-                      control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + pressed_text_y_offset - h,
-                      control_table[n].u.button.label);
+                    + pressed_text_x_offset,
+                control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + pressed_text_y_offset - h,
+                control_table[n].u.button.label);
         }
         break;
     case CONTROL_LATCHING:
@@ -3625,8 +3682,8 @@ void far Set_Control_Highlight(int n, int highlighted)
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2,
-                      control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 - h,
-                      control_table[n].u.button.label);
+                control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 - h,
+                control_table[n].u.button.label);
         } else {
             if (control_table[n].u.button.full_frames == 0) {
                 Reset_Picture_Frame(control_table[n].u.button.picture);
@@ -3638,9 +3695,9 @@ void far Set_Control_Highlight(int n, int highlighted)
             Set_Font(control_table[n].font, control_table[n].color_set);
             h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[n].x1 + (control_table[n].x2 - control_table[n].x1) / 2
-                + pressed_text_x_offset,
-                      control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + pressed_text_y_offset - h,
-                      control_table[n].u.button.label);
+                    + pressed_text_x_offset,
+                control_table[n].y1 + (control_table[n].y2 - control_table[n].y1) / 2 + pressed_text_y_offset - h,
+                control_table[n].u.button.label);
         }
         break;
     case CONTROL_RADIO:
@@ -3656,8 +3713,8 @@ void far Set_Control_Highlight(int n, int highlighted)
             Set_Font(control_table[i].font, control_table[i].color_set);
             h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2,
-                      control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
-                      control_table[i].u.button.label);
+                control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 - h,
+                control_table[i].u.button.label);
         } else {
             if (control_table[i].u.button.full_frames == 0) {
                 Reset_Picture_Frame(control_table[i].u.button.picture);
@@ -3669,9 +3726,9 @@ void far Set_Control_Highlight(int n, int highlighted)
             Set_Font(control_table[i].font, control_table[i].color_set);
             h = (Get_Font_Height() - 1) / 2;
             Draw_String_Centered(control_table[i].x1 + (control_table[i].x2 - control_table[i].x1) / 2
-                + pressed_text_x_offset,
-                      control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
-                      control_table[i].u.button.label);
+                    + pressed_text_x_offset,
+                control_table[i].y1 + (control_table[i].y2 - control_table[i].y1) / 2 + pressed_text_y_offset - h,
+                control_table[i].u.button.label);
         }
         break;
     case CONTROL_LIST_ENTRY:
@@ -3697,9 +3754,9 @@ void far Set_Control_Highlight(int n, int highlighted)
             }
         } else {
             Draw_Rectangle_Effect(control_table[i].x1 - 1, control_table[i].y1 - w + 1, control_table[i].x2,
-                      control_table[i].y1 + h + 1, control_table[i].highlight_mode,
-                      control_table[i].u.list_entry.highlight_arg1, control_table[i].u.list_entry.highlight_arg2,
-                      control_table[i].u.list_entry.highlight_arg3, control_table[i].u.list_entry.highlight_arg4);
+                control_table[i].y1 + h + 1, control_table[i].highlight_mode,
+                control_table[i].u.list_entry.highlight_arg1, control_table[i].u.list_entry.highlight_arg2,
+                control_table[i].u.list_entry.highlight_arg3, control_table[i].u.list_entry.highlight_arg4);
             Draw_String(control_table[i].x1, control_table[i].y1 + 1, control_table[i].u.list_entry.text);
         }
         break;
@@ -3812,11 +3869,13 @@ void far Unused_Set_List_Title_Help(int help_entry)
 {
     list_title_help_entry = help_entry;
 }
+
 /* Takes the help off the lists' title control again. Nothing calls it. */
 void far Unused_Clear_List_Title_Help(void)
 {
     list_title_help_entry = HELP_NONE;
 }
+
 /* Makes `draw` the screen's redraw routine, which Redraw_Screen_Quick and Redraw_Screen call before each
    frame, and turns it on; a frame then lasts `ticks` timer ticks (1 to 9, else 2). */
 void far Set_Redraw_Routine(void (far *draw)(void), int ticks)
@@ -3921,4 +3980,3 @@ void far Draw_Controls_And_Flip(void)
     Copy_Back_Page_Under_Cursor();
     Resume_Cursor_Drawing();
 }
-

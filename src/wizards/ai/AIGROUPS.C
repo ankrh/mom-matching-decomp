@@ -1609,4 +1609,3 @@ int far AI_Clear_Unit_Orders(int player)
             unit_list[i].order = ORDER_NONE;
     }
 }
-

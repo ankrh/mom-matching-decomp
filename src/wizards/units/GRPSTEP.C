@@ -371,4 +371,3 @@ void far Draw_Half_Moves(int x, int y, int half_moves, int align)
     case ALIGN_RIGHT: Draw_String_Right(x, y, text); break;
     }
 }
-

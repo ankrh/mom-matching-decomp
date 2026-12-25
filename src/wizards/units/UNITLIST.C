@@ -458,4 +458,3 @@ int far Check_Planar_Travel(int lead_unit, int plane)
     }
     return result;
 }
-

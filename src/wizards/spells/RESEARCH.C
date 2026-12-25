@@ -585,4 +585,3 @@ int far Take_Fallen_Wizard_Spells(int wizard, int fallen_wizard)
     }
     /* falls off the end with no return value; both callers ignore it */
 }
-

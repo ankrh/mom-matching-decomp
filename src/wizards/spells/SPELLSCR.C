@@ -740,8 +740,9 @@ int far Run_Target_Wizard_Screen(int spell)
     Set_Redraw_Routine(Draw_Target_Wizard_Screen, 2);
     Clear_Controls();
     for (slot = 0; slot < 4; slot++) {
-        opponent_wizards[slot] = Add_Click_Area(x + slot % 2 * 77 + 17, y + slot / 2 * 61 + 27,
-                                 x + slot % 2 * 77 + 62, y + slot / 2 * 61 + 72, "", -1);
+        opponent_wizards[slot] =
+            Add_Click_Area(x + slot % 2 * 77 + 17, y + slot / 2 * 61 + 27, x + slot % 2 * 77 + 62,
+                y + slot / 2 * 61 + 72, "", -1);
     }
     if (spell != SPELL_SPELL_BLAST) {
         cancel_control = Add_Button(x + 40, y + 145, "", cancel_button, "\033", -1);
@@ -794,15 +795,16 @@ int far Run_Target_Wizard_Screen(int spell)
                 wizard_fortresses[slot + 1].active == 1) {
                 Play_Click_Sound();
                 target = slot + 1;
-                Run_Mirror_Screen(target, x + slot % 2 * 77 + 17, y + slot / 2 * 61 + 27,
-                          x + slot % 2 * 77 + 62, y + slot / 2 * 61 + 72);
+                Run_Mirror_Screen(target, x + slot % 2 * 77 + 17, y + slot / 2 * 61 + 27, x + slot % 2 * 77 + 62,
+                    y + slot / 2 * 61 + 72);
                 /* the screen set up again; its loops leave slot at 4, ending this one */
                 Load_Target_Wizard_Screen(spell);
                 Set_Redraw_Routine(Draw_Target_Wizard_Screen, 2);
                 Clear_Controls();
                 for (slot = 0; slot < 4; slot++) {
-                    opponent_wizards[slot] = Add_Click_Area(x + slot % 2 * 77 + 17, y + slot / 2 * 61 + 27,
-                                             x + slot % 2 * 77 + 62, y + slot / 2 * 61 + 72, "", -1);
+                    opponent_wizards[slot] =
+                        Add_Click_Area(x + slot % 2 * 77 + 17, y + slot / 2 * 61 + 27, x + slot % 2 * 77 + 62,
+                            y + slot / 2 * 61 + 72, "", -1);
                 }
                 if (spell != SPELL_SPELL_BLAST) {
                     cancel_control = Add_Button(x + 40, y + 145, "", cancel_button, "\033", -1);

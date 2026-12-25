@@ -374,4 +374,3 @@ void far Awareness_Reveal_Cities(int wizard)
             Far_Set_Bit(wizard, &city_list[city].known_to_wizards);
     }
 }
-

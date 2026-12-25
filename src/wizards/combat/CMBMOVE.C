@@ -132,6 +132,7 @@ void far Start_Combat_Turn(void)
         }
     }
 }
+
 /* Fills combat_move_costs with the combat map's costs for how the battle unit moves: walking,
    flying (also Teleporting and Merging), sailing, or for swimming the cheaper of walking and sailing.
    Changed in CP 1.60 (W570FIX): move kind 0, which Get_Move_Kind now gives a non-corporeal unit,
@@ -357,6 +358,7 @@ void far Battle_Unit_Move_Or_Attack(int unit, int x, int y)
         Move_Battle_Unit(unit, x, y);
     }
 }
+
 /* Fills combat_grid for the active battle unit: the live battle units not hidden by Invisibility, -1 the
    squares it can move to, NOT_A_UNIT the standing city walls a Wall Crusher attacker can attack, -2 the rest. */
 void far Fill_Combat_Grid(void)
@@ -462,6 +464,7 @@ int far Battle_Unit_Is_Visible(int unit)
     }
     return visible;
 }
+
 /* In a city combat, adds to collateral_damage one for each live attacking unit within the city
    walls' block. Returns 0 for any other combat, and nothing (falls off the end) for a city. */
 int far Add_Collateral_Damage(void)
@@ -490,7 +493,3 @@ int far Get_Teleporting_Or_Merging(int unit)
         return MOVE_KIND_MERGING;
     return 0;
 }
-
-
-
-

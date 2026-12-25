@@ -517,6 +517,7 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
         return 0;
     }
 }
+
 /*
  * Heals a battle unit by amount (Healing, Mass Healing, Regeneration, Life Steal, Life Drain): it
  * removes normal and undead-raising damage, never irreversible damage, and brings back fallen
@@ -780,4 +781,3 @@ int far Melee_Attack_Rating(int melee, int thrown_range, int figures, int attack
     }
     return result;
 }
-

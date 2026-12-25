@@ -128,13 +128,13 @@ void far Run_Cities_Screen(void)
                 cur_city = cities_screen_shown_cities[i];
                 if (city_list[cur_city].size == CITY_OUTPOST) {
                     map_plane = city_list[cur_city].plane;
-                    Center_Map_View(&map_view_x, &map_view_y, city_list[cur_city].x,
-                              city_list[cur_city].y, city_list[cur_city].plane);
+                    Center_Map_View(&map_view_x, &map_view_y, city_list[cur_city].x, city_list[cur_city].y,
+                        city_list[cur_city].plane);
                     cur_screen = SCREEN_MAIN;
                 } else {
                     map_plane = city_list[cur_city].plane;
-                    Center_Map_View(&map_view_x, &map_view_y, city_list[cur_city].x,
-                              city_list[cur_city].y, city_list[cur_city].plane);
+                    Center_Map_View(&map_view_x, &map_view_y, city_list[cur_city].x, city_list[cur_city].y,
+                        city_list[cur_city].plane);
                     cur_screen = SCREEN_CITY;
                 }
                 done = 1;
@@ -416,4 +416,3 @@ void far Count_Shown_City_Rows(void)
     if (num_shown_rows > cities_screen_num_cities)
         num_shown_rows = cities_screen_num_cities;
 }
-

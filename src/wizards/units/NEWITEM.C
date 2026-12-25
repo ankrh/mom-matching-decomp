@@ -112,7 +112,7 @@ void far Draw_New_Item_Screen(void)
         }
         /* each entry is drawn twice, its shadow above and then below */
         for (entry = 0; entry < power_column_lengths[column]; entry++) {
-            if (listed_item_powers[entry + first] == POWER_LIST_GAP) { 
+            if (listed_item_powers[entry + first] == POWER_LIST_GAP) {
                 y += 3;
                 continue;
             }
@@ -120,23 +120,18 @@ void far Draw_New_Item_Screen(void)
                 Set_Text_Shadow_Color(0x12);
                 Set_Font_Colors(3, chosen_colors);
                 Set_Font_Style_Shadow_Up(3, COLOR_SET_CUSTOM, 0, 0);
-                if (listed_item_powers[entry + first] == ITEM_POWER_CHARGES) { 
+                if (listed_item_powers[entry + first] == ITEM_POWER_CHARGES) {
                     i = Draw_Far_String(x, y, spell_data[item_list[DESIGNED_ITEM].spell].name);
                     i = Draw_String(i, y, " x");
                     Draw_Number(i, y, item_list[DESIGNED_ITEM].charges);
                 } else if (column != 2) {
                     /* a bonus: its name's first three characters right-aligned, the rest after */
                     itempow_records[listed_item_powers[entry + first]].name[3] = '\0';
-                    Draw_String_Right(x + 10, y,
-                        itempow_records[listed_item_powers[entry
-                        + first]].name);
-                    Draw_String(x + 14, y,
-                        itempow_records[listed_item_powers[entry
-                        + first]].name + 4);
+                    Draw_String_Right(x + 10, y, itempow_records[listed_item_powers[entry + first]].name);
+                    Draw_String(x + 14, y, itempow_records[listed_item_powers[entry + first]].name + 4);
                     itempow_records[listed_item_powers[entry + first]].name[3] = ' ';
                 } else {
-                    Draw_String(x, y, itempow_records[listed_item_powers[entry
-                        + first]].name);
+                    Draw_String(x, y, itempow_records[listed_item_powers[entry + first]].name);
                 }
                 Set_Text_Shadow_Color(0x10);
                 Set_Font_Colors(3, chosen_colors);
@@ -147,16 +142,11 @@ void far Draw_New_Item_Screen(void)
                     Draw_Number(i, y, item_list[DESIGNED_ITEM].charges);
                 } else if (column != 2) {
                     itempow_records[listed_item_powers[entry + first]].name[3] = '\0';
-                    Draw_String_Right(x + 10, y,
-                        itempow_records[listed_item_powers[entry
-                        + first]].name);
-                    Draw_String(x + 14, y,
-                        itempow_records[listed_item_powers[entry
-                        + first]].name + 4);
+                    Draw_String_Right(x + 10, y, itempow_records[listed_item_powers[entry + first]].name);
+                    Draw_String(x + 14, y, itempow_records[listed_item_powers[entry + first]].name + 4);
                     itempow_records[listed_item_powers[entry + first]].name[3] = ' ';
                 } else {
-                    Draw_String(x, y, itempow_records[listed_item_powers[entry
-                        + first]].name);
+                    Draw_String(x, y, itempow_records[listed_item_powers[entry + first]].name);
                 }
             } else {
                 Set_Text_Shadow_Color(0x12);
@@ -164,32 +154,22 @@ void far Draw_New_Item_Screen(void)
                 Set_Font_Style_Shadow_Up(3, COLOR_SET_CUSTOM, 0, 0);
                 if (column != 2) {
                     itempow_records[listed_item_powers[entry + first]].name[3] = '\0';
-                    Draw_String_Right(x + 10, y,
-                        itempow_records[listed_item_powers[entry
-                        + first]].name);
-                    Draw_String(x + 14, y,
-                        itempow_records[listed_item_powers[entry
-                        + first]].name + 4);
+                    Draw_String_Right(x + 10, y, itempow_records[listed_item_powers[entry + first]].name);
+                    Draw_String(x + 14, y, itempow_records[listed_item_powers[entry + first]].name + 4);
                     itempow_records[listed_item_powers[entry + first]].name[3] = ' ';
                 } else {
-                    Draw_String(x, y, itempow_records[listed_item_powers[entry
-                        + first]].name);
+                    Draw_String(x, y, itempow_records[listed_item_powers[entry + first]].name);
                 }
                 Set_Text_Shadow_Color(0x10);
                 Set_Font_Colors(3, unchosen_colors);
                 Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM, 0, 0);
                 if (column != 2) {
                     itempow_records[listed_item_powers[entry + first]].name[3] = '\0';
-                    Draw_String_Right(x + 10, y,
-                        itempow_records[listed_item_powers[entry
-                        + first]].name);
-                    Draw_String(x + 14, y,
-                        itempow_records[listed_item_powers[entry
-                        + first]].name + 4);
+                    Draw_String_Right(x + 10, y, itempow_records[listed_item_powers[entry + first]].name);
+                    Draw_String(x + 14, y, itempow_records[listed_item_powers[entry + first]].name + 4);
                     itempow_records[listed_item_powers[entry + first]].name[3] = ' ';
                 } else {
-                    Draw_String(x, y, itempow_records[listed_item_powers[entry
-                        + first]].name);
+                    Draw_String(x, y, itempow_records[listed_item_powers[entry + first]].name);
                 }
             }
             y += 11;
@@ -354,6 +334,7 @@ char *far Make_New_Item_Name(int item_idx)
        Fixed in CP 1.60. */
     return name;
 }
+
 /* Returns the mana cost of the item being made, item_list[item_idx], from the item type and the
    chosen item powers; spell charges (ITEM_POWER_CHARGES) cost 20 times the spell's cost per charge. */
 int far Calc_Item_Cost(int item_idx)
@@ -412,7 +393,6 @@ void far List_Known_Embeddable_Spells(void)
         }
     }
 }
-
 
 /* Sets up the new-item screen's controls: the name field, the ten item type buttons (the chosen
    type's lit), Done, the picture arrows and a click area per listed item power. */
@@ -701,6 +681,7 @@ again:
     Clear_Controls();
     return new_item_cost;
 }
+
 /* Writes the item being made into item_list[item_idx]: its name from message_buffer, picture, type
    and slot, cost, the bonuses and other chosen item powers; its embedded spell and charges are kept. */
 void far Store_New_Item(int item_idx)
@@ -826,8 +807,7 @@ int far List_Available_Item_Powers(int player, int max_power_cost)
     column = 2;
     for (power = ITEM_POWER_SPELLS; power < NUM_ITEM_POWERS; power++) {
         if ((itempow_records[power].item_types & item_type_bit) > 0
-            && wizard_records[player].spell_books[itempow_records[power].realm]
-                >= itempow_records[power].spell_books
+            && wizard_records[player].spell_books[itempow_records[power].realm] >= itempow_records[power].spell_books
             && itempow_records[power].cost <= max_power_cost) {
             listed_item_powers[num_listed] = power;
             power_column_lengths[column] = power_column_lengths[column] + 1;
@@ -893,7 +873,7 @@ void far Draw_Spell_Charges_Screen(void)
         }
         Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM);
         Draw_Far_String(left + i / 14 * 130 + 30, top + i % 14 * 10 + 7,
-                  spell_data[known_embeddable_spells[i + first_shown_spell_entry]].name);
+            spell_data[known_embeddable_spells[i + first_shown_spell_entry]].name);
     }
     if (chosen_spell_list_entry < 0) {
         return;
@@ -1190,4 +1170,3 @@ int far Create_Random_Item(int mode, int *spell_books, int budget)
     premade_item = Add_Premade_Or_Random_Item(premade_item);   /* now the new item's index */
     return premade_item;
 }
-

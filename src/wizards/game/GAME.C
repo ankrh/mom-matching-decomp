@@ -451,4 +451,3 @@ void far Play_Click_Sound_2(void)
 void far Empty_Exit_Hook(void)
 {
 }
-

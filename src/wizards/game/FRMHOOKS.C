@@ -32,4 +32,3 @@ void far Empty_City_Screen_Frame_Hook(void)
 void far Unused_Frame_Hook_4(void)
 {
 }
-

@@ -589,4 +589,3 @@ void far Build_Diplomacy_Message(int message, int wizard)
         strcpy(message_text, message_cache);
     }
 }
-

@@ -37,8 +37,8 @@ int far Unused_Get_Line_Path_Move_Costs(int start_x, int start_y, int dest_x, in
    Changed in CP 1.60 (W816OPT): it uses CP's new path search, and computer wizards' paths are no
    longer cached. */
 int far Find_Group_Path(int cavalry, int forester, int mountaineer, int swimming, int sailing,
-    int flying, int start_x, int start_y, int dest_x, int dest_y, int plane, signed char * step_x,
-    signed char * step_y, signed char * step_move_cost, int in_search_box, int moves, int num_to_carry,
+    int flying, int start_x, int start_y, int dest_x, int dest_y, int plane, signed char *step_x,
+    signed char *step_y, signed char *step_move_cost, int in_search_box, int moves, int num_to_carry,
     int group_size, int player)
 {
     int x, y, square, left, top, right, bottom;
@@ -316,7 +316,7 @@ void far Free_Cached_Path(void)
    step_x/step_y/step_move_cost after (start_x, start_y) up to (dest_x, dest_y), in path_cache record
    path_cache_idx, or the first free one; returns 0 when it stores nothing. */
 int far Cache_Group_Path(int player, int start_x, int start_y, int dest_x, int dest_y, int plane,
-    signed char * step_x, signed char * step_y, signed char * step_move_cost)
+    signed char *step_x, signed char *step_y, signed char *step_move_cost)
 {
     int dest_step, found, i, start_step;
     if (player == PLAYER_HUMAN)
@@ -360,4 +360,3 @@ int far Cache_Group_Path(int player, int start_x, int start_y, int dest_x, int d
         path_cache[path_cache_idx].num_steps);
     /* no return value here: the original falls off the end, and its one caller ignores the result */
 }
-
