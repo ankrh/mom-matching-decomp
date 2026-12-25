@@ -451,6 +451,9 @@ void far Change_City_Owner(int city, int new_owner)
     if (new_owner == human_player) {
         Explore_Scouting_Range(city_list[city].x, city_list[city].y, city_list[city].plane, 2);
     }
+    /* BUG: when a city with a Plague or Population Boom under way changes hands, the Chancellor
+       goes on reporting it to its old owner, not its new one. plague_player and
+       population_boom_player in random_events keep the old owner. */
     city_list[city].owner = new_owner;
     city_list[city].producing = BUILDING_TRADE_GOODS;
     city_list[city].production_accumulated = 0;
@@ -496,10 +499,11 @@ void far Damage_City(int city, int population_lost, int destroy_chance, int *des
     Check_Producing_Buildings(city);
     if (city_list[city].population < 1 || city_list[city].size < CITY_HAMLET) {
         city_list[city].size = CITY_OUTPOST;
-        /* BUG: an Earthquake on an outpost razes it, and the spell's view, its relations penalty
-           and the slain heroes' items then go to the next city in the list and its owner. An
-           outpost's population is 0, so Damage_City removes it whatever the damage, moving the
-           later cities down in city_list, and Cast_Earthquake goes on with the same index.
+        /* BUG: an Earthquake or Call the Void on an outpost razes it, and the relations penalty then goes
+           to the owner of the next city in the list, as do the Earthquake's view and the slain heroes'
+           items; the message of the random events Earthquake and Meteor names that city too. An
+           outpost's population is 0, so Damage_City removes it whatever the damage, moving the later
+           cities down in city_list, and the callers go on with the same index.
            Fixed in CP 1.60 (W648FIX). */
         Remove_City(city);
     }
@@ -518,6 +522,11 @@ void far Remove_City(int city)
     while (i < city_count && done == 0) {
         if (i == city) {
             Far_Delete_Record(i, city_list, sizeof(struct City_Data), city_count);
+            /* BUG: once a city is razed, what was noted about a later city in city_list goes to the one
+               after it: a Plague or Population Boom under way moves there, and the End of Turn Summary
+               and the wizards' messages name it. So a wizard whose city the human razes complains of
+               an attack on the next city. Only the production reports are renumbered here, not
+               random_events, grown_cities, city_deaths and the like, nor diplomacy_city. */
             Remove_City_Production_Reports(city);
             city_count--;
             done = 1;

@@ -854,6 +854,9 @@ void far Apply_Natures_Wrath(int caster)
                 Remove_Unit(garrison[k], REMOVE_KILLED);
             }
             for (k = 0; k < NUM_BUILDINGS; k++) destroyed[k] = 0;
+            /* BUG: Nature's Wrath spares the city after an outpost of the caster's in city_list.
+               Damage_City razes an outpost, moving the later cities down, and the loop goes on past
+               the one now in its place. */
             Damage_City(i, 0, 5, destroyed);
             if (city_list[i].owner == PLAYER_HUMAN) {
                 for (j = 0; j < NUM_BUILDINGS; j++) {

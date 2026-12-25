@@ -243,6 +243,9 @@ void far Meteor_Storm_Strike(int player)
             continue;
         for (j = 0; j < NUM_BUILDINGS; j++)
             destroyed[j] = 0;
+        /* BUG: Meteor Storm spares the city after an outpost it strikes in city_list. Damage_City
+           razes an outpost, moving the later cities down, and the loop goes on past the one now
+           in its place. */
         Damage_City(i, 0, 1, destroyed);
         if (city_list[i].owner == PLAYER_HUMAN) {
             for (j = 0; j < NUM_BUILDINGS; j++) {

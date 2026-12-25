@@ -106,6 +106,10 @@ void far Advance_City_Production(int city)
                    wizard's city) or 980 (anyone's) loses the unit and its production, without the
                    warning below. Add_Unit refuses the unit and returns 0, which is not tested, and
                    Make_Room_In_Group then works on the last unit already there. */
+                /* BUG: when Settlers take the last thousand people of a city, the next city in city_list
+                   loses the production it had saved up and skips the turn's growth and production.
+                   Add_Unit has removed the city, moving the next into its place, which the rest of this
+                   routine then works on. */
                 Add_Unit(city_list[city].producing - PRODUCING_UNIT, city_list[city].owner,
                          city_list[city].x, city_list[city].y, city_list[city].plane, city);
                 Make_Room_In_Group(unit_count - 1);

@@ -426,6 +426,8 @@ void far Apply_Random_Events(void)
         event_player = random_events->plague_player;
         if (player == human_player) event_message_variant = EVENT_MESSAGE_HUMAN_PLAYER;
         else event_message_variant = EVENT_MESSAGE_OTHER_WIZARD;
+        /* BUG: a city that Plague shrinks below its size (a village of 5 to 4) keeps the larger size
+           and name until it next grows or starves. The size is not set anew. */
         if (Roll_Die(10) < city_list[random_events->plague_city].population &&
             city_list[random_events->plague_city].population > 2)
             city_list[random_events->plague_city].population -= 1;
@@ -437,6 +439,9 @@ void far Apply_Random_Events(void)
             if (Roll_Die(20) == 1 && random_events->plague_duration > 3)
                 random_events->plague_status = EVENT_STATUS_NONE;
             random_events->plague_duration++;
+            /* BUG: Plague on an outpost or a hamlet of 1,000 leaves it the next turn a city of 2,000.
+               Pick_Event_City does not pass over them, and this, there to keep a city from dying out,
+               raises any smaller population to 2. */
             if (city_list[random_events->plague_city].population < 2) {
                 random_events->plague_status = EVENT_STATUS_NONE;
                 city_list[random_events->plague_city].population = 2;
