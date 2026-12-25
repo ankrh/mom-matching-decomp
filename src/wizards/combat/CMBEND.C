@@ -124,6 +124,9 @@ void far Settle_Combat_Results(int winner, int *num_items, int *items, int outco
             unit_list[battle_units[i].unit_idx].finished = 1;
             Make_Room_In_Group(battle_units[i].unit_idx);
             battle_units[i].status = BATTLE_ACTIVE;
+            /* BUG: a winning attacker's recalled unit that finds no room at a full Summoning Circle, nor
+               on any square around it, stays in its wizard's army with nowhere on the map to stand.
+               Make_Room_In_Group has removed it, but Resolve_Group_Attack gives it its owner back. */
             if (owner == winner && owner == combat_attacker) {
                 /* this keeps it from moving onto the square won; Resolve_Group_Attack gives it back */
                 unit_list[battle_units[i].unit_idx].owner = OWNER_RECALLED;
@@ -294,6 +297,10 @@ void far Settle_Combat_Results(int winner, int *num_items, int *items, int outco
             if (building_chance > 75) {
                 building_chance = 75;
             }
+            /* BUG: after monsters have reduced a city to ruins, later attacks on cities settled as
+               strategic combats kill no one and destroy no building, until a combat is fought on the
+               combat map. Nothing else sets active_battle_unit anew, so it still holds
+               RAIDED_CITY_RUINED. */
             if (active_battle_unit != RAIDED_CITY_RUINED) {
                 Damage_City(combat_target_idx, j, building_chance, destroyed_buildings);
             }
@@ -399,6 +406,9 @@ void far Settle_Combat_Results(int winner, int *num_items, int *items, int outco
                     if (battle_units[i].owner == PLAYER_HUMAN) {
                         scratch_count -= (unit_list[battle_units[i].unit_idx].level + 1) / 2;
                     }
+                    /* BUG: a wizard of little fame who loses a hero in combat can be left with negative
+                       fame, which adds to the gold upkeep of their units. Unlike the fame lost with a
+                       city, this is not kept from going below 0. */
                     wizard_records[battle_units[i].owner].fame -= (unit_list[battle_units[i].unit_idx].level + 1) / 2;
                 }
             }
@@ -719,6 +729,10 @@ int far Draw_Combat_Report_Text(void)
     }
     /* active_battle_unit here holds what neutral raiders did with the city they took:
        RAIDED_CITY_ constants */
+    /* BUG: after monsters or raiders have taken a city, the report of each later combat not fought
+       on the combat map, or of an undefended city taken, says again that monsters rampaged through
+       the city, or that it fell to raiders or was reduced to ruins, naming the city now fought
+       over. Only the combat map sets active_battle_unit anew. */
     if (active_battle_unit == RAIDED_CITY_LEFT) {
         Set_Font_Colors(1, text_colors);
         Load_LBX_Records_To_Buffer("message", 0, text, TEXT_MONSTERS_RAMPAGE, 1, MESSAGE_RECORD_SIZE);
