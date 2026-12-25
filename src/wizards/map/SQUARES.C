@@ -23,8 +23,7 @@ int far Square_Is_Node(int x, int y, int plane)
 
 /* The food a square's terrain gives a city, in quarters: 6 Grasslands, 2 Forest, Hills and shore, 8 rivers (and the
    first run of River Mouths among them) and Sorcery nodes, 10 Nature nodes, else 0; half if two cities
-   share the square.
-   Changed in CP 1.60 (W607FIX): a Swamp square gives ½ food instead of none. */
+   share the square. */
 int far Square_Food_In_Quarters(int x, int y, int plane)
 {
     register int food = 0;  /* in halves until doubled below */
@@ -49,6 +48,8 @@ int far Square_Food_In_Quarters(int x, int y, int plane)
     case TERRAIN_MOUNTAIN: food = 0; break;
     case TERRAIN_DESERT: case TERRAIN_DESERT_2: case TERRAIN_DESERT_3:
     case TERRAIN_DESERT_4: food = 0; break;
+    /* BUG: a Swamp square gives a city no food, though the Surveyor says it gives 1/2. Fixed in
+       CP 1.60 (W607FIX). */
     case TERRAIN_SWAMP: case TERRAIN_SWAMP_2: case TERRAIN_SWAMP_3: food = 0; break;
     case TERRAIN_TUNDRA: case TERRAIN_TUNDRA_2: case TERRAIN_TUNDRA_3: food = 0; break;
     case TERRAIN_SORCERY_NODE: food = 4; break;

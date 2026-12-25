@@ -155,7 +155,7 @@ void far Chaos_Rift_Strike_City(int city)
     int survivor;       /* the next of garrison[] to match against old_garrison[] */
     int num_items;
     int garrison[MAX_STACK_UNITS];
-    int old_garrison[9];
+    int old_garrison[MAX_STACK_UNITS];
     int items[18];      /* the slain heroes' items */
     int destroyed[NUM_BUILDINGS];  /* Damage_City's list of destroyed buildings */
     int i;
@@ -708,8 +708,8 @@ void far Great_Wasting_Corrupt_Land(int player)
         while (ok == 0 && tries < 50) {
             tries++;
             ok = 1;
-            x = Roll_Die(60) - 1;
-            y = Roll_Die(40) - 1;
+            x = Roll_Die(MAP_WIDTH) - 1;
+            y = Roll_Die(MAP_HEIGHT) - 1;
             plane = Roll_Die(2) - 1;
             for (city = 0; city < city_count; city++) {
                 if (city_list[city].plane == plane && city_list[city].owner == player
@@ -787,8 +787,8 @@ void far Armageddon_Raise_Volcanoes(int player)
         while (ok == 0 && tries < 50) {
             tries++;
             ok = 1;
-            x = Roll_Die(60) - 1;
-            y = Roll_Die(40) - 1;
+            x = Roll_Die(MAP_WIDTH) - 1;
+            y = Roll_Die(MAP_HEIGHT) - 1;
             plane = Roll_Die(2) - 1;
             if (Square_Is_Sailable(x, y, plane))
                 ok = 0;

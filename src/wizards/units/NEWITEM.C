@@ -880,8 +880,8 @@ void far Draw_Spell_Charges_Screen(void)
     if (chosen_spell_list_entry < 0) {
         return;
     }
-    if (chosen_spell_list_entry > 13) {
-        row = chosen_spell_list_entry - 13;
+    if (chosen_spell_list_entry > SPELL_LIST_ROWS - 1) {
+        row = chosen_spell_list_entry - (SPELL_LIST_ROWS - 1);
         column = 1;
     } else {
         row = chosen_spell_list_entry;

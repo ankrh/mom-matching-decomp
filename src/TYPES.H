@@ -1116,6 +1116,8 @@ struct Preset_Wizard {
 /* Where an item is on the hero item screen, when not a hero 0-5. */
 #define ITEM_AT_VAULT       6
 #define ITEM_AT_FOUND_PLACE 7  /* the square it was found on */
+#define MAX_PENDING_ITEMS   6  /* new items the hero item screen takes at once */
+#define ITEM_TELEPORT_MANA  20 /* mana to move an item between heroes who are apart */
 /* The kinds of hero Pick_Random_Hero picks from. */
 #define HERO_KIND_ANY      0  /* but the Chosen */
 #define HERO_KIND_ORDINARY 1

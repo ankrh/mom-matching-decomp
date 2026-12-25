@@ -4,7 +4,7 @@
  */
 #include "GLOBALS.H"
 int hero_items_picture_buf;
-int pending_items[6];      /* item_list indexes */
+int pending_items[MAX_PENDING_ITEMS];      /* item_list indexes */
 int has_pending_items;         /* 1 while queued items are left to place */
 int next_pending_item;
 int pending_item;         /* item_list index, -1 none */
@@ -433,17 +433,17 @@ void far Hero_Items_Click_Item_Slot(int hero, int slot)
         if (removable == 1) {
             if (Same_Location_As_Item_Source(held_item_source, hero) == 1) {
                 allowed = 1;
-            } else if (wizard_records[human_player].mana >= 20) {
+            } else if (wizard_records[human_player].mana >= ITEM_TELEPORT_MANA) {
                 Set_Mouse_Regions(1, standard_mouse_regions);
                 Show_Back_Page();
                 strcpy(text_buf, "Do you wish to make this transfer at a cost of \002");
-                itoa(20, text_part_buf, 10);
+                itoa(ITEM_TELEPORT_MANA, text_part_buf, 10);
                 strcat(text_buf, text_part_buf);
                 strcat(text_buf, " mana crystals\001?");
                 allowed = Show_Confirm_Box(text_buf);
                 Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                 if (allowed == 1)
-                    wizard_records[human_player].mana = wizard_records[human_player].mana - 20;
+                    wizard_records[human_player].mana = wizard_records[human_player].mana - ITEM_TELEPORT_MANA;
             } else {
                 Set_Mouse_Regions(1, standard_mouse_regions);
                 Copy_Shown_Page_To_Back_Page();
@@ -519,9 +519,9 @@ void far Hero_Items_Place_New_Items(int num_items, int *items)
 
     /* BUG: of the up to 18 items of heroes slain in a combat, by a spell or by an Earthquake, only
        six are offered to place; the rest are lost to the player, their item_list records never freed.
-       num_items is cut to 6, the size of pending_items, and the items past it are neither queued nor
+       num_items is cut to MAX_PENDING_ITEMS, the size of pending_items, and the items past it are neither queued nor
        destroyed. Fixed in CP 1.60 (W291FIX). */
-    if (num_items > 6) num_items = 6;
+    if (num_items > MAX_PENDING_ITEMS) num_items = MAX_PENDING_ITEMS;
     has_pending_items = 1;
     num_pending_items = num_items;
     next_pending_item = 0;

@@ -401,7 +401,8 @@ void far Draw_Magic_Screen(void)
     if (skill_locked) Draw_Picture(121, 81, skill_staff_locked_picture);
     Draw_Clipped_Picture(126, 102, skill_staff_full_picture);
     Reset_Window();
-    /* the staves are 50 pixels high, so a pixel is 2% */
+    /* the staves are 50 pixels high, so a pixel is 2%: just opening the screen turns a new game's 33% mana,
+       34% research and 33% skill into 34%, 34% and 32% */
     wizard_records[PLAYER_HUMAN].mana_percent = mana_slider * 2;
     wizard_records[PLAYER_HUMAN].research_percent = research_slider * 2;
     wizard_records[PLAYER_HUMAN].skill_percent = skill_slider * 2;

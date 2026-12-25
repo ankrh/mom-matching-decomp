@@ -268,6 +268,10 @@ void far Draw_Surveyor_Panel(void)
    city (special >= 300), the terrain special, lair or node (terrain and special as Draw_Surveyor_Panel codes them). */
 void far Draw_Surveyor_Square(int terrain, int special)
 {
+    /* BUG: the Surveyor misstates what some squares give a city. A River Mouth gives 2 food, not 1/2; a
+       Sorcery node, shown as Grasslands, 2 and not 1 1/2; a Nature node, shown as Forest, 2 1/2 and not
+       1/2; and a Chaos node, shown as a Volcano, 5% production, of which it says nothing. The texts go
+       by the terrain's name, not by Square_Food_In_Quarters and Square_Production_Bonus. */
     Set_Surveyor_Title_Font();
     strcpy(text_buf, "");
     strcpy(text_part_buf, "");

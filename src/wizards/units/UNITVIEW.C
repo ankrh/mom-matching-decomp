@@ -501,7 +501,7 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
         Draw_Stat_Icons(indent + unit_view_x + 49, unit_view_y + 79, STAT_ICON_RESISTANCE, battle_unit->resistance,
             icons_per_row, battle_unit->resistance_bonus, battle_unit->resistance_penalty);
         Draw_String(indent + unit_view_x + 8, unit_view_y + 90, "Hits");
-        Draw_Hit_Points_Icons(indent + unit_view_x + 49, unit_view_y + 90, 10, battle_unit->hit_points,
+        Draw_Hit_Points_Icons(indent + unit_view_x + 49, unit_view_y + 90, STAT_ICON_HITS, battle_unit->hit_points,
             battle_unit->front_figure_damage, icons_per_row, battle_unit->hit_points_bonus);
         Draw_Unit_Abilities(indent + unit_view_x + 8, unit_view_y + 108, list, count, first_shown_ability,
             item_picture_buf);
@@ -830,11 +830,11 @@ void far Draw_Unit_Abilities(int x, int y, struct Ability_List *list, int count,
     register int i;
     int first = start;
 
-    num_shown = 8;
+    num_shown = ABILITIES_PER_PAGE;
     if (first + num_shown > count)
         num_shown = count - first;
     if (first == 0 && unit_view_is_hero == 1)
-        num_shown = 4;
+        num_shown = HERO_FIRST_PAGE_ABILITIES;
     colors[0] = 0xC5;
     colors[1] = 0xFF;
     colors[2] = 0x50;
@@ -888,11 +888,11 @@ void far Add_Ability_Controls(int x, int y, struct Ability_List *list, int count
     int entry_y;
 
     Clear_Ability_Controls();
-    num_shown = 8;
+    num_shown = ABILITIES_PER_PAGE;
     if (start + num_shown > count)
         num_shown = count - start;
     if (first_shown_ability == 0 && unit_view_is_hero == 1)
-        num_shown = 4;
+        num_shown = HERO_FIRST_PAGE_ABILITIES;
     Add_Ability_Arrow_Buttons(x + 196, y - 3);
     item_slot = 0;
     entry_y = y;
@@ -932,11 +932,11 @@ void far Set_Ability_Help(struct Ability_List *list, int count, int first_region
         help_regions[region + 7].help_entry = HELP_NONE;
         help_regions[region + 8].help_entry = HELP_NONE;
     }
-    num_shown = 8;
+    num_shown = ABILITIES_PER_PAGE;
     if (first_shown_ability + num_shown > count)
         num_shown = count - first_shown_ability;
     if (first_shown_ability == 0 && unit_view_is_hero == 1)
-        num_shown = 4;
+        num_shown = HERO_FIRST_PAGE_ABILITIES;
     for (i = 0; i < 12; i++)
         help_regions[region + i + 11].help_entry = HELP_NONE;
     for (i = 0; i < num_shown; i++) {
@@ -1065,7 +1065,7 @@ void far Init_Hire_View_Abilities(int unit, int ability_count)
     unit_view_is_hero = 0;
     if (unit_list[unit].hero_idx != -1) {
         unit_view_is_hero = 1;
-        first_shown_ability = 4;
+        first_shown_ability = HERO_FIRST_PAGE_ABILITIES;
         hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT",
             unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
     }

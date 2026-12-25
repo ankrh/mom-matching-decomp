@@ -43,7 +43,8 @@ int far Show_Hero_Level_Up(int unit)
     unit_abilities = Near_Allocate_Next(sizeof(struct Ability_List));
     num_abilities = 0;
     List_Hero_Level_Up_Abilities(unit, unit_abilities, &num_abilities);
-    if (num_abilities > 8) num_abilities = 8;   /* the ability controls and help regions hold 8 */
+    /* the ability controls and help regions hold 8 */
+    if (num_abilities > ABILITIES_PER_PAGE) num_abilities = ABILITIES_PER_PAGE;
     Clear_Help_Regions();
     Set_Hero_Level_Up_Help();
     done = 0;
@@ -133,7 +134,12 @@ void far Draw_Hero_Level_Up_Panel(void)
     Draw_String(level_up_x + 147, level_up_y + 24, "+1 Attack");
     defense_bonus = -1;
     switch (unit_list[level_up_unit].level) {
-    case 1: case 3: case 5: case 7: defense_bonus = 1; break;
+    case HERO_LEVEL_MYRMIDON:
+    case HERO_LEVEL_COMMANDER:
+    case HERO_LEVEL_LORD:
+    case HERO_LEVEL_SUPER_HERO:
+        defense_bonus = 1;
+        break;
     }
     if (defense_bonus != -1) {
         Draw_Picture(level_up_x + 139, level_up_y + 35, row_marker_picture);
@@ -190,7 +196,12 @@ void far List_Hero_Level_Up_Abilities(int unit, struct Ability_List *list, int *
         num_listed++;
     }
     /* "}" after a name marks the hero ability's super form (as in the unit
-       view); amount stays -1 at a level where the ability does not grow */
+       view); amount stays -1 for an ability not to be listed */
+    /* BUG: the level-up panel lists Leadership, Blademaster and Constitution at the wrong levels: Blademaster
+       at Captain, Champion, Grand Lord and Demi-God, where its bonus is the same as before, and not at
+       Myrmidon, Commander, Lord and Super Hero, where it grows. level is even at the levels tested for,
+       but these bonuses go by level + 1: Blademaster's halves grow at odd levels, Leadership's thirds at
+       every third level and Constitution at every one. */
     for (i = 0; i < NUM_HERO_ABILITIES; i++) {
         amount = -1;
         show_bonus = 1;
