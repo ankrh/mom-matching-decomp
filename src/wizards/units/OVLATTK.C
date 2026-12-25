@@ -138,6 +138,9 @@ int far Resolve_Group_Attack(int player, int target, int count, int *units)
         result = Resolve_Strategic_Combat(units, count, combat_x, combat_y, combat_plane, &num_items,
             items);
         /* the items of heroes slain in a strategic combat go to no one: they are lost */
+        /* BUG: once heroes slain so have carried enough items with them, no new item can be made in
+           that game. Nothing calls Destroy_Item for the lost ones, so each keeps one of item_list's
+           MAX_ITEMS records, and Add_New_Item finds none free when all are taken. */
         num_items = 0;
     }
     if (result == 1) {
