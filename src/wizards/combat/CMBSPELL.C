@@ -976,6 +976,9 @@ int far Pick_Recall_Hero_Target(int player)
             score = Battle_Unit_Rating(i);
             full_hits = battle_units[i].max_figures * battle_units[i].hit_points;
             hits_left = battle_units[i].figures * battle_units[i].hit_points - battle_units[i].front_figure_damage;
+            /* BUG: the computer passes over its strongest heroes when it picks one to recall. The
+               rating times the hero's full Hits is an int product, and passes 32767 and turns
+               negative at a defense of 13 with 14 Hits. */
             if (hits_left != 0)
                 score = score * full_hits / hits_left;
             if (score > best) {

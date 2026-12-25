@@ -585,6 +585,10 @@ void far Threaten_Or_Break_Treaty(void)
            fails only for the neutral player, which neither the human player nor diplomacy_wizard
            can be. Fixed in CP 1.60 (W060DIPL). */
         if (!Fortress_Landmass_Unit_Costs(human_player, diplomacy_wizard, &player_cost, &wizard_cost)) break;
+        /* BUG: with a single Spearmen on a wizard's home continent, the player's threat to attack wins
+           a spell from it if its own units there cost some 3300 to 6500 in all, where it should
+           bring war; and a wizard as far outmatched by the player declares war. The ratio times 100
+           passes 32767, at 327 to 1, and the (int) turns its sign. */
         if (wizard_cost > player_cost) {
             if (player_cost > 0) strength_modifier = -(int)(wizard_cost * 100 / player_cost) - 50;
             else strength_modifier = -100;

@@ -234,6 +234,10 @@ int far Roll_Proposal_Acceptance(int difficulty, int interest_kind)
     player_cost = 0;
     wizard_cost = 0;
     Fortress_Landmass_Unit_Costs(human_player, diplomacy_wizard, &player_cost, &wizard_cost);
+    /* BUG: with a single Spearmen on a wizard's home continent, the player gets every treaty from
+       it if its own units there cost some 3300 to 6500 in all, though it should scorn so weak a
+       neighbor; and a wizard as far outmatched by the player refuses. The ratio times 100 passes
+       32767, at 327 to 1, and comes out in the int strength_modifier with its sign turned. */
     if (wizard_cost > player_cost) {
         if (player_cost > 0) {
             strength_modifier = -(wizard_cost * 100 / player_cost) - 50;
