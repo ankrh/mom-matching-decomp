@@ -318,6 +318,7 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         }
         break;
     case SPELL_DISPEL_MAGIC_TRUE:   /* Dispel Magic True: player's cursed units and the enemy's enchanted ones */
+        /* 0x97FF: every combat spell on a unit but Haste, Creature Binding and Possession */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == player

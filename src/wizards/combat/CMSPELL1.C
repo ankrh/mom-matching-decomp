@@ -179,8 +179,6 @@ void far Apply_Disenchant_Area(int caster, int strength)
  * own. caster is a battle_units index, or CASTER_WIZARD + the wizard's index; *notices counts the spells announced.
  * Changed in CP 1.60 (W431FIX): a curse on the caster's own unit is rolled against like any other
  * enchantment instead of always being dispelled.
- * Changed in CP 1.60 (W619FIX): Creature Binding is no longer dispelled from a unit of the caster's
- * own side.
  * Changed in CP 1.60 (W738FIX): an enchantment cast overland resists at its plain cost instead of
  * five times it, and resistance is taken from the unit's overland owner.
  */
@@ -439,6 +437,11 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
         } else {
             /* the caster's own unit: every curse on it (Haste is kept), but not a Confusion that brought it
                over from the enemy */
+            /* BUG: Dispel Magic or Disenchant Area on a creature that the caster's own Creature Binding
+               has won over ends the binding, yet the creature fights on for the caster, and if it lives
+               through a battle they win it goes back to the enemy instead of being gone. Only its
+               COMBAT_SPELL_CREATURE_BINDING goes, not its owner, and Settle_Combat_Results goes by that bit.
+               Fixed in CP 1.60 (W619FIX). */
             for (j = 0; j < 14; j++) {
                 bit = 1 << j;
                 if ((battle_units[unit].combat_spells & bit) > 0 && bit != COMBAT_SPELL_HASTE &&
@@ -933,8 +936,6 @@ void far Apply_Raise_Dead(int side, int caster, int x, int y)
  * Animate Dead's effect: raises a fallen unit of either side, picked in a list box, as an undead
  * unit of the side at full strength on a random free square of the 3 by 3 on its side.
  * caster is the casting battle unit or CASTER_WIZARD + the wizard.
- * Changed in CP 1.60 (IW108, W173FIX): an enemy unit it raises becomes the caster's combat summon,
- * gone after the battle, its overland owner set to the caster.
  * Changed in CP 1.60 (W172FIX): the list of fallen units no longer scrolls, even with seven or
  * more.
  * Changed in CP 1.60 (W503FIX): the screen is no longer saved to page 2 before the list of fallen
@@ -1008,6 +1009,10 @@ void far Apply_Animate_Dead(int side, int caster)
         y = Roll_Die(3) + 8;
     } while (combat_grid[y][x] >= 0);
     unit = fallen[choice];
+    /* BUG: an enemy unit raised by Animate Dead that lives through a battle its new side wins goes
+       back to the enemy as an undead unit, even standing on the square the winner has taken. Only its
+       battle_units owner changes: its unit_list owner stays the enemy, and Settle_Combat_Results
+       takes it for any survivor. Fixed in CP 1.60 (IW108, W173FIX). */
     battle_units[unit].owner = side;
     battle_units[unit].figures = battle_units[unit].max_figures;
     battle_units[unit].front_figure_damage = 0;
