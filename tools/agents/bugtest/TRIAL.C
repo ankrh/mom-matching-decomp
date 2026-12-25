@@ -2,7 +2,6 @@
 #include "GLOBALS.H"
 #include "TRIAL.H"
 
-int trial_x, trial_y;
 static char number[14];
 
 /* opened and closed each time, so that nothing is lost when the game stops */
@@ -82,6 +81,9 @@ void far Push_Key(int key)
     asm mov cx, key
     asm int 16h
 }
+
+#ifndef NO_GAME
+int trial_x, trial_y;
 
 void far Find_Land(int n, int distance)
 {
@@ -221,3 +223,4 @@ void far Log_Battle(void)
         Log_End();
     }
 }
+#endif

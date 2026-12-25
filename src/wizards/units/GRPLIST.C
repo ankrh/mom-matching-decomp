@@ -81,10 +81,11 @@ int far Show_Group_List(int unit, int pick_unit, int square_x, int square_y)
                 done = -1;
             }
         }
-        /* BUG: the group list can show a frame late: the zoom's last step, still short of the
-           window's full size, or with Expanding Help off the bare map, stays up a frame longer.
-           skip_draw is first set at the end of the first pass, so that pass reads whatever the
-           stack holds and may skip its drawing. Fixed in CP 1.60. */
+        /* BUG: a key pressed during the group list's zoom (Enter on a unit, say) acts after the
+           full window has shown for one tick, not two; else nothing shows, as the next pass draws
+           the window microseconds later. skip_draw is first set at the end of the first pass, so
+           that pass reads a leftover value (-134 to -192 seen) and skips its drawing.
+           Fixed in CP 1.60. */
         if (!done && !skip_draw) {
             Restore_Back_Page_From_Page_2();
             Draw_Group_List();

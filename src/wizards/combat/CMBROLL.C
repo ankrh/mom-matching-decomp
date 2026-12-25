@@ -564,7 +564,9 @@ int far Battle_Unit_Defense(int unit, int attack_type, int immunities, int attac
         if (enchantments & ENCHANTMENT_BLESS)
             defense += 3;
         /* BUG: a hero's Righteousness item, unlike the spell, does not make it immune to Chaos and
-           Death ranged attacks, breath, gaze and damage spells. The test reads only unit_list's
+           Death ranged attacks, breath and gaze, which strike its own defense rather than 50. Damage
+           spells and a Death Gaze's kill roll it does guard against, as Roll_Spell_Damage and
+           Battle_Unit_Resistance test item_enchantments. The test here reads only unit_list's
            enchantments and combat_enchantments, leaving out item_enchantments. Fixed in CP 1.60
            (W694FIX). */
         if (((unit_list[battle_units[unit].unit_idx].enchantments & ENCHANTMENT_RIGHTEOUSNESS) ||

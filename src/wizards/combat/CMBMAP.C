@@ -1145,10 +1145,12 @@ void far Add_Combat_Missiles(void)
    pixels from its square's position. */
 void far Get_Combat_Figure_Position(int num_figures, int figure_idx, int *x, int *y)
 {
-    /* BUG: from 4 figures up, a unit's figures stand elsewhere than on the battlefield while it
-       moves by Teleporting or Merging or appears (summoned, or by Raise Dead or Animate Dead), a
-       unit short of figures shows other ones then, and ranged attacks' missiles fly from and to
-       other places than its figures. From 4 figures up these positions, and their order, differ
+    /* BUG: from 4 figures up, while a unit teleports (Unicorns) or appears (summoned, or by Raise
+       Dead or Animate Dead), its front figure stands a pixel lower than on the battlefield (an
+       8-figure unit's two front ones, one also a pixel right), and its figures overlap in another
+       order; a unit short of figures shows other ones then (Unicorns with 3 of 4 lose the left
+       one, not the front one). A full unit's missiles leave from, and at a like target land on,
+       the front figure a pixel low. From 4 figures up these positions, and their order, differ
        from Add_Combat_Figure's. Fixed in CP 1.60 (W711FIX). */
     switch (num_figures) {
     case 1:

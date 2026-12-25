@@ -478,16 +478,19 @@ _Map_Next_EMM_Frame_Pages PROC NEAR
         mov     bx, cs:cs_ems_page
         add     bx, 3
         mov     cs:cs_ems_page, bx
-        push    dx                              ; BUG: a picture in EMS whose frame runs on past the third
-                                                ; 16K page of the page frame comes out garbled in its
-                                                ; bitmap from the first column there on. The handle is
-                                                ; pushed from DX, not from cs_ems_handle, where
-                                                ; Decode_EMM_Frame_To_Bitmap keeps it and nothing reads
-                                                ; it; DX holds it only until a column with pixels has
-                                                ; been decoded, which leaves DX 0, so handle 0's pages
-                                                ; are mapped (or the old mapping kept if the driver
-                                                ; refuses) and the later columns are read from the
-                                                ; wrong bytes.
+        push    dx                              ; LATENT BUG: a picture in EMS whose frame runs on past
+                                                ; the third 16K page of the page frame would come out
+                                                ; garbled in its bitmap from the first column there on.
+                                                ; The handle is pushed from DX, not from cs_ems_handle,
+                                                ; where Decode_EMM_Frame_To_Bitmap keeps it and nothing
+                                                ; reads it; DX holds it only until a column with pixels
+                                                ; has been decoded, which leaves DX 0, so handle 0's
+                                                ; pages are mapped (or the old mapping kept if the
+                                                ; driver refuses) and the later columns are read from
+                                                ; the wrong bytes. Of the pictures the game holds in EMS
+                                                ; only BACKGRND.LBX's 320x200 entries 5 and 6 have such
+                                                ; a frame, and the game draws 6, the city screen's
+                                                ; background, only onto the screen and 5 not at all.
         push    bx
         call    _EMM_Map_Four_Pages_Multiple
         add     sp, 4

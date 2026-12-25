@@ -683,9 +683,11 @@ int far Run_Item_Editor(void)
                 }
                 if (num_chosen_powers == MAX_ITEM_POWERS)
                     Show_Warning("Only four powers may be enchanted into an item");
-                /* BUG: the editor's first power click may leave the power unchosen. removed is set
-                   only by a removal above or the clearing after each click, so on the first click
-                   this test reads whatever the stack held there, and a 1 leaves the power unchosen. */
+                /* LATENT BUG: the editor's first power click would leave the power unchosen were
+                   there a 1 on the stack where removed lies. removed is set only by a removal above
+                   or the clearing after each click, so the first click reads the word main's loop of
+                   Load_Edited_Item and Store_Edited_Item left there: item_name's address, which they
+                   pass to Far_String_Copy, never 1. */
                 else if (removed != 1) {
                     if (listed_powers[i + scroll] == ITEM_POWER_CHARGES) {
                         List_Embeddable_Spells();
@@ -1025,9 +1027,12 @@ unsigned char far Choose_Spell_To_Embed(void)
     while (done == 0) {
         input = Get_Input();
         if (input == prev_page_field && first_spell_entry > 0) first_spell_entry -= EDITOR_SPELL_LIST_ROWS * 2;
-        /* BUG: when 27 to 33 spells are left from the page shown, the next page arrow does nothing,
-           so the last 1 to 7 cannot be reached. A page holds 26, but the page turns only while
-           num_embeddable_spells - first_spell_entry is more than 33. */
+        /* LATENT BUG: were 27 to 33 spells left from the page shown, the next page arrow would do
+           nothing, so the last 1 to 7 could not be reached. A page holds 26, but the page turns only
+           while num_embeddable_spells - first_spell_entry is more than 33. The list has 87 entries
+           (78 spells and the 9 strays of List_Embeddable_Spells), leaving 87, 61, 35 and 9 from its
+           pages; only were the bytes it reads as the eligibility of spells 212 and 213, which nothing
+           writes, both 1-127 would it have 85, and then only strays would be out of reach. */
         if (input == next_page_field && num_embeddable_spells - first_spell_entry > 33)
             first_spell_entry += EDITOR_SPELL_LIST_ROWS * 2;
         if (input == cancel_field) {

@@ -11,6 +11,7 @@ void far Save_Screen(int n);
 /* Puts a key in the keyboard buffer (scan code << 8 | character; Esc 0x011B, Enter 0x1C0D), 15 at
    most, for a routine that will wait for one. */
 void far Push_Key(int key);
+#ifndef NO_GAME       /* the rest is for WIZARDS.EXE alone */
 /* trial_x, trial_y: the n-th free land square of Arcanus, with no unit, city, lair or tower within
    distance squares of it. */
 extern int trial_x, trial_y;
@@ -31,3 +32,4 @@ void far Drop_Units(int first);
    with combat_target_type set. */
 void far Start_Battle(int attacker, int defender, int *attacker_units, int n, int target);
 void far Log_Battle(void);
+#endif

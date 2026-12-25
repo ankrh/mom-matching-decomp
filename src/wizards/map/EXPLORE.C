@@ -232,10 +232,11 @@ int far Explore_Square(int x, int y, int plane)
     explored[south_y][east_x] = explored[south_y][east_x] | EXPLORED_NW;
     Smooth_Explored_Edges(x, y, plane);
     /* the 2x2 blocks round the square.
-       BUG: exploring a square on column 0, 1 or 59 can leave corners unexplored north and south of
-       it, a ragged edge in explored land. far_west_x or far_east_x has wrapped round the world, so
-       far_west_x is past far_east_x and neither row's loop runs: the blocks north and south of the
-       square are never given to Explore_Block_Corner. Fixed in CP 1.60 (W674FIX). */
+       LATENT BUG: exploring a square on column 0, 1 or 59 would leave corners unexplored north and
+       south of it, a ragged edge in explored land. far_west_x or far_east_x has wrapped round the
+       world, so far_west_x is past far_east_x and neither row's loop runs: the blocks north and
+       south of the square are never given to Explore_Block_Corner. Nothing shows it, as that
+       routine never finds a corner to explore (see there). Fixed in CP 1.60 (W674FIX). */
     for (i = far_west_x; i < far_east_x; i++)
         Explore_Block_Corner(i, far_north_y, plane);
     Explore_Block_Corner(east_x, north_y, plane);
@@ -259,13 +260,17 @@ void far Explore_Block_Corner(int x, int y, int plane)
     int i, matched;
 
     explored = square_explored[plane];
-    /* BUG: exploring a square on column 1 or 58 can give partly explored squares on column 0, a
-       row further south, corners the player never explored; exploring one on Arcanus's row 38 or
-       39 can do so to squares on Myrror's row 0, and on Myrror's can change the memory after the
-       map. east_x and south_y are neither wrapped nor kept on the map: for a block at column 59
-       (which Explore_Square gives for a square on column 1 or 58) the east squares are those of
-       column 0 one row further south, and for one on row 39 (a square on row 38 or 39) the south
-       squares are past the plane. Fixed in CP 1.60 (W674FIX). */
+    /* LATENT BUG: exploring a square on column 1 or 58 would give partly explored squares on
+       column 0, a row further south, corners the player never explored; exploring one on
+       Arcanus's row 38 or 39 would do so to squares on Myrror's row 0, and on Myrror's would
+       change the memory after the map. east_x and south_y are neither wrapped nor kept on the
+       map: for a block at column 59 (which Explore_Square gives for a square on column 1 or 58)
+       the east squares are those of column 0 one row further south, and for one on row 39 (a
+       square on row 38 or 39) the south squares are past the plane. Nothing sets it off: the
+       corner is explored only when all four squares read have two opposite or three corners
+       explored, and after the Smooth_Explored_Edges that Explore_Square runs first no four
+       squares in play ever do, neither a block nor the squares read at column 59, and no two
+       side by side on row 39. Fixed in CP 1.60 (W674FIX). */
     east_x = x + 1;
     south_y = y + 1;
     matched = 0;

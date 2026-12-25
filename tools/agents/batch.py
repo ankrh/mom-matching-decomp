@@ -118,6 +118,7 @@ HOLD, MARGIN_S = 0.95, 60            # in a row. Past HOLD of a window, no run s
 # Simtex's copy of DS through AX (ASSEMBLY.md), as two asm lines
 DS_COPY = re.compile(r'\basm\s+mov\s+ax\s*,\s*ds\s*[;\n]\s*asm\s+mov\s+\w+\s*,\s*ax\b', re.I)
 COMMENT = re.compile(r'/\*.*?\*/|//[^\n]*', re.S)
+ASM_NOTE = re.compile(r';[^\n]*')
 
 
 def fun(at):
@@ -1470,7 +1471,8 @@ def repair(a):
 # readable, control_flow: a second agent (the prompt KIND_review) then reviews the run's changes
 # in its directory, from changes.diff, and the judge checks the result.
 # bug_test: the agent tests its files' BUG: notes in the running game (bugtest.py), those no CP
-# 1.60 patch fixes but any that a subject's "skip" gives the start of, and writes results.json;
+# 1.60 patch fixes but any that a subject's "skip" gives the start of, or else just those, fixed
+# or not, that its "only" gives the start of, and writes results.json;
 # the review, by a second agent, runs only where a note was found wrong.
 # Subjects that share a file (the headers and symbols.json aside) never run at once, since the
 # merge goes line by line; a subject whose merge conflicts runs once more. With --max-used, no
@@ -1489,9 +1491,10 @@ MAX_WAIT_H = 12
 
 def test_notes(subject):
     """The notes a bug_test subject is to test: ['FILE:LINE ROUTINE: TEXT']."""
-    skip = tuple(subject.get('skip', []))
+    skip, only = tuple(subject.get('skip', [])), tuple(subject.get('only', []))
     return [f'{f}:{line} {routine}: {text}' for f in subject['files']
-            for line, routine, text in bugtest.notes(read_lf(vpath(f))) if not text.startswith(skip or '\0')]
+            for line, routine, text in bugtest.file_notes(vpath(f), bool(only))
+            if not text.startswith(skip or '\0') and text.startswith(only or '')]
 
 
 def test_tally(run_dir):
@@ -1525,7 +1528,8 @@ def judge_tests(run_dir):
     for f in version_files(base):
         a, b = read_lf(os.path.join(base, f)), read_lf(os.path.join(src, f))
         changed |= a != b
-        if a != b and COMMENT.sub(' ', a).split() != COMMENT.sub(' ', b).split():
+        note = ASM_NOTE if f.upper().endswith('.ASM') else COMMENT
+        if a != b and note.sub(' ', a).split() != note.sub(' ', b).split():
             return 'edited_code', f'changes code in {f}'
     if test_tally(run_dir)['wrong'] and not changed:
         return 'no_result', 'notes found wrong, none corrected'
