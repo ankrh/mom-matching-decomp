@@ -130,6 +130,10 @@ int far Cast_Combat_Spell(int caster)
                 else
                     wizard_records[PLAYER_HUMAN].casting_cost_left = spell_data[spell].cost;
                 strength = Run_Combat_Additional_Power(spell, slot, caster);
+                /* BUG: Evil Omens does not make Ice Bolt cost a wizard half as much again in combat,
+                   though the spell book shows it so. The cost is worked out anew here, and for the
+                   computer below, from the strength less Spell_Cost_Reduction alone. Ice Bolt is the
+                   only Nature or Life spell that takes additional power. */
                 if (caster > CASTER_WIZARD - 1)
                     cost = strength - (int)(strength * (long)Spell_Cost_Reduction(player, spell) / 100);
                 else
