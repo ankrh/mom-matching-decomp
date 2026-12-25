@@ -17,7 +17,8 @@ source.
                           [--max-used FRACTION]
                                            one agent per subject over the matched source
                                            (uncontort, asm_hw, asm_game, names_data, names_code,
-                                           readable, control_flow, spell_names, bug_review, cp_bugs): see SWEEPS
+                                           readable, control_flow, spell_names, bug_review, cp_bugs,
+                                           bug_test): see SWEEPS
     batch.py sweep-integrate KIND RUN_DIR... [--commit]
                                            integrate judged sweep runs again, logged as they were
 
@@ -88,6 +89,7 @@ REPO = os.path.dirname(TOOLS)
 sys.path[:0] = [AGENTS, TOOLS, os.path.join(AGENTS, 'bench')]
 from match import (SETTINGS, Exe, best_key, game_exe, listing, load_symbols,  # noqa: E402
                        table_extents, toolchain)
+import bugtest  # noqa: E402
 import contorted as contorted  # noqa: E402
 import overview as overview  # noqa: E402
 import structs  # noqa: E402
@@ -1467,18 +1469,67 @@ def repair(a):
 # rename.py, which the judge and the merge apply after its other changes. names_code,
 # readable, control_flow: a second agent (the prompt KIND_review) then reviews the run's changes
 # in its directory, from changes.diff, and the judge checks the result.
+# bug_test: the agent tests its files' BUG: notes in the running game (bugtest.py), those no CP
+# 1.60 patch fixes but any that a subject's "skip" gives the start of, and writes results.json;
+# the review, by a second agent, runs only where a note was found wrong.
 # Subjects that share a file (the headers and symbols.json aside) never run at once, since the
 # merge goes line by line; a subject whose merge conflicts runs once more. With --max-used, no
 # agent starts while a usage window the last run reported is past that fraction: it waits for
 # the window's reset, and the sweep ends instead if that is more than MAX_WAIT_H away.
 
 SWEEPS = ('uncontort', 'asm_hw', 'asm_game', 'names_data', 'names_code', 'readable', 'control_flow',
-          'spell_names', 'bug_review', 'cp_bugs')
+          'spell_names', 'bug_review', 'cp_bugs', 'bug_test')
 ASM_SWEEPS = ('asm_hw', 'asm_game')             # those that may change assembly
 NAMING = ('names_data', 'names_code', 'readable')
 REVIEWED = ('names_code', 'readable', 'control_flow')
+VERDICTS = ('confirmed', 'wrong', 'untestable')  # a bug_test run's of a note
 SHARED = (HEADER, TYPES, 'symbols.json')        # files any subject may edit, merged without a guard
 MAX_WAIT_H = 12
+
+
+def test_notes(subject):
+    """The notes a bug_test subject is to test: ['FILE:LINE ROUTINE: TEXT']."""
+    skip = tuple(subject.get('skip', []))
+    return [f'{f}:{line} {routine}: {text}' for f in subject['files']
+            for line, routine, text in bugtest.notes(read_lf(vpath(f))) if not text.startswith(skip or '\0')]
+
+
+def test_tally(run_dir):
+    """How many notes a bug_test run gave each verdict, and how many it was given."""
+    try:
+        results = json.load(open(os.path.join(run_dir, 'results.json'), encoding='utf-8'))
+        got = [r.get('verdict') for r in results.values()]
+    except (OSError, ValueError, AttributeError):
+        got = []
+    return {**{v: got.count(v) for v in VERDICTS},
+            'notes': len(read_lf(os.path.join(run_dir, 'notes.txt')).split('\n\n')) - 1}
+
+
+def judge_tests(run_dir):
+    """What keeps a bug_test run from counting, or None: a note without a verdict, a verdict
+    without the log it names, a change that is not to a comment, or a note found wrong and none
+    changed."""
+    try:
+        results = json.load(open(os.path.join(run_dir, 'results.json'), encoding='utf-8'))
+        for k in range(1, test_tally(run_dir)['notes'] + 1):
+            r = results.get(str(k)) or {}
+            if r.get('verdict') not in VERDICTS:
+                return 'no_result', f'note {k} has no verdict'
+            log = os.path.normpath(os.path.join(run_dir, r.get('test') or '.'))
+            if r['verdict'] != 'untestable' and not (os.path.isfile(log) and os.path.dirname(log)
+                                                     == os.path.normpath(os.path.join(run_dir, 'logs'))):
+                return 'no_result', f'note {k}: no log {r.get("test")}'
+    except (OSError, ValueError, AttributeError) as e:
+        return 'no_result', f'results.json: {e}'[:200]
+    src, base, changed = os.path.join(run_dir, 'src'), os.path.join(run_dir, '_base'), False
+    for f in version_files(base):
+        a, b = read_lf(os.path.join(base, f)), read_lf(os.path.join(src, f))
+        changed |= a != b
+        if a != b and COMMENT.sub(' ', a).split() != COMMENT.sub(' ', b).split():
+            return 'edited_code', f'changes code in {f}'
+    if test_tally(run_dir)['wrong'] and not changed:
+        return 'no_result', 'notes found wrong, none corrected'
+    return None
 
 
 def subject_rows(subject, version=VERSION):
@@ -1532,6 +1583,13 @@ def sweep_one(a, lock, kind, subject, agent):
     if kind in NAMING:                          # the agent tries its names with the renamer
         shutil.copy2(os.path.join(AGENTS, 'rename.py'), run_dir)
         shutil.copy2(os.path.join(TOOLS, 'match.py'), run_dir)
+    if kind == 'bug_test':
+        for f in ('bugtest.py', 'bugtest'):
+            p = os.path.join(AGENTS, f)
+            (shutil.copytree if os.path.isdir(p) else shutil.copy2)(p, os.path.join(run_dir, f))
+        shutil.copy2(os.path.join(TOOLS, 'link.py'), run_dir)
+        write_lf(os.path.join(run_dir, 'notes.txt'),
+                 ''.join(f'{k}. {n}\n\n' for k, n in enumerate(test_notes(subject), 1)))
     if kind == 'uncontort':
         kinds = contorted.__doc__.split('Kinds:\n')[1]
         write_lf(os.path.join(run_dir, 'candidates.txt'), '\n'.join(rows) + '\n\nKinds:\n' + kinds)
@@ -1545,7 +1603,7 @@ def sweep_one(a, lock, kind, subject, agent):
         verdict, detail = 'agent_error', (s.get('final') or '')[:200]
     else:
         verdict, detail = judge_sweep(run_dir, kind, files)
-    if kind in REVIEWED and verdict == 'pass' and not (s.get('final') or '').startswith('GIVE UP'):
+    if (kind in REVIEWED or kind == 'bug_test' and test_tally(run_dir)['wrong']) and verdict == 'pass' and not (s.get('final') or '').startswith('GIVE UP'):
         write_lf(os.path.join(run_dir, 'changes.diff'), run_diff(run_dir))
         review = open(os.path.join(REPO, PROJECT['prompts'][kind + '_review']),
                       encoding='utf-8').read().format(
@@ -1572,12 +1630,14 @@ def sweep_one(a, lock, kind, subject, agent):
                'run_dir': run_dir, 'outcome': outcome, 'detail': detail, 'candidates': len(rows),
                'left': left, 'cost_usd': s.get('cost_usd'), 'wall_s': s['wall_s'],
                'timed_out': s['timed_out'], 'final': s.get('final'),
-               'agent_error': s.get('agent_error'), 'limit': s.get('limit')}
+               'agent_error': s.get('agent_error'), 'limit': s.get('limit'),
+               **({'tests': test_tally(run_dir)} if kind == 'bug_test' else {})}
         with open(os.path.join(a.runs_dir, f'{kind}.jsonl'), 'a', encoding='utf-8') as f:
             f.write(json.dumps(row) + '\n')
         cost = s.get('cost_usd')
         print(f"{dt.datetime.now():%H:%M} {subject['name']}: {outcome} {detail}"
               + (f'  {len(rows)} -> {left} candidates' if rows else '')
+              + (f"  {row['tests']}" if 'tests' in row else '')
               + f"  ${cost if cost is None else round(cost, 2)}  {s['wall_s']:.0f}s", flush=True)
     return row
 
@@ -1672,6 +1732,8 @@ def judge_sweep(run_dir, kind, files=None):
     r = subprocess.run([sys.executable, os.path.join(TOOLS, 'match.py'), 'verify',
                         os.path.join(vdir, 'src')], capture_output=True, text=True)
     write_lf(os.path.join(vdir, 'verdict.txt'), r.stdout + r.stderr)
+    if kind == 'bug_test' and not r.returncode:
+        return judge_tests(run_dir) or ('pass', '')
     if r.returncode:
         first = next((ln for ln in (r.stdout + r.stderr).splitlines() if re.match(
             r'Error|Fatal|COMPILE|MISMATCH|MISSING|MISPLACED|DUPLICATE|INSIDE|DATA (?!MATCH)|LENGTH', ln)), '')
@@ -1774,7 +1836,8 @@ def sweep(a):
     if a.only:
         subjects = [s for s in subjects if s['name'] in a.only.split(',')]
     for s in subjects:
-        print(f"{s['name']}: {len(subject_rows(s))} candidates" if s.get('match') else s['name'],
+        print(f"{s['name']}: {len(subject_rows(s))} candidates" if s.get('match') else
+              f"{s['name']}: {len(test_notes(s))} notes" if a.kind == 'bug_test' else s['name'],
               flush=True)
     if a.plan:
         return 0

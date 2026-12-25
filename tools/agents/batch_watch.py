@@ -10,7 +10,9 @@ attempts.jsonl, its nudge rounds) and batch.jsonl (each finished run).
 Without plan.json it shows the runs of the last six hours. With --sweep it shows instead the
 subjects of the subjects files (batch.py sweep), each with the newest run of each agent: its
 directory under --runs-dir/KIND and its row in KIND.jsonl, and each file's tally. The # column
-is the order the runs are launched in. Its second tab shows the subjects as a tree of who waits
+is the order the runs are launched in; a running agent's detail is what it did last; a bug_test
+sweep has a column of the notes tested so far, with their verdicts (each run's results.json).
+Its second tab shows the subjects as a tree of who waits
 on whom: a subject waits on each subject of an earlier subjects file that holds a routine it
 calls, by the routines its note names; opening a subject shows the subjects it waits on, or with
 callees first, the subjects waiting on it. Clicking a column's header sorts the rows by it, numbers as
@@ -44,6 +46,7 @@ COLUMNS = [('order', '#', 40), ('routine', 'Routine', 100), ('agent', 'Agent', 8
 SWEEP_COLUMNS = [('order', '#', 40), ('subject', 'Subject', 230), ('agent', 'Agent', 90), ('lines', 'Lines', 55),
                  ('state', 'State', 190), ('time', 'Time', 70), ('cost', 'List cost', 75),
                  ('detail', 'Detail', 380)]
+TESTS_COLUMN = ('tests', 'Notes tested', 230)     # a bug_test sweep's, before Detail
 RUN = re.compile(r'^(.*)-([a-z0-9]+-[a-z]+)-(\d{8}-\d{6})$')    # SUBJECT-AGENT-STAMP
 
 
@@ -239,6 +242,43 @@ def sweep_state(d):
     return 'working' if first else 'starting'
 
 
+def activity(d):
+    """What a running agent did last, by its transcript's end, and how long ago it wrote to it."""
+    p = os.path.join(d, 'transcript_review.jsonl')
+    p = p if os.path.exists(p) else os.path.join(d, 'transcript.jsonl')
+    try:
+        with open(p, 'rb') as f:
+            f.seek(max(0, os.path.getsize(p) - 200000))
+            lines = f.read().decode('utf-8', 'replace').splitlines()
+        ago = max(0, dt.datetime.now().timestamp() - os.path.getmtime(p))
+    except OSError:
+        return ''
+    for line in reversed(lines):
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if e.get('subtype') == 'task_summary' and e.get('detail'):
+            return f"{ago:.0f} s ago: {e['detail']}"[:200]
+    return f'{ago:.0f} s ago'
+
+
+def tests_of(d):
+    """{verdict: notes} of a bug_test run so far, 'notes' being all it was given."""
+    got = [r.get('verdict') for r in read_json(os.path.join(d, 'results.json'), {}).values()]
+    try:
+        n = len(open(os.path.join(d, 'notes.txt'), encoding='latin1').read().split('\n\n')) - 1
+    except OSError:
+        n = 0
+    return {'notes': n, **{v: got.count(v) for v in ('confirmed', 'wrong', 'untestable')}}
+
+
+def tests_text(t):
+    done = {v: n for v, n in t.items() if v != 'notes' and n}
+    return f"{sum(done.values())}/{t['notes']}" + (': ' if done else '') + \
+        ', '.join(f'{n} {v}' for v, n in done.items())
+
+
 def sweep_snapshot(runs_dir, kind, files):
     """(heading, [row values], totals line) of a sweep over the subjects files."""
     latest = {}                             # (subject's directory key, agent): newest run directory
@@ -253,6 +293,15 @@ def sweep_snapshot(runs_dir, kind, files):
         by_key.setdefault(key, []).append((agent, d))
     done = sweep_rows(runs_dir, kind)
     rows, spent, per_file = [], 0.0, []
+    tested = {'notes': 0, 'confirmed': 0, 'wrong': 0, 'untestable': 0}
+
+    def tests(d=None):                      # the cell before a bug_test row's detail
+        if kind != 'bug_test':
+            return ()
+        t = tests_of(d) if d else None
+        for v, n in (t or {}).items():
+            tested[v] += n
+        return (tests_text(t) if t else '',)
     tally = {'integrated': 0, 'failed': 0, 'running': 0, 'waiting': 0, 'judged': 0}
     states = {}                             # subject: (its furthest run's state, its tag)
     place = 0
@@ -265,14 +314,14 @@ def sweep_snapshot(runs_dir, kind, files):
             runs = by_key.get(key, [])
             got = {}                        # what the subject's runs have come to: their row
             if not runs:
-                rows.append(((place, s['name'], '', s.get('lines', ''), 'waiting', '', '', ''), 'waiting'))
+                rows.append(((place, s['name'], '', s.get('lines', ''), 'waiting', '', '', *tests(), ''), 'waiting'))
                 tally['waiting'] += 1
                 states[s['name']] = ('waiting', 'waiting')
                 continue
             for agent, d in sorted(runs):
                 r = done.get(os.path.normcase(os.path.normpath(d)))
                 if r and r['outcome'] == 'agent_error':
-                    rows.append(((place, s['name'], agent, s.get('lines', ''), 'waiting to run again', '', '',
+                    rows.append(((place, s['name'], agent, s.get('lines', ''), 'waiting to run again', '', '', *tests(),
                                   (r.get('detail') or '')[:200]), 'waiting'))
                     got['waiting'] = rows[-1]
                 elif r:
@@ -281,14 +330,14 @@ def sweep_snapshot(runs_dir, kind, files):
                     cost = float(r.get('cost_usd') or 0)
                     spent += cost
                     rows.append(((place, s['name'], agent, s.get('lines', ''), r['outcome'].replace('_', ' '),
-                                  f"{float(r.get('wall_s') or 0) / 60:.1f} min", f'${cost:.2f}',
+                                  f"{float(r.get('wall_s') or 0) / 60:.1f} min", f'${cost:.2f}', *tests(d),
                                   (r.get('detail') or '')[:200]),
                                  'matched' if ok else 'waiting' if r['outcome'] == 'pass' else 'failed'))
                     got[outcome] = rows[-1]
                 else:
                     secs = (dt.datetime.now() - when(RUN.match(os.path.basename(d)).group(3))).total_seconds()
                     rows.append(((place, s['name'], agent, s.get('lines', ''), sweep_state(d),
-                                  f'{secs / 60:.1f} min', '', ''), 'running'))
+                                  f'{secs / 60:.1f} min', '', *tests(d), activity(d)), 'running'))
                     got['running'] = rows[-1]
             # the subject counts once, by the furthest its runs got (a judge-only pass is not merged)
             best = next(x for x in ('integrated', 'running', 'waiting', 'failed', 'judged') if x in got)
@@ -303,7 +352,8 @@ def sweep_snapshot(runs_dir, kind, files):
     heading = f'{kind} sweep: ' + ('; '.join(per_file) if per_file else 'no run yet')
     totals = (f"{tally['integrated']} integrated, {tally['failed']} failed, {tally['running']} running, "
               f"{tally['waiting']} waiting" + (f", {tally['judged']} judged only" if tally['judged'] else '')
-              + f"; spent ${spent:.2f} at list prices")
+              + f"; spent ${spent:.2f} at list prices"
+              + (f'; notes tested {tests_text(tested)}' if kind == 'bug_test' else ''))
     return heading, rows, totals, states
 
 
@@ -349,6 +399,8 @@ def main():
         if not os.path.isfile(path):
             sys.exit(f'{path}: no such subjects file')
     columns = SWEEP_COLUMNS if a.sweep else COLUMNS
+    if a.sweep and a.sweep[0] == 'bug_test':
+        columns = columns[:-1] + [TESTS_COLUMN] + columns[-1:]
 
     def snap():
         return sweep_snapshot(a.runs_dir, a.sweep[0], a.sweep[1:]) if a.sweep else snapshot(a.runs_dir)

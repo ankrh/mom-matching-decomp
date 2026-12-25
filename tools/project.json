@@ -25,5 +25,7 @@
               "control_flow_review": "tools/agents/prompt_control_flow_review.md",
               "spell_names": "tools/agents/prompt_spell_names.md",
               "bug_review": "tools/agents/prompt_bug_review.md",
-              "cp_bugs": "tools/agents/prompt_cp_bugs.md"}
+              "cp_bugs": "tools/agents/prompt_cp_bugs.md",
+              "bug_test": "tools/agents/prompt_bug_test.md",
+              "bug_test_review": "tools/agents/prompt_bug_test_review.md"}
 }

@@ -167,7 +167,7 @@ def claude_cmd(model, effort, prompt, budget, session=None):
             '--output-format', 'stream-json', '--verbose'] + keep + [
             '--setting-sources', 'project', '--tools', 'Bash,Read,Write,Edit,Glob,Grep',
             '--allowedTools', 'Bash(python match.py)', 'Bash(python match.py *)',
-            'Bash(python rename.py *)',
+            'Bash(python rename.py *)', 'Bash(python bugtest.py *)',
             'Read', 'Write', 'Edit', 'Glob', 'Grep',
             '--permission-mode', 'dontAsk',
             '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}'] + \
