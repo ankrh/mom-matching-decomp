@@ -217,12 +217,13 @@ void far Run_Main_Screen(void)
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
-        /* the debug keys */
+        /* the debug keys, each a letter typed with Alt */
         if (input == auto_end_turn_key && Is_Debug_Disabled() == 0) {
             debug_auto_end_turn = 1 - debug_auto_end_turn;
         }
-        /* P re-rolls every computer wizard's personality; unlike the other debug keys it is not
-           checked against Is_Debug_Disabled. */
+        /* BUG: Alt+P on the main screen gives every computer wizard a new random personality, in the
+           game as sold: a debug key left working. Unlike the other debug keys it is not checked
+           against Is_Debug_Disabled. */
         if (input == personality_key) {
             for (i = 1; i < num_players; i++) {
                 wizard_records[i].personality = Roll_Die(NUM_PERSONALITIES) - 1;

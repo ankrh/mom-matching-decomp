@@ -109,6 +109,9 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
         road_flags[i] = 0;
     for (i = 0; i < NUM_AROUND; i++)
         river_flags[i] = 0;
+    /* BUG: a battle in the first or last column of the map has no road toward the squares across the
+       map's edge, though a road runs there. map_x is not wrapped round the map but skipped when off
+       it. */
     for (map_y = y - 1; map_y < y + 2; map_y++)
         for (map_x = x - 1; map_x < x + 2; map_x++)
             if (map_y >= 0 && map_y < MAP_HEIGHT && map_x >= 0 && map_x < MAP_WIDTH &&
@@ -1353,10 +1356,10 @@ void far Set_Combat_Move_Costs(int unused_site_kind, int unused_city_walls)
     }
 
     if (combat_map->structure != STRUCTURE_NONE && combat_map->structure != STRUCTURE_CITY) {
-        combat_map->walking_costs[11][6] = COST_IMPASSABLE;
-        combat_map->flying_costs[11][6] = COST_IMPASSABLE;
-        combat_map->unused_walking_costs[11][6] = COST_IMPASSABLE;
-        combat_map->sailing_costs[11][6] = COST_IMPASSABLE;
+        combat_map->walking_costs[STRUCTURE_Y][STRUCTURE_X] = COST_IMPASSABLE;
+        combat_map->flying_costs[STRUCTURE_Y][STRUCTURE_X] = COST_IMPASSABLE;
+        combat_map->unused_walking_costs[STRUCTURE_Y][STRUCTURE_X] = COST_IMPASSABLE;
+        combat_map->sailing_costs[STRUCTURE_Y][STRUCTURE_X] = COST_IMPASSABLE;
     }
 }
 
