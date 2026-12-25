@@ -300,6 +300,9 @@ int far Resolve_Fleeing_Units(int winner)
                     x = i;
                 if (x == combat_x && y == combat_y)
                     continue;
+                /* BUG: units that flee may end up standing in another player's city that has no garrison,
+                   without taking it. Only a lair and the loser's own city are ruled out here, and
+                   Move_Fleeing_Units_To_Square looks only for units on the square. */
                 if (Find_Lair_At(x, y, combat_plane) == -1 && Find_Owned_City_At(x, y, combat_plane, loser) == -1)
                     Move_Fleeing_Units_To_Square(x, y, combat_plane, loser);
             }
@@ -441,9 +444,12 @@ int far Move_Unit_If_Room(int x, int y, int plane, int unit_idx, int num_units)
 {
     int room;
 
-    room = 9 - num_units;
+    room = MAX_STACK_UNITS - num_units;
     if (room < 1)
         return 0;
+    /* BUG: a unit that flees from a Tower of Wizardry shows on both planes until the next turn, and
+       selecting it on the other plane moves it there for good. Its in_tower is left at 1, and
+       Enter_Or_Leave_Tower then gives it the plane shown. */
     unit_list[unit_idx].x = x;
     unit_list[unit_idx].y = y;
     unit_list[unit_idx].plane = plane;

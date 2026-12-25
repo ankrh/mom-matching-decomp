@@ -357,7 +357,7 @@ void far Load_Combat_Spell_Sound(int spell)
 
 /* Burns a battle unit with Wall of Fire as it moves or attacks from outside the city walls' block into it
    (its facing square within columns 5-8, rows 10-13), unless it flies, teleports or merges: the damage of
-   SPELL_WALL_OF_FIRE. */
+   a Fireball at its base strength. */
 void far Apply_Wall_Of_Fire_Damage(int unit)
 {
     int damage[NUM_DAMAGE_KINDS];

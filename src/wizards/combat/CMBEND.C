@@ -118,6 +118,9 @@ void far Settle_Combat_Results(int winner, int *num_items, int *items, int outco
         }
         if (battle_units[i].status == BATTLE_RECALLED) {  /* recalled to its wizard's summoning circle */
             owner = battle_units[i].owner;
+            /* BUG: a unit recalled from a combat it fought from a Tower of Wizardry shows at the summoning
+               circle's square on both planes until the next turn, and selecting it on the other plane moves
+               it there for good. in_tower is left at 1, as in Cast_Word_Of_Recall. */
             unit_list[battle_units[i].unit_idx].x = wizard_records[owner].summoning_circle_x;
             unit_list[battle_units[i].unit_idx].y = wizard_records[owner].summoning_circle_y;
             unit_list[battle_units[i].unit_idx].plane = wizard_records[owner].summoning_circle_plane;

@@ -242,8 +242,8 @@ void far Cast_Wall_Spell(int spell, int caster)
     switch (wall_kind) {
     case WALL_RISE_CITY_WALLS:
         combat_map->city_walls = 1;
-        for (i = 0; i < 4; i++) {       /* every section standing */
-            for (j = 0; j < 4; j++) {
+        for (i = 0; i < CITY_SQUARES; i++) {       /* every section standing */
+            for (j = 0; j < CITY_SQUARES; j++) {
                 combat_map->wall_sections[i][j] = WALL_SECTION_STANDING;
             }
         }
@@ -266,7 +266,7 @@ void far Cast_Wall_Spell(int spell, int caster)
 
 /*
  * Tells that caster's (a battle unit, or CASTER_WIZARD + the wizard) spell fizzled: by counter_spell of
- * counter_player, or by the node's power for counter_player 5; a warning box, or under auto combat
+ * counter_player, or by the node's power for counter_player PLAYER_NEUTRAL; a warning box, or under auto combat
  * a message at the top of the combat screen for 30 frames.
  */
 void far Show_Spell_Fizzle_Message(int caster, int counter_player, int spell, char *counter_spell)

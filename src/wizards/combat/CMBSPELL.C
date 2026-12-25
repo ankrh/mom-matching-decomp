@@ -184,10 +184,10 @@ int far Cast_Combat_Spell(int caster)
         if (spell != SPELL_WEB || ability_spell != 1) {    /* a unit's Web ability cannot fizzle */
             /* the other side's Counter Magic */
             if (player == combat_attacker) {
-                n = 0x15;
+                n = COMBAT_WIDE_COUNTER_MAGIC + 1;
                 counter_player = combat_defender;
             } else {
-                n = 20;
+                n = COMBAT_WIDE_COUNTER_MAGIC;
                 counter_player = combat_attacker;
             }
             if (combat_wide_enchantments[n] > 0) {
@@ -241,17 +241,17 @@ int far Cast_Combat_Spell(int caster)
 
             /* a node fizzles other realms' spells at strength 50, unless the caster has Node Mastery */
             if (combat_map->structure == STRUCTURE_SORCERY_NODE)
-                n = 1;                      /* Sorcery */
+                n = REALM_SORCERY;
             else if (combat_map->structure == STRUCTURE_CHAOS_NODE)
-                n = 2;                      /* Chaos */
+                n = REALM_CHAOS;
             else if (combat_map->structure == STRUCTURE_NATURE_NODE)
-                n = 0;                      /* Nature */
+                n = REALM_NATURE;
             else
-                n = -1;
+                n = REALM_NONE;
             if (player < num_players && wizard_records[player].node_mastery > 0)
-                n = -1;
+                n = REALM_NONE;
 
-            if (n > -1 && spell > -1 && spell_data[spell].realm != n) {
+            if (n > REALM_NONE && spell > -1 && spell_data[spell].realm != n) {
                 if (Roll_Spell_Fizzle(50, strength, player, spell_data[spell].realm)) {
                     Set_Draw_To_Back_Page();
                     Draw_Combat_Screen();
@@ -603,8 +603,8 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == PLAYER_HUMAN)
                 num_own_units++;
-            /* fallen but not destroyed (6), and not a Death creature, an enemy with Magic Immunity,
-               a hero or a combat summon (plane 9) */
+            /* fallen but not destroyed, and not a Death creature, an enemy with Magic Immunity,
+               a hero or a combat summon */
             if (battle_units[i].status > BATTLE_ACTIVE && battle_units[i].status != BATTLE_GONE &&
                 battle_units[i].race != RACE_DEATH &&
                 ((battle_units[i].immunities & ABILITY_MAGIC_IMMUNITY) == 0 || battle_units[i].owner == PLAYER_HUMAN) &&
@@ -890,8 +890,8 @@ int far Pick_Cracks_Call_Target(int player, int *target_x, int *target_y)
                unrelated value happens to be 1, wall or no wall. wall_sections is indexed [y][x], not
                [y - 10][x - 5] as the field is laid out, so this reads combat-map bytes past it */
             if (combat_defender != player && combat_map->city_walls == 1 &&
-                battle_units[i].x >= 5 && battle_units[i].x <= 7 &&
-                battle_units[i].y >= 11 && battle_units[i].y <= 13 &&
+                battle_units[i].x >= CITY_MIN_X && battle_units[i].x <= CITY_MAX_X - 1 &&
+                battle_units[i].y >= CITY_MIN_Y + 1 && battle_units[i].y <= CITY_MAX_Y &&
                 combat_map->wall_sections[battle_units[i].y][battle_units[i].x] == WALL_SECTION_STANDING)
                 score += 30;
         }

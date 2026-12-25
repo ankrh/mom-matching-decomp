@@ -115,7 +115,7 @@ void far Apply_Disenchant_Area(int caster, int strength)
                 spell_data[SPELL_MAGIC_VORTEX].realm) + strength;
             chance = 250L * strength / chance;
             if (Roll_Die(250) <= chance) {
-                Far_Delete_Record(i, vortexes, 12, num_vortexes);
+                Far_Delete_Record(i, vortexes, sizeof(struct Combat_Vortex), num_vortexes);
                 i--;
                 num_vortexes--;
             }
@@ -263,7 +263,7 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                 spell_data[SPELL_MAGIC_VORTEX].realm) + strength;
             chance = 250L * strength / chance;
             if (Roll_Die(250) <= chance) {
-                Far_Delete_Record(i, vortexes, 12, num_vortexes);
+                Far_Delete_Record(i, vortexes, sizeof(struct Combat_Vortex), num_vortexes);
                 i--;
                 num_vortexes--;
             }
@@ -506,8 +506,8 @@ void far Apply_Cracks_Call(int x, int y)
         }
     }
     if (Square_Has_Standing_City_Wall(x, y) == 1) {
-        section_x = x - 5;      /* through locals, as the original does */
-        section_y = y - 10;
+        section_x = x - CITY_MIN_X;      /* through locals, as the original does */
+        section_y = y - CITY_MIN_Y;
         combat_map->wall_sections[section_y][section_x] = WALL_SECTION_BROKEN;
     }
 }
@@ -845,11 +845,11 @@ void far Apply_Raise_Dead(int side, int caster, int x, int y)
     Save_Back_Page_To_Page_2();
     num_fallen = 0;
     for (i = 0; i < num_battle_units; i++) {
-        /* fallen but not destroyed (6), normal, not a combat summon (plane 9) */
+        /* fallen but not destroyed, normal, not a combat summon */
         /* BUG: Raise Dead also offers units that have not fallen, one recalled from the battle or one
            sitting it out (carried by a ship, or a transport in a city combat), and brings it into
            the battle at half strength. status > 0 takes BATTLE_RECALLED and BATTLE_SITTING_OUT
-           besides the fallen 4 and 5. Fixed in CP 1.60 (W731FIX, W127FIX). */
+           besides BATTLE_DEAD and BATTLE_UNDEAD. Fixed in CP 1.60 (W731FIX, W127FIX). */
         if (battle_units[i].status > BATTLE_ACTIVE && battle_units[i].owner == side &&
             battle_units[i].race < RACE_ARCANE &&
             battle_units[i].status != BATTLE_GONE && unit_list[battle_units[i].unit_idx].plane != PLANE_COMBAT_SUMMON) {
@@ -962,8 +962,8 @@ void far Apply_Animate_Dead(int side, int caster)
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     for (i = 0; i < num_battle_units; i++) {
-        /* fallen but not destroyed (6), not a Death creature, an enemy with Magic Immunity,
-           a hero or a combat summon (plane 9) */
+        /* fallen but not destroyed, not a Death creature, an enemy with Magic Immunity,
+           a hero or a combat summon */
         /* BUG: Animate Dead also offers units of either side that have not fallen, one recalled from
            the battle or one sitting it out (carried by a ship, or a transport in a city combat), and
            brings it into the battle as the caster's undead unit. status > 0 takes in the recalled and the

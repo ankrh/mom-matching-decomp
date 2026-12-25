@@ -1081,7 +1081,7 @@ int far Pick_Holy_Word_Target(int player)
             && battle_units[i].race >= RACE_ARCANE
             && (battle_units[i].combat_enchantments & ENCHANTMENT_SPELL_LOCK) == 0
             && (unit_list[battle_units[i].unit_idx].enchantments & ENCHANTMENT_SPELL_LOCK) == 0) {
-            found = 0x63;
+            found = NOT_A_UNIT;
         }
     }
     /* BUG: a computer hero uses Holy Word from its item even with no enemy fantastic unit for it to

@@ -968,8 +968,10 @@ int far AI_Score_Combat_Spell(int player, int spell, int odds)
         score = 0;
         count2 = 0;
         for (i = 0; i < num_battle_units; i++) {
-            /* count2 counts the units, live or not, of any side but the human's without
-               Invisibility; 150 more when there is none */
+            /* BUG: a computer wizard is far readier to cast Disenchant Area or Disenchant True when its
+               own units are all invisible, not when the human player's are, whose Invisibility it could
+               dispel. count2 counts the units, live or not, without Invisibility, and with none the score
+               gets 150 more, but the test leaves out the human's units, not player's own. */
             if (!(battle_units[i].combat_enchantments & ENCHANTMENT_INVISIBILITY)
                 && !(battle_units[i].item_enchantments & ENCHANTMENT_INVISIBILITY)
                 && !(battle_units[i].abilities & ABILITY_INVISIBILITY)

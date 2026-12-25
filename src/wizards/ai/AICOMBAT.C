@@ -606,7 +606,7 @@ int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)
             if (battle_units[i].owner == battle_units[unit].owner && battle_units[i].status == BATTLE_ACTIVE)
                 value++;
         }
-        if (value < 9) {
+        if (value < MAX_STACK_UNITS) {
             *order = ACTION_SUMMON_DEMONS;
             done = 1;
             target = NOT_A_UNIT;

@@ -412,7 +412,7 @@ void far Fill_Combat_Grid(void)
         }
     }
     for (x = 0; x < num_battle_units; x++) {
-        /* 5: hidden by Invisibility */
+        /* not one hidden by Invisibility */
         if (battle_units[x].status == BATTLE_ACTIVE && battle_units[x].picture_effect != PICTURE_EFFECT_HIDDEN)
             combat_grid[battle_units[x].y][battle_units[x].x] = x;
     }
