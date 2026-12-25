@@ -18,9 +18,6 @@ int combat_report_heading; /* COMBAT_REPORT_ constants */
    Changed in CP 1.60 (IW089): a defender that wins keeps its surviving units' overland moves; other
    survivors still lose theirs.
    Changed in CP 1.60 (IW090): a Chaos Channelled unit gains experience too.
-   Changed in CP 1.60 (W160FIX, W568FIX): the loser's units that took no part, such as those aboard
-   a ship, flee instead of dying, and when all units retreat exhausted (outcome 4) every such unit
-   stays.
    Changed in CP 1.60 (W498FIX): a unit with Death or Magic Immunity rises neither as undead nor as
    a Zombie.
    Changed in CP 1.60 (W580FIX): when the combat report heading is 6 or more no undead or zombies
@@ -85,6 +82,11 @@ void far Settle_Combat_Results(int winner, int *num_items, int *items, int outco
                 battle_units[i].status = BATTLE_ACTIVE;
             }
         } else if (battle_units[i].status == BATTLE_SITTING_OUT) {
+            /* BUG: when a computer wizard flees a combat, or either side's attack ends with all units
+               retreating exhausted, the loser's units that took no part, such as those aboard its
+               ships, die. The human's Flee button marks such units BATTLE_FLED too, but
+               Check_Combat_End marks only those in play, and none after 50 turns. Fixed in CP 1.60
+               (W160FIX, W568FIX). */
             battle_units[i].status = BATTLE_DEAD;
         }
         enchantments = battle_units[i].combat_enchantments |
