@@ -28,7 +28,7 @@ void far Play_Intro_Animation(void)
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Clear_Controls();
     screen_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "", -1);
-    escape_hotkey = Add_Hotkey("\x1b");
+    escape_hotkey = Add_Hotkey(HOTKEY_ESC);
     for (scene = 0; scene < 13; scene++) {
         Open_EMM_Animation("INTRO.LBX", scene);
         skip = 0;

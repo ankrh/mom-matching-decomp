@@ -114,7 +114,7 @@ void far Run_Outpost_Screen(int just_founded, int unused_zoom_x, int unused_zoom
             }
         }
         Add_City_Spell_List_Controls(x + 114, y + 54);
-        close_control = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
+        close_control = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
         input = Get_Input();
         if (input == close_control) {
             Play_Click_Sound();

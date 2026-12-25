@@ -150,24 +150,24 @@ void far Run_Main_Screen(void)
         personality_key = Add_Key_String("P");
         deselect_q_key = Add_Hotkey("Q");
         deselect_u_key = Add_Hotkey("U");
-        move_up_left_key = Add_Hotkey("\032");
-        move_up_key = Add_Hotkey("\003");
-        move_up_right_key = Add_Hotkey("\031");
-        move_left_key = Add_Hotkey("\001");
-        move_right_key = Add_Hotkey("\002");
-        move_down_left_key = Add_Hotkey("\034");
-        move_down_key = Add_Hotkey("\004");
-        move_down_right_key = Add_Hotkey("\035");
-        save_game_key = Add_Hotkey("\027");
-        surveyor_key = Add_Hotkey("\016"); /* F1 to F9: the advisors */
-        cartographer_key = Add_Hotkey("\017");
-        apprentice_key = Add_Hotkey("\020");
-        historian_key = Add_Hotkey("\021");
-        astrologer_key = Add_Hotkey("\022");
-        chancellor_key = Add_Hotkey("\023");
-        tax_collector_key = Add_Hotkey("\024");
-        grand_vizier_key = Add_Hotkey("\025");
-        mirror_key = Add_Hotkey("\026");
+        move_up_left_key = Add_Hotkey(HOTKEY_KEYPAD_7);
+        move_up_key = Add_Hotkey(HOTKEY_UP);
+        move_up_right_key = Add_Hotkey(HOTKEY_KEYPAD_9);
+        move_left_key = Add_Hotkey(HOTKEY_LEFT);
+        move_right_key = Add_Hotkey(HOTKEY_RIGHT);
+        move_down_left_key = Add_Hotkey(HOTKEY_KEYPAD_1);
+        move_down_key = Add_Hotkey(HOTKEY_DOWN);
+        move_down_right_key = Add_Hotkey(HOTKEY_KEYPAD_3);
+        save_game_key = Add_Hotkey(HOTKEY_F10);
+        surveyor_key = Add_Hotkey(HOTKEY_F1); /* F1 to F9: the advisors */
+        cartographer_key = Add_Hotkey(HOTKEY_F2);
+        apprentice_key = Add_Hotkey(HOTKEY_F3);
+        historian_key = Add_Hotkey(HOTKEY_F4);
+        astrologer_key = Add_Hotkey(HOTKEY_F5);
+        chancellor_key = Add_Hotkey(HOTKEY_F6);
+        tax_collector_key = Add_Hotkey(HOTKEY_F7);
+        grand_vizier_key = Add_Hotkey(HOTKEY_F8);
+        mirror_key = Add_Hotkey(HOTKEY_F9);
         strategic_combat_key = Add_Key_String("K");
         auto_end_turn_key = Add_Key_String("A");
         input = Get_Input();
@@ -225,7 +225,7 @@ void far Run_Main_Screen(void)
            checked against Is_Debug_Disabled. */
         if (input == personality_key) {
             for (i = 1; i < num_players; i++) {
-                wizard_records[i].personality = Roll_Die(6) - 1;
+                wizard_records[i].personality = Roll_Die(NUM_PERSONALITIES) - 1;
             }
         }
         if (input == strategic_combat_key && Is_Debug_Disabled() == 0) {
@@ -446,7 +446,7 @@ void far Run_Main_Screen(void)
                         confirm = 1; /* another wizard's Time Stop: the turn ends without asking */
                     } else if (food < 0) {
                         confirm = Show_Confirm_Box("Some units do not have enough food and will die unless you "
-                    "allocate more farmers in a city.  Do you wish to allow them to die?");
+                            "allocate more farmers in a city.  Do you wish to allow them to die?");
                     }
                     if (confirm == 1) {
                         done = -1;
@@ -475,35 +475,35 @@ void far Run_Main_Screen(void)
         }
         /* the arrow keys move the group one square: directions as on the numeric keypad */
         if (input == move_up_key) {
-            Move_Group_One_Square(8);
+            Move_Group_One_Square(KEYPAD_NORTH);
             skip_draw = 1;
         }
         if (input == move_up_left_key) {
-            Move_Group_One_Square(7);
+            Move_Group_One_Square(KEYPAD_NORTHWEST);
             skip_draw = 1;
         }
         if (input == move_up_right_key) {
-            Move_Group_One_Square(9);
+            Move_Group_One_Square(KEYPAD_NORTHEAST);
             skip_draw = 1;
         }
         if (input == move_left_key) {
-            Move_Group_One_Square(4);
+            Move_Group_One_Square(KEYPAD_WEST);
             skip_draw = 1;
         }
         if (input == move_right_key) {
-            Move_Group_One_Square(6);
+            Move_Group_One_Square(KEYPAD_EAST);
             skip_draw = 1;
         }
         if (input == move_down_left_key) {
-            Move_Group_One_Square(1);
+            Move_Group_One_Square(KEYPAD_SOUTHWEST);
             skip_draw = 1;
         }
         if (input == move_down_key) {
-            Move_Group_One_Square(2);
+            Move_Group_One_Square(KEYPAD_SOUTH);
             skip_draw = 1;
         }
         if (input == move_down_right_key) {
-            Move_Group_One_Square(3);
+            Move_Group_One_Square(KEYPAD_SOUTHEAST);
             skip_draw = 1;
         }
         /* A left click on the map sends the group there: with no Moves left it gets a go-to order
@@ -933,9 +933,9 @@ void far Restore_Main_Screen(void)
     unused_main_screen_changed = 1;
 }
 
-/* Moves the human player's selected group one square in direction, laid out as the numeric keypad
-   (7 8 9 above, 4 6 beside, 1 2 3 below), if it has Moves left; the main screen's movement keys.
-   A group that can change planes but stands on the plane not shown, off a Tower, gets a warning instead. */
+/* Moves the human player's selected group one square in direction (a KEYPAD_ constant), if it has Moves
+   left; the main screen's movement keys. A group that can change planes but stands on the plane not shown,
+   off a Tower, gets a warning instead. */
 /* Without word alignment: at its address, -a puts a pad byte before the switch table, which the
    executable does not have. */
 #pragma option -a-
@@ -961,35 +961,35 @@ void far Move_Group_One_Square(int direction)
     /* LATENT BUG: a direction of 5 or outside 1-9 would send the group toward a garbage square:
        no case sets x and y. Run_Main_Screen, the only caller, passes only 1-4 and 6-9. */
     switch (direction) {
-    case 1:
+    case KEYPAD_SOUTHWEST:
         x = (unit_list[cur_group_units[0].unit].x - 1) % MAP_WIDTH;
         y = unit_list[cur_group_units[0].unit].y + 1;
         break;
-    case 2:
+    case KEYPAD_SOUTH:
         x = unit_list[cur_group_units[0].unit].x;
         y = unit_list[cur_group_units[0].unit].y + 1;
         break;
-    case 3:
+    case KEYPAD_SOUTHEAST:
         x = (unit_list[cur_group_units[0].unit].x + 1) % MAP_WIDTH;
         y = unit_list[cur_group_units[0].unit].y + 1;
         break;
-    case 4:
+    case KEYPAD_WEST:
         x = (unit_list[cur_group_units[0].unit].x - 1) % MAP_WIDTH;
         y = unit_list[cur_group_units[0].unit].y;
         break;
-    case 6:
+    case KEYPAD_EAST:
         x = (unit_list[cur_group_units[0].unit].x + 1) % MAP_WIDTH;
         y = unit_list[cur_group_units[0].unit].y;
         break;
-    case 7:
+    case KEYPAD_NORTHWEST:
         x = (unit_list[cur_group_units[0].unit].x - 1) % MAP_WIDTH;
         y = unit_list[cur_group_units[0].unit].y - 1;
         break;
-    case 8:
+    case KEYPAD_NORTH:
         x = unit_list[cur_group_units[0].unit].x;
         y = unit_list[cur_group_units[0].unit].y - 1;
         break;
-    case 9:
+    case KEYPAD_NORTHEAST:
         x = (unit_list[cur_group_units[0].unit].x + 1) % MAP_WIDTH;
         y = unit_list[cur_group_units[0].unit].y - 1;
         break;

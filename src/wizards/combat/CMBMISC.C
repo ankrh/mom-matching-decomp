@@ -834,7 +834,7 @@ int far Ask_Raze_City(char *question)
     no_button = Add_Button(message_box_x + 101, message_box_y + text_height + 15, "", confirm_right_button, "N", -1);
     raze_button = Add_Button(message_box_x + 18, message_box_y + text_height + 15, "", confirm_left_button, "R", -1);
     unused_box_area = Add_Click_Area(message_box_x, message_box_y, message_box_x + 185, message_box_y + 63, "", -1);
-    unused_anywhere = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
+    unused_anywhere = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
     Set_Redraw_Routine(Draw_Combat_Confirm_Box, 1);
     done = 0;
     while (done == 0) {
@@ -873,7 +873,7 @@ void far Draw_Combat_Confirm_Box(void)
     Set_Font(4, 4, COLOR_SET_CUSTOM);
     text_height = Get_Wrapped_Text_Height(166, message_box_text);
     Set_Draw_To_Back_Page();
-    Set_Window(0, 0, 319, message_box_y + text_height + 12);
+    Set_Window(0, 0, SCREEN_WIDTH - 1, message_box_y + text_height + 12);
     Draw_Clipped_Picture(message_box_x, message_box_y, confirm_box_picture);
     Reset_Window();
     Draw_Picture(message_box_x, message_box_y + text_height + 10, confirm_box_bottom_picture);

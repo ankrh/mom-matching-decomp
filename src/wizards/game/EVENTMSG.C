@@ -186,7 +186,7 @@ int far Pick_Event_Wizard(int good_event)
     int roll;
     int wizard;
     int done;
-    int weights[6];
+    int weights[NUM_PLAYERS];
     register int i;
     register int total;
 

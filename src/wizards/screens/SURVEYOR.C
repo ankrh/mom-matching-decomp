@@ -42,7 +42,7 @@ void far Run_Surveyor_Screen(void)
         Mark_Time();
         Clear_Controls();
         Add_Surveyor_Controls();
-        esc_hotkey = Add_Hotkey("\033");
+        esc_hotkey = Add_Hotkey(HOTKEY_ESC);
         input = Get_Input();
         unused_hovered = Get_Hovered_Control();
         if (input == map_cancel_control || input == esc_hotkey) {

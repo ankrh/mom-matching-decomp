@@ -82,10 +82,10 @@ void far Draw_Summoning_Screen(void)
     x = 30;
     y = 42;
     Restore_Back_Page_From_Page_2();
-    Set_Window(x + 7, y + 8, 319, 199);
+    Set_Window(x + 7, y + 8, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1);
     Draw_Clipped_Picture(x + 8, y + 3, casting_wizard_picture);
     Draw_Picture(x + 55, y + 54, summon_back_picture);
-    Set_Window(0, 0, 319, y + 105);
+    Set_Window(0, 0, SCREEN_WIDTH - 1, y + 105);
     if (animation_frame < 30 && settings.spell_animations == 1 && spell_screen_subject == 0) {
         Draw_Clipped_Picture(x + 76, y + 110 - animation_frame * 3, summoned_picture);
     } else {
@@ -745,7 +745,7 @@ int far Run_Target_Wizard_Screen(int spell)
                 y + slot / 2 * 61 + 72, "", -1);
     }
     if (spell != SPELL_SPELL_BLAST) {
-        cancel_control = Add_Button(x + 40, y + 145, "", cancel_button, "\033", -1);
+        cancel_control = Add_Button(x + 40, y + 145, "", cancel_button, HOTKEY_ESC, -1);
         help_regions[1].help_entry = HELP_NONE;
         help_regions[2].help_entry = HELP_NONE;
         for (slot = 0; slot < MAX_OPPONENTS; slot++) {
@@ -753,7 +753,7 @@ int far Run_Target_Wizard_Screen(int spell)
         }
     } else {
         /* a wizard's help is the spell it is casting */
-        cancel_control = Add_Button(x + 78, y + 145, "", cancel_button, "\033", -1);
+        cancel_control = Add_Button(x + 78, y + 145, "", cancel_button, HOTKEY_ESC, -1);
         help_regions[0].help_entry = HELP_NONE;
         for (slot = 0; slot < MAX_OPPONENTS; slot++) {
             if (wizard_records[slot + 1].casting_spell == SPELL_NONE) {
@@ -807,14 +807,14 @@ int far Run_Target_Wizard_Screen(int spell)
                             y + slot / 2 * 61 + 72, "", -1);
                 }
                 if (spell != SPELL_SPELL_BLAST) {
-                    cancel_control = Add_Button(x + 40, y + 145, "", cancel_button, "\033", -1);
+                    cancel_control = Add_Button(x + 40, y + 145, "", cancel_button, HOTKEY_ESC, -1);
                     help_regions[1].help_entry = HELP_NONE;
                     help_regions[2].help_entry = HELP_NONE;
                     for (slot = 0; slot < MAX_OPPONENTS; slot++) {
                         help_regions[slot + 3].help_entry = HELP_ON_RELATIONS;
                     }
                 } else {
-                    cancel_control = Add_Button(x + 78, y + 145, "", cancel_button, "\033", -1);
+                    cancel_control = Add_Button(x + 78, y + 145, "", cancel_button, HOTKEY_ESC, -1);
                     help_regions[0].help_entry = HELP_NONE;
                     for (slot = 0; slot < MAX_OPPONENTS; slot++) {
                         if (wizard_records[slot + 1].casting_spell == SPELL_NONE) {

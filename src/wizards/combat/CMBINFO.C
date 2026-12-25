@@ -86,7 +86,7 @@ void far Show_Combat_Info_Panel(void)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        screen_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
+        screen_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
         key = Get_Input();
         if (key == screen_area) {
             done = -1;
@@ -130,7 +130,7 @@ void far Draw_Combat_Info_Panel(void)
         middle_y = 4;
     }
     middle_y = combat_info_top + middle_y;
-    Set_Window(0, 0, 319, middle_y);
+    Set_Window(0, 0, SCREEN_WIDTH - 1, middle_y);
     Draw_Clipped_Picture(combat_info_left, combat_info_top, combat_info_top_picture);
     Reset_Window();
     if (num_enchantment_rows > 0) {
@@ -138,12 +138,12 @@ void far Draw_Combat_Info_Panel(void)
     } else {
         bottom_y = num_enchantment_rows * 20 + middle_y;
     }
-    Set_Window(0, 0, 319, bottom_y);
+    Set_Window(0, 0, SCREEN_WIDTH - 1, bottom_y);
     Draw_Clipped_Picture(combat_info_left, middle_y, combat_info_middle_picture);
     if (num_enchantment_rows > 0) {
         Reset_Window();
     } else {
-        Set_Window(0, bottom_y, 319, 199);
+        Set_Window(0, bottom_y, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1);
         bottom_y -= 2;
     }
     Draw_Clipped_Picture(combat_info_left, bottom_y, combat_info_bottom_picture);

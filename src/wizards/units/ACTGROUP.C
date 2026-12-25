@@ -16,7 +16,7 @@ int far Select_Group_At_Square(int player, int *view_x, int *view_y, int plane, 
 {
     int unit;
     int count;
-    int selected_units[9];
+    int selected_units[MAX_STACK_UNITS];
     register int i;
     int going_unit;
 

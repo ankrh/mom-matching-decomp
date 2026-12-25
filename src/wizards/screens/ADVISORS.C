@@ -195,7 +195,7 @@ void far Run_Historian_Screen(void)
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        leave_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
+        leave_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
         input = Get_Input();
         if (input == leave_area) {
             Play_Click_Sound();
@@ -218,7 +218,7 @@ void far Run_Historian_Screen(void)
    Changed in CP 1.60 (W428FEAT): the graph is drawn for a wizard whose fortress has fallen too. */
 void far Draw_Historian_Screen(void)
 {
-    char font_colors[6], banner_colors[6];
+    char font_colors[6], banner_colors[NUM_BANNERS + 1];
     int month, year, i, num_turns, x, y, first_turn;
     char space[4], months[MONTHS_PER_YEAR][12];
     register int first_year, turn;
@@ -328,7 +328,7 @@ void far Draw_Historian_Screen(void)
 void far Draw_Historian_Graph_Line(int player, int num_turns, int first_turn)
 {
     int prev_x, x, y, last, col;
-    unsigned char banner_colors[5];
+    unsigned char banner_colors[NUM_BANNERS];
     register int turn, prev_y;
 
     banner_colors[0] = 0xAC;
@@ -385,7 +385,7 @@ void far Run_Astrologer_Screen(void)
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        leave_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
+        leave_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
         input = Get_Input();
         if (input == leave_area) {
             Play_Click_Sound();
@@ -414,7 +414,7 @@ void far Draw_Astrologer_Screen(void)
     int i;
     int values[3];
     int row;
-    unsigned char banner_colors[5];
+    unsigned char banner_colors[NUM_BANNERS];
     char space[4];
     register int section, y;
 
@@ -503,7 +503,7 @@ void far Run_Cartographer_Screen(void)
         Clear_Controls();
         plane_button = Add_Click_Area(285, 180, 314, 199, "N", -1);
         close_button = Add_Click_Area(265, 143, 299, 169, "C", -1);
-        esc_key = Add_Hotkey("\033");
+        esc_key = Add_Hotkey(HOTKEY_ESC);
         /* the map: 60 by 40 squares of 4 by 4 pixels */
         map_grid = Add_Grid_Control(cartographer_map_x, cartographer_map_y, 4, 4, 60, 40, &map_x, &map_y, -1);
         input = Get_Input();
@@ -553,14 +553,14 @@ int far Draw_Cartographer_Screen(void)
     char font_colors[4];
     int square_left;
     int square_top;
-    int owner_colors[6];
+    int owner_colors[NUM_PLAYERS];
     int i;
 
     owner_colors[BANNER_BLUE] = 0xAC;
-    owner_colors[BANNER_GREEN] = banner_colors[6][1];
-    owner_colors[BANNER_PURPLE] = banner_colors[6][2];
+    owner_colors[BANNER_GREEN] = banner_colors[NUM_BANNERS + 1][1];
+    owner_colors[BANNER_PURPLE] = banner_colors[NUM_BANNERS + 1][2];
     owner_colors[BANNER_RED] = 0xC9;
-    owner_colors[BANNER_YELLOW] = banner_colors[6][4];
+    owner_colors[BANNER_YELLOW] = banner_colors[NUM_BANNERS + 1][4];
     owner_colors[BANNER_NEUTRAL] = neutral_banner_color;
     Set_Draw_To_Back_Page();
     switch (cartographer_plane) {
@@ -614,14 +614,14 @@ void far Draw_Cartographer_Map(int plane)
     int row;            /* the legend's row; below, set to 1 at a neutral city and never read */
     char font_colors[14];
     int legend_pictures[6];
-    int owner_colors[6];
+    int owner_colors[NUM_PLAYERS];
     register int i;
 
     owner_colors[BANNER_BLUE] = 0xAC;
-    owner_colors[BANNER_GREEN] = banner_colors[6][1];
-    owner_colors[BANNER_PURPLE] = banner_colors[6][2];
+    owner_colors[BANNER_GREEN] = banner_colors[NUM_BANNERS + 1][1];
+    owner_colors[BANNER_PURPLE] = banner_colors[NUM_BANNERS + 1][2];
     owner_colors[BANNER_RED] = 0xC9;
-    owner_colors[BANNER_YELLOW] = banner_colors[6][4];
+    owner_colors[BANNER_YELLOW] = banner_colors[NUM_BANNERS + 1][4];
     owner_colors[BANNER_NEUTRAL] = neutral_banner_color;
     Set_Draw_To_Back_Page();
     background = Load_LBX_Entry_Into_Space("RELOAD", 2, screen_space);

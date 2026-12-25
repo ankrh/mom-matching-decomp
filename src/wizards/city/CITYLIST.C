@@ -67,7 +67,7 @@ void far Run_Cities_Screen(void)
         Add_City_Row_Controls();
         Set_Font(0, 0, 6, COLOR_SET_CUSTOM);
         ok_button = Add_Button(239, 182, "", cities_screen_ok_button_picture, "O", -1);
-        escape_key = Add_Hotkey("\033");
+        escape_key = Add_Hotkey(HOTKEY_ESC);
         if (first_shown_row == 0) {
             help_regions[0].help_entry = HELP_NONE;
             help_regions[2].help_entry = HELP_NONE;

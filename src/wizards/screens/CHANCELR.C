@@ -114,7 +114,7 @@ int far Run_Chancellor_Screen(int from_advisor)
     Open_EMM_Animation("scroll", 2);
     for (i = 0; i <= (report_view_height + 7) / 8; i++) {
         Set_Draw_To_Back_Page(); Reset_Map_Draw(); Redraw_Main_Screen();
-        Set_Window(0, 88 - i * 4, 319, i * 4 + 108);
+        Set_Window(0, 88 - i * 4, SCREEN_WIDTH - 1, i * 4 + 108);
         Draw_Clipped_Picture(62, 29, report_scroll_pic);
         Draw_Turn_Event_Report(from_advisor);
         Reset_Window(); Draw_EMM_Animation();
@@ -128,7 +128,7 @@ int far Run_Chancellor_Screen(int from_advisor)
         scroll_up_area = Add_Click_Area(28, 9, 288, 25, "U", -1);
         scroll_down_area = Add_Click_Area(28, 170, 288, 190, "D", -1);
     } else { scroll_up_area = NO_CONTROL; scroll_down_area = NO_CONTROL; }  /* no scrolling: matches no input */
-    close_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
+    close_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
     while (!done) {
         input = Get_Input();
         if (input == close_area) done = 1;
@@ -139,11 +139,11 @@ int far Run_Chancellor_Screen(int from_advisor)
                 report_scroll_y = report_scroll_y + 5;
                 if (report_scroll_y > 0) report_scroll_y = 0;
                 Set_Draw_To_Back_Page(); Reset_Map_Draw(); Redraw_Main_Screen();
-                Set_Window(0, 29, 319, report_scroll_y + 156);
+                Set_Window(0, 29, SCREEN_WIDTH - 1, report_scroll_y + 156);
                 Draw_Clipped_Picture(62, report_scroll_y + 29, report_scroll_pic);
-                Set_Window(0, report_scroll_y + 156, 319, 177);
+                Set_Window(0, report_scroll_y + 156, SCREEN_WIDTH - 1, 177);
                 Draw_Clipped_Picture(62, report_scroll_y + 156, report_scroll_pic);
-                Set_Window(0, 22, 319, 176);
+                Set_Window(0, 22, SCREEN_WIDTH - 1, 176);
                 Draw_Turn_Event_Report(from_advisor); Reset_Window(); Draw_EMM_Animation();
                 if (report_scroll_y < 0) Draw_Picture(156, 13, scroll_up_arrow_pic);
                 if (report_scroll_y > -report_text_height + 127) Draw_Picture(156, 172, scroll_down_arrow_pic);
@@ -160,11 +160,11 @@ int far Run_Chancellor_Screen(int from_advisor)
                 else  /* counts the steps scrolled down, mod 7; nothing reads it */
                     report_scroll_down_steps = (report_scroll_down_steps + 1) % 7;
                 Set_Draw_To_Back_Page(); Reset_Map_Draw(); Redraw_Main_Screen();
-                Set_Window(0, 29, 319, report_scroll_y + 156);
+                Set_Window(0, 29, SCREEN_WIDTH - 1, report_scroll_y + 156);
                 Draw_Clipped_Picture(62, report_scroll_y + 29, report_scroll_pic);
-                Set_Window(0, report_scroll_y + 156, 319, 177);
+                Set_Window(0, report_scroll_y + 156, SCREEN_WIDTH - 1, 177);
                 Draw_Clipped_Picture(62, report_scroll_y + 156, report_scroll_pic);
-                Set_Window(0, 22, 319, 176);
+                Set_Window(0, 22, SCREEN_WIDTH - 1, 176);
                 Draw_Turn_Event_Report(from_advisor); Reset_Window(); Draw_EMM_Animation();
                 if (report_scroll_y < 0) Draw_Picture(156, 13, scroll_up_arrow_pic);
                 if (report_scroll_y > -report_text_height + 127) Draw_Picture(156, 172, scroll_down_arrow_pic);

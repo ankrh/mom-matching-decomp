@@ -193,7 +193,7 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
     }
     Clear_Controls();
     map_control = Add_Grid_Control(0, 0, 1, 1, 319, 168, &x, &y, -1);
-    cancel_button = Add_Button(263, 186, "", combat_cancel_button, "\x1b", -1);
+    cancel_button = Add_Button(263, 186, "", combat_cancel_button, HOTKEY_ESC, -1);
     done = 0;
     while (done == 0) {
         strcpy(message_buffer, "Select a target for a ");
@@ -873,8 +873,8 @@ void far Deploy_Battle_Units(int side)
     int best_melee;
     int best_idx;
     int num_to_move;
-    int front_units[9];
-    int back_units[9];
+    int front_units[MAX_STACK_UNITS];
+    int back_units[MAX_STACK_UNITS];
     int square_x[12];  /* the start squares, filled in this order */
     int square_y[12];
     int i;
@@ -1184,7 +1184,7 @@ void far Draw_Spell_Cast_Message(int caster, int spell)
 /* Returns the first of the 18 figure picture sets that no battle unit in play is using. */
 int far Get_Free_Figure_Pictures_Idx(void)
 {
-    int in_use[18];
+    int in_use[MAX_FIGURE_PICTURES];
     int i;
 
     for (i = 0; i < MAX_FIGURE_PICTURES; i++)

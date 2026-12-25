@@ -1066,7 +1066,7 @@ void far Update_Astrologer_And_Historian(void)
     int max_spell_research;
     int max_population;  /* found but never used */
     int k;
-    int scores[6];
+    int scores[NUM_PLAYERS];
     int player;
     int max_score;
 

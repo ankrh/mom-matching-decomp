@@ -259,8 +259,8 @@ void far Run_Load_Screen(void)
     y = 171;
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
-    escape_hotkey = Add_Hotkey("\x1b");
-    quit_control = Add_Click_Area(x, y, x + 39, y + 13, "\x1b", -1);
+    escape_hotkey = Add_Hotkey(HOTKEY_ESC);
+    quit_control = Add_Click_Area(x, y, x + 39, y + 13, HOTKEY_ESC, -1);
     load_control = Add_Click_Area(x + 40, y, x + 78, y + 13, "L", -1);
     new_game_ok_control = NO_CONTROL;
     num_saved_games = 0;
@@ -434,7 +434,7 @@ int far Choose_New_Game_Options(void)
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
     new_game_ok_control = Add_Button(252, 179, "", new_game_ok_button, "", -1);
-    quit_control = Add_Button(171, 179, "", back_button, "\x1b", -1);
+    quit_control = Add_Button(171, 179, "", back_button, HOTKEY_ESC, -1);
     difficulty_setting_control = Add_Click_Area(250, 38, 315, 54, "", -1);
     opponents_setting_control = Add_Click_Area(250, 65, 315, 81, "", -1);
     land_size_setting_control = Add_Click_Area(250, 92, 315, 108, "", -1);
@@ -637,7 +637,7 @@ int far Select_Wizard(void)
         new_game_controls[i] = Add_Click_Area(168, i * 22 + 26, 237, i * 22 + 42, "", -1);
     for (i = 0; i < right_column_buttons; i++)
         new_game_controls[i + 7] = Add_Click_Area(244, i * 22 + 26, 313, i * 22 + 42, "", -1);
-    esc = Add_Hotkey("\x1b");
+    esc = Add_Hotkey(HOTKEY_ESC);
     Set_Redraw_Routine(Draw_Select_Wizard_Screen, 1);
     Set_Select_Wizard_Help(settings.setup_difficulty < DIFFICULTY_EASY ? 0 : 1);
     Set_Input_Delay(2);
@@ -797,7 +797,7 @@ int far Select_Custom_Portrait(void)
         new_game_controls[i] = Add_Click_Area(168, i * 22 + 26, 237, i * 22 + 42, "", -1);
     for (i = 0; i < 7; i++)
         new_game_controls[i + 7] = Add_Click_Area(244, i * 22 + 26, 313, i * 22 + 42, "", -1);
-    esc = Add_Hotkey("\x1b");
+    esc = Add_Hotkey(HOTKEY_ESC);
     Set_Redraw_Routine(Draw_Select_Wizard_Screen, 1);
     Set_Select_Picture_Help();
     Set_Input_Delay(2);
@@ -912,7 +912,7 @@ int far Select_Banner(void)
     new_game_controls[2] = Add_Click_Area(175, 94, 313, 128, "", -1);
     new_game_controls[3] = Add_Click_Area(175, 129, 313, 162, "", -1);
     new_game_controls[4] = Add_Click_Area(175, 163, 313, 199, "", -1);
-    esc = Add_Hotkey("\x1b");
+    esc = Add_Hotkey(HOTKEY_ESC);
     Set_Redraw_Routine(Draw_Select_Banner_Screen, 1);
     Set_Select_Banner_Help();
     while (done == 0) {
@@ -1044,7 +1044,7 @@ int far Select_Race(void)
         new_game_controls[i] = Add_Click_Area(211, i * 10 + 38, 270, i * 10 + 45, "", -1);
     for (i = 0; i < NUM_MYRRAN_RACES; i++)
         new_game_controls[i + NUM_ARCANIAN_RACES] = Add_Click_Area(211, i * 10 + 147, 270, i * 10 + 154, "", -1);
-    esc = Add_Hotkey("\x1b");
+    esc = Add_Hotkey(HOTKEY_ESC);
     Set_Redraw_Routine(Draw_Select_Race_Screen, 1);
     Set_Select_Race_Help();
     while (done == 0) {
@@ -1378,7 +1378,7 @@ int far Choose_Custom_Picks(void)
         retort_controls[i + 6] = Add_Click_Area(203, i * 7 + 5, 252, i * 7 + 10, "", -1);
         retort_controls[i + 12] = Add_Click_Area(253, i * 7 + 5, 319, i * 7 + 10, "", -1);
     }
-    esc = Add_Hotkey("\x1b");
+    esc = Add_Hotkey(HOTKEY_ESC);
     wizard_records[PLAYER_HUMAN].spell_books[REALM_NATURE] = 0;
     wizard_records[PLAYER_HUMAN].spell_books[REALM_SORCERY] = 0;
     wizard_records[PLAYER_HUMAN].spell_books[REALM_CHAOS] = 0;
@@ -1876,7 +1876,7 @@ int far Select_Starting_Spells(void)
         spell_pick_realm = realm_order[realm_index];
         all_picks_made = 0;
         Clear_Controls();
-        quit_control = Add_Hotkey("\x1b");
+        quit_control = Add_Hotkey(HOTKEY_ESC);
         new_game_ok_control = Add_Click_Area(251, 181, 282, 196, "", -1);
         for (i = 0; i < 30; i++)
             new_game_controls[i] = NO_CONTROL;

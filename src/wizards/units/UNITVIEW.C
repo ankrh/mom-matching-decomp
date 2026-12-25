@@ -143,7 +143,7 @@ void far Run_Unit_View(int x, int y, int left, int top, int right, int bottom, i
             unused_unit_view_button_panel =
                 Add_Click_Area(unit_view_x + 213, unit_view_y + 133, unit_view_x + 280, unit_view_y + 183, "", -1);
         unit_view_screen_control = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "", -1);
-        escape_hotkey = Add_Hotkey("\x1b");
+        escape_hotkey = Add_Hotkey(HOTKEY_ESC);
         debug_hotkey = Add_Hotkey("X");
         Set_Ability_Help(unit_abilities, num_abilities, 0);
         input = Get_Input();

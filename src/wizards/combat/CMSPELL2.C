@@ -60,8 +60,8 @@ void far Apply_Wrack(int player)
     int num_hits;
     int screen_x;
     int screen_y;
-    char hit_units[36];
-    char unit_hits[36];
+    char hit_units[MAX_BATTLE_UNITS];
+    char unit_hits[MAX_BATTLE_UNITS];
     int j;
     int hit;
 
@@ -641,7 +641,7 @@ void far Move_By_Merging(int unit, int x, int y)
         Create_Blank_Bitmap(45, 42, work_picture_buf);
         Copy_Bitmap(work_picture_buf, unit_figures_picture);
         Dissolve_Bitmap(work_picture_buf, i * 20);
-        Set_Window(0, 0, 319, from_y + 30);
+        Set_Window(0, 0, SCREEN_WIDTH - 1, from_y + 30);
         Set_Bitmap_Remap_Flag(work_picture_buf);
         Draw_Bitmap_Clipped(from_x, from_y + (5 - i) * 5, work_picture_buf);
         Reset_Window();
@@ -659,7 +659,7 @@ void far Move_By_Merging(int unit, int x, int y)
         Create_Blank_Bitmap(45, 42, work_picture_buf);
         Copy_Bitmap(work_picture_buf, unit_figures_picture);
         Dissolve_Bitmap(work_picture_buf, i * 20);
-        Set_Window(0, 0, 319, to_y + 30);
+        Set_Window(0, 0, SCREEN_WIDTH - 1, to_y + 30);
         Set_Bitmap_Remap_Flag(work_picture_buf);
         Draw_Bitmap_Clipped(to_x, to_y + 20 - i * 5, work_picture_buf);
         Reset_Window();
@@ -732,7 +732,7 @@ void far Animate_Unit_Appearing(int unit, int x, int y, int spell, int caster)
         /* rising in frames 7-13: 14-98 percent kept, 18-0 pixels down, clipped at the square's foot */
         if (frame > 6 && frame < 14) {
             Dissolve_Bitmap(work_picture_buf, (frame - 6) * 14);
-            Set_Window(0, 0, 319, screen_y + 30);
+            Set_Window(0, 0, SCREEN_WIDTH - 1, screen_y + 30);
             Set_Bitmap_Remap_Flag(work_picture_buf);
             Draw_Bitmap_Clipped(screen_x, screen_y + 21 - (frame - 6) * 3, work_picture_buf);
             Reset_Window();

@@ -130,7 +130,7 @@ void far Draw_Combat_Map(void)
     Restore_Back_Page_From_Page_2();
     Draw_Battle_Unit_Figure_Bitmaps();
     Set_Draw_To_Back_Page();
-    Set_Window(0, 0, 319, 163);
+    Set_Window(0, 0, SCREEN_WIDTH - 1, 163);
     /* 22 screen rows of 11 squares, half a square apart; along a row square_x rises and square_y falls */
     for (screen_row = 0; screen_row < COMBAT_SCREEN_ROWS; screen_row++) {
         first_x = screen_row / 2;

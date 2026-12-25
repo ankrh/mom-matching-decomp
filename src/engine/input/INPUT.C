@@ -2790,8 +2790,8 @@ int far Unused_Run_Scrolling_List(int x, int y, int width, char *title, char *li
     else at_top = 0;
     if (i >= count) at_bottom = 1;
     else at_bottom = 0;
-    up_button = Add_Latching_Button(up_x, up_y, "", up_picture, &at_top, "\005", -1);
-    down_button = Add_Latching_Button(down_x, down_y, "", down_picture, &at_bottom, "\006", -1);
+    up_button = Add_Latching_Button(up_x, up_y, "", up_picture, &at_top, HOTKEY_PGUP, -1);
+    down_button = Add_Latching_Button(down_x, down_y, "", down_picture, &at_bottom, HOTKEY_PGDN, -1);
     done = 0;
     page_copied = 0;
     picked = 0;
@@ -2842,8 +2842,8 @@ int far Unused_Run_Scrolling_List(int x, int y, int width, char *title, char *li
             else at_top = 0;
             if (i >= count) at_bottom = 1;
             else at_bottom = 0;
-            up_button = Add_Latching_Button(up_x, up_y, "", up_picture, &at_top, "\005", -1);
-            down_button = Add_Latching_Button(down_x, down_y, "", down_picture, &at_bottom, "\006", -1);
+            up_button = Add_Latching_Button(up_x, up_y, "", up_picture, &at_top, HOTKEY_PGUP, -1);
+            down_button = Add_Latching_Button(down_x, down_y, "", down_picture, &at_bottom, HOTKEY_PGDN, -1);
         } else if (picked == down_button) {
             /* a page down */
             Clear_Controls();
@@ -2887,8 +2887,8 @@ int far Unused_Run_Scrolling_List(int x, int y, int width, char *title, char *li
             else at_top = 0;
             if (i >= count) at_bottom = 1;
             else at_bottom = 0;
-            up_button = Add_Latching_Button(up_x, up_y, "", up_picture, &at_top, "\005", -1);
-            down_button = Add_Latching_Button(down_x, down_y, "", down_picture, &at_bottom, "\006", -1);
+            up_button = Add_Latching_Button(up_x, up_y, "", up_picture, &at_top, HOTKEY_PGUP, -1);
+            down_button = Add_Latching_Button(down_x, down_y, "", down_picture, &at_bottom, HOTKEY_PGDN, -1);
         }
         if (list_hover_selects != 0) {
             hovered = Get_Hovered_Control();
@@ -2934,8 +2934,8 @@ int far Unused_Run_Scrolling_List(int x, int y, int width, char *title, char *li
             else at_top = 0;
             if (i >= count) at_bottom = 1;
             else at_bottom = 0;
-            up_button = Add_Latching_Button(up_x, up_y, "", up_picture, &at_top, "\005", -1);
-            down_button = Add_Latching_Button(down_x, down_y, "", down_picture, &at_bottom, "\006", -1);
+            up_button = Add_Latching_Button(up_x, up_y, "", up_picture, &at_top, HOTKEY_PGUP, -1);
+            down_button = Add_Latching_Button(down_x, down_y, "", down_picture, &at_bottom, HOTKEY_PGDN, -1);
         }
         if (list_scroll == -1) {
             /* the keys stepped past the top: up to the previous selectable entry, selecting it */
@@ -2970,8 +2970,8 @@ int far Unused_Run_Scrolling_List(int x, int y, int width, char *title, char *li
             else at_top = 0;
             if (i >= count) at_bottom = 1;
             else at_bottom = 0;
-            up_button = Add_Latching_Button(up_x, up_y, "", up_picture, &at_top, "\005", -1);
-            down_button = Add_Latching_Button(down_x, down_y, "", down_picture, &at_bottom, "\006", -1);
+            up_button = Add_Latching_Button(up_x, up_y, "", up_picture, &at_top, HOTKEY_PGUP, -1);
+            down_button = Add_Latching_Button(down_x, down_y, "", down_picture, &at_bottom, HOTKEY_PGDN, -1);
         }
         list_scroll = 0;
         Call_Redraw_Routine();

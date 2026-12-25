@@ -45,7 +45,7 @@ void far Run_Mirror_Screen(int wizard, int x1, int y1, int x2, int y2)
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        done_key = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\x1b", -1);
+        done_key = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
         key = Get_Input();
         if (key == done_key) {
             Play_Click_Sound();

@@ -157,7 +157,7 @@ void far Chaos_Rift_Strike_City(int city)
     int garrison[MAX_STACK_UNITS];
     int old_garrison[9];
     int items[18];      /* the slain heroes' items */
-    int destroyed[36];  /* Damage_City's list of destroyed buildings */
+    int destroyed[NUM_BUILDINGS];  /* Damage_City's list of destroyed buildings */
     int i;
     int k;
 
@@ -221,9 +221,9 @@ void far Meteor_Storm_Strike(int player)
     int count;
     int owner;
     int num_items;
-    int items[3];       /* the slain hero's items */
+    int items[NUM_HERO_ITEMS];       /* the slain hero's items */
     int garrison[MAX_STACK_UNITS];
-    int destroyed[36];  /* Damage_City's list of destroyed buildings */
+    int destroyed[NUM_BUILDINGS];  /* Damage_City's list of destroyed buildings */
     int j;
     char *in_city;      /* by unit_list index: 1 for a unit in a city's garrison */
 
@@ -434,7 +434,7 @@ int far Check_Plane_Shift(int x, int y, int plane)
     int other_plane;
     int units[MAX_STACK_UNITS];
     int other_units[MAX_STACK_UNITS];
-    int move_types[6];
+    int move_types[NUM_GROUP_MOVE_TYPES];
     int result;
 
     result = PLANE_SHIFT_ALLOWED;

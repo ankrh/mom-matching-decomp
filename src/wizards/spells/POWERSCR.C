@@ -128,7 +128,7 @@ void far Draw_Overland_Additional_Power(void)
     wizard_records[PLAYER_HUMAN].casting_cost_left = spell_strength
         - (long)spell_strength * Spell_Cost_Reduction(PLAYER_HUMAN, cur_spell) / 100;
     Draw_Picture_To_Bitmap(spell_screen_picture3, work_picture_buf2);
-    Set_Window(x + 8, 0, x + additional_power_slider + 8, 199);
+    Set_Window(x + 8, 0, x + additional_power_slider + 8, SCREEN_HEIGHT - 1);
     Draw_Bitmap_Clipped(x + animation_frame + 8, y + 23, work_picture_buf2);
     Draw_Bitmap_Clipped(x + animation_frame - 40, y + 23, work_picture_buf2);
     Draw_Picture(x + additional_power_slider + 5, y + 22, spell_screen_picture2);
@@ -259,7 +259,7 @@ void far Draw_Combat_Additional_Power(void)
         wizard_records[PLAYER_HUMAN].casting_cost_left = spell_strength;
     }
     Draw_Picture_To_Bitmap(spell_screen_picture3, work_picture_buf2);
-    Set_Window(x + 8, 0, x + additional_power_slider + 8, 199);
+    Set_Window(x + 8, 0, x + additional_power_slider + 8, SCREEN_HEIGHT - 1);
     Draw_Bitmap_Clipped(x + animation_frame + 8, y + 23, work_picture_buf2);
     Draw_Bitmap_Clipped(x + animation_frame - 40, y + 23, work_picture_buf2);
     Draw_Picture(x + additional_power_slider + 5, y + 22, spell_screen_picture2);
@@ -366,9 +366,9 @@ void far Load_Disjunction_Screen(int spell)
     Set_Draw_To_Back_Page();
     Redraw_Main_Screen();
     /* the frame's top, then its bottom moved up to close it after the last wizard's row */
-    Set_Window(0, 0, 319, top + (num_players - 2) * 46 + 56);
+    Set_Window(0, 0, SCREEN_WIDTH - 1, top + (num_players - 2) * 46 + 56);
     Draw_Clipped_Picture(left, top, spell_screen_picture);
-    Set_Window(0, top + (num_players - 2) * 46 + 56, 319, 199);
+    Set_Window(0, top + (num_players - 2) * 46 + 56, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1);
     Draw_Clipped_Picture(left, top + (num_players - 2) * 46 - 138, spell_screen_picture);
     if (top > 0) {
         VGA_Draw_Line(left, top - 1, left + 208, top - 1, 1);

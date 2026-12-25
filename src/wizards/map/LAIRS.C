@@ -538,7 +538,7 @@ int far Show_Treasure_Box(int unused_x, int unused_y, char *text, int picture, i
         no_button = Add_Button(message_box_x + 17, bottom_y + 5, "", confirm_left_button, "N", -1);
         unused_box_area = Add_Click_Area(message_box_x, message_box_y, message_box_x + 184, bottom_y + 28, "", -1);
     }
-    anywhere = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
+    anywhere = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
     Set_Redraw_Routine(Draw_Treasure_Box, 1);
     answer = 1;
     done = 0;
@@ -582,7 +582,7 @@ void far Draw_Treasure_Box(void)
     if (bottom_y < 70)   /* a short text gets 75, as in Show_Treasure_Box */
         bottom_y = 75;
     bottom_y += message_box_y + 6;
-    Set_Window(0, 0, 319, bottom_y);
+    Set_Window(0, 0, SCREEN_WIDTH - 1, bottom_y);
     Draw_Clipped_Picture(message_box_x, message_box_y, treasure_box_top_picture);
     Reset_Window();
     Draw_Picture(message_box_x + 7, message_box_y + 7, notice_picture1);

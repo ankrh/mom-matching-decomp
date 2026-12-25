@@ -291,7 +291,7 @@ void far Apply_Random_Events(void)
     unsigned char *enchantments; /* read unsigned: any nonzero entry counts */
     int unit_count, x, y, plane, mineral, old_population, units_before, item_count;
     int units[MAX_STACK_UNITS];   /* a city's units; for The Gift, the item */
-    int items[18];  /* the items of heroes an Earthquake slays */
+    int items[MAX_HIRED_HEROES * NUM_HERO_ITEMS];  /* the items of heroes an Earthquake slays */
 
     unused_C2EA = 0;
     if (random_events->meteor_status == EVENT_STATUS_NEW || random_events->meteor_status == EVENT_STATUS_LASTING) {

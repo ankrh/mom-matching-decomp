@@ -28,7 +28,7 @@ void far Show_Item_Popup(int item, int x, int y)
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        close_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
+        close_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
         input = Get_Input();
         if (input == close_area) {
             Play_Click_Sound();
@@ -124,7 +124,7 @@ void far Show_Pending_Item_Popup(void)
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        close_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
+        close_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
         input = Get_Input();
         if (input == close_area)
             done = -1;

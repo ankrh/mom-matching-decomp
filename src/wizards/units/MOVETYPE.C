@@ -50,13 +50,14 @@ void far Get_Group_Move_Types(int *move_types, int *units, int num_units)
     int j, unit, type, num_able;
     long item_enchantments;
     int num_flying, num_swimming;
-    int move_flags[6] = {ABILITY_CAVALRY, ABILITY_FORESTER, ABILITY_MOUNTAINEER, ABILITY_SWIMMING, ABILITY_SAILING,
+    int move_flags[NUM_GROUP_MOVE_TYPES] = {ABILITY_CAVALRY, ABILITY_FORESTER, ABILITY_MOUNTAINEER,
+        ABILITY_SWIMMING, ABILITY_SAILING,
         ABILITY_FLYING};
     int i;
 
     num_flying = 0;
     num_swimming = 0;
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < NUM_GROUP_MOVE_TYPES; i++) {
         move_types[i] = 0;
         num_able = 0;
         item_enchantments = 0;

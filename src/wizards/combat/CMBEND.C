@@ -546,7 +546,7 @@ int far Find_Undead_Creator(int player)
 void far Draw_Combat_Report(void)
 {
     Restore_Back_Page_From_Page_2();
-    Set_Window(0, 0, 319, report_view_height + report_scroll_y);
+    Set_Window(0, 0, SCREEN_WIDTH - 1, report_view_height + report_scroll_y);
     Draw_Clipped_Picture(54, report_scroll_y, report_scroll_pic);
     Reset_Window();
     Draw_Picture(54, report_scroll_y + report_view_height, report_scroll_bottom_picture);
@@ -610,7 +610,7 @@ void far Show_Combat_Report(void)
     done = 0;
     lower_r_hotkey = Add_Hotkey("r");
     upper_r_hotkey = Add_Hotkey("R");
-    close_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
+    close_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
     for (i = 0; i < 400 && done == 0; i++) {
         input = Get_Input();
         if (input == close_area) {
@@ -641,7 +641,7 @@ void far Show_Combat_Report(void)
                 report_scroll_y = (199 - (report_view_height + 22)) / 2;
             }
             Clear_Controls();
-            close_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
+            close_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
         }
         if (done == 0) {
             Set_Draw_To_Back_Page();

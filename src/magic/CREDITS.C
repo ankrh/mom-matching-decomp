@@ -79,7 +79,7 @@ int far Draw_Credits_Frame(void)
     for (i = 0; i < 10; i++) fade_bottom[i] = 233 - i;
     fade_bottom[0] = 232;
     Create_Blank_Bitmap(280, 122, credits_bitmap);
-    Set_Window(0, 40, 319, 137);
+    Set_Window(0, 40, SCREEN_WIDTH - 1, 137);
     line_y = credits_scroll_y;
     for (i = 0; i < 10; i++) {
         if (line_y < 99 && credits_top_line + i < 48) {

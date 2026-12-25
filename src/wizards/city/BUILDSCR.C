@@ -118,7 +118,7 @@ void far Run_Build_Screen(void)
         Mark_Time();
         Clear_Controls();
         Add_Build_Screen_Controls();
-        escape_control = Add_Hotkey("\033");
+        escape_control = Add_Hotkey(HOTKEY_ESC);
         input = Get_Input();
         unused_hovered = Get_Hovered_Control();
         if (input == build_cancel_control || input == escape_control) {
@@ -602,7 +602,7 @@ int far City_Production_Turns(int left, int city)
    built both buildings it needs. */
 int far Race_May_Build(int unused_need_of, int building)
 {
-    int result, race, allowed[36];  /* allowed: per building, 1 while the race may build it */
+    int result, race, allowed[NUM_BUILDINGS];  /* allowed: per building, 1 while the race may build it */
     int i, j;
 
     for (i = 0; i < NUM_BUILDINGS; i++)

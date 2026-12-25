@@ -62,7 +62,7 @@ void far Run_Hero_Items_Screen(void)
         Mark_Time();
         Clear_Controls();
         Hero_Items_Add_Controls();
-        esc_hotkey = Add_Hotkey("\033");
+        esc_hotkey = Add_Hotkey(HOTKEY_ESC);
         input = Get_Input();   /* a control, negated for a right-click */
         unused_hovered = Get_Hovered_Control();
         /* the screen is left only with no item held */

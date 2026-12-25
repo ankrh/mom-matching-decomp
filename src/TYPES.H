@@ -477,6 +477,10 @@ struct Preset_Wizard {
 #define NUM_ARCANUS_NODES 16  /* the first ones; the rest are on Myrror */
 #define NUM_TOWERS       6
 #define NUM_LAIR_SITES   102
+#define FIRST_NODE_LAIR  12  /* among the lair sites: after the towers of both planes */
+#define FIRST_RANDOM_LAIR 42 /* after the nodes */
+#define NUM_WEAK_LAIRS   32  /* the last of the random lairs */
+#define MAX_NODE_AURA    20  /* squares */
 #define UNIT_RECORDS     1009 /* in unit_list, MAX_UNITS and spare */
 #define ITEM_RECORDS     138  /* in item_list, 132 items and spare */
 #define MAX_ITEMS        132
@@ -599,6 +603,39 @@ struct Preset_Wizard {
 #define GAME_KEY_KEYPAD_5  0x1E
 #define GAME_KEY_F11       '\x91'
 #define GAME_KEY_F12       '\x92'
+
+/* The same keys as the strings that hotkeys are given by. */
+#define HOTKEY_LEFT      "\x01"
+#define HOTKEY_RIGHT     "\x02"
+#define HOTKEY_UP        "\x03"
+#define HOTKEY_DOWN      "\x04"
+#define HOTKEY_PGUP      "\x05"
+#define HOTKEY_PGDN      "\x06"
+#define HOTKEY_F1        "\x0E"
+#define HOTKEY_F2        "\x0F"
+#define HOTKEY_F3        "\x10"
+#define HOTKEY_F4        "\x11"
+#define HOTKEY_F5        "\x12"
+#define HOTKEY_F6        "\x13"
+#define HOTKEY_F7        "\x14"
+#define HOTKEY_F8        "\x15"
+#define HOTKEY_F9        "\x16"
+#define HOTKEY_F10       "\x17"
+#define HOTKEY_KEYPAD_9  "\x19"
+#define HOTKEY_KEYPAD_7  "\x1A"
+#define HOTKEY_ESC       "\x1B"
+#define HOTKEY_KEYPAD_1  "\x1C"
+#define HOTKEY_KEYPAD_3  "\x1D"
+
+/* Where Move_Group_One_Square moves a group, by the numeric keypad's keys. */
+#define KEYPAD_SOUTHWEST 1
+#define KEYPAD_SOUTH     2
+#define KEYPAD_SOUTHEAST 3
+#define KEYPAD_WEST      4
+#define KEYPAD_EAST      6
+#define KEYPAD_NORTHWEST 7
+#define KEYPAD_NORTH     8
+#define KEYPAD_NORTHEAST 9
 /* Mouse pointers (Mouse_Region's cursor). */
 #define CURSOR_NONE            0
 #define CURSOR_HAND            1
@@ -2780,6 +2817,7 @@ struct Ai_Group {
 #define MOVE_TYPE_SAILING       4
 #define MOVE_TYPE_FLYING        5
 #define MOVE_TYPE_PLANAR_TRAVEL 6
+#define NUM_GROUP_MOVE_TYPES    6  /* that Get_Group_Move_Types sets, all but planar travel */
 /* The layers of square_movement_costs. */
 #define MOVE_COST_CAVALRY     0
 #define MOVE_COST_WALKING     1
@@ -3428,8 +3466,8 @@ struct Magic_Node {
     signed char plane;
     signed char owner;                /* PLAYER_NONE for none */
     signed char power;                /* number of aura squares: 5-10 Arcanus, 10-20 Myrror */
-    signed char aura_x[20];           /* map column of each aura square, the first the node's own */
-    signed char aura_y[20];           /* map row of each aura square */
+    signed char aura_x[MAX_NODE_AURA];           /* map column of each aura square, the first the node's own */
+    signed char aura_y[MAX_NODE_AURA];           /* map row of each aura square */
     signed char type;                 /* NODE_ constants */
     signed char flags;
     char unused_2F;

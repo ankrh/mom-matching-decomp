@@ -60,7 +60,7 @@ void far Run_Load_Save_Screen(void)
     y = 171;
     Set_Mouse_Regions(1, &load_screen_mouse_region);
     Clear_Controls();
-    escape_hotkey = Add_Hotkey("\033");
+    escape_hotkey = Add_Hotkey(HOTKEY_ESC);
     quit_game_control = Add_Click_Area(x, y, x + 39, y + 13, "", -1);
     load_game_control = Add_Click_Area(x + 40, y, x + 78, y + 13, "", -1);
     save_game_control = Add_Click_Area(122, y, 159, y + 13, "", -1);

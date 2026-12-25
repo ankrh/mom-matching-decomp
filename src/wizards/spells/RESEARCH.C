@@ -112,7 +112,7 @@ void far List_Research_Candidates(int wizard, int *list)
         }
     }
     found = 0;
-    for (index = 0; index < 12; index++) {
+    for (index = 0; index < SPELL_SPELL_OF_MASTERY - SPELL_MAGIC_SPIRIT; index++) {
         if (found == 1 && (index == 3 || index == 8)) {
             break;
         }
@@ -455,7 +455,7 @@ void far Add_Spell_Book(int wizard, int realm)
     int index;
     int num_books;
     int pick;
-    int new_spells[10][4];   /* by books held before, then rarity */
+    int new_spells[10][NUM_RARITIES];   /* by books held before, then rarity */
     int unknown[10];
     int rarity;
     int num_unknown;

@@ -415,7 +415,7 @@ int far Check_Planar_Travel(int lead_unit, int plane)
 {
     int count, x, y, site, warded;
     int units[MAX_STACK_UNITS];
-    int move_types[6];
+    int move_types[NUM_GROUP_MOVE_TYPES];
     register int unit;
     int result;
 

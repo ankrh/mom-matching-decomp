@@ -62,7 +62,7 @@ void far Run_Final_Score_Screen(void)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        exit_control = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
+        exit_control = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
         input = Get_Input();
         if (input == exit_control) done = -1;
         if (done == 0) {

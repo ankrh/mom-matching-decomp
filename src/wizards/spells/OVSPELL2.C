@@ -39,7 +39,7 @@ int far Cast_Death_Wish(int player)
     int passes;
     int owner;
     int num_items;
-    int items[3];
+    int items[NUM_HERO_ITEMS];
     int garrison[MAX_STACK_UNITS];
     int i;
     int j;
@@ -100,7 +100,7 @@ int far Cast_Great_Unsummoning(int player)
     int num_garrison;
     int passes;
     int num_items;
-    int items[3];
+    int items[NUM_HERO_ITEMS];
     int owner;
     int garrison[MAX_STACK_UNITS];
     int i;
@@ -478,7 +478,7 @@ int far Cast_Raise_Volcano(int player)
     int human_city_near;    /* also ends the search for cities nearby */
     int nearby_cities[2];
     int num_nearby;
-    int destroyed[36];      /* the buildings Damage_City destroys */
+    int destroyed[NUM_BUILDINGS];      /* the buildings Damage_City destroys */
     int i;         /* also the picked square's tile */
 
     ok = 1;
@@ -958,9 +958,9 @@ int far Cast_Spell_Ward(int player)
     int ok;
     int done;
     int ward;           /* the list row picked, then the ward's index in city_spells (9 + realm) */
-    char *ward_names[5];
-    char *items[5];
-    signed char item_realms[5];
+    char *ward_names[NUM_BOOK_REALMS];
+    char *items[NUM_BOOK_REALMS];
+    signed char item_realms[NUM_BOOK_REALMS];
     unsigned char far *city_spells;
     register int num_items;
 

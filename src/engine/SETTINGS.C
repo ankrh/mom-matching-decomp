@@ -65,7 +65,7 @@ void far Run_Settings_Screen(void)
     settings_options = &settings.sound_effects;
     Set_Mouse_Regions(1, &load_screen_mouse_region);
     Clear_Controls();
-    escape_hotkey = Add_Hotkey("\033");
+    escape_hotkey = Add_Hotkey(HOTKEY_ESC);
     ok_control = Add_Click_Area(265, 175, 306, 189, "O", -1);
     /* Sound and Music, then Messages through Raze City */
     for (i = 0; i < 8; i++) {

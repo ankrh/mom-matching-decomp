@@ -135,7 +135,7 @@ int far Show_Confirm_Box(char *question)
     yes_button = Add_Button(message_box_x + 101, message_box_y + text_height + 15, "", confirm_right_button, "Y", -1);
     no_button = Add_Button(message_box_x + 18, message_box_y + text_height + 15, "", confirm_left_button, "N", -1);
     unused_box_area = Add_Click_Area(message_box_x, message_box_y, message_box_x + 185, message_box_y + 63, "", -1);
-    unused_anywhere = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\x1B", -1);
+    unused_anywhere = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
     Set_Redraw_Routine(Draw_Confirm_Box, 1);
     done = 0;
     while (!done) {
@@ -175,7 +175,7 @@ void far Draw_Confirm_Box(void)
     Set_Font(4, 4, COLOR_SET_CUSTOM);
     text_height = Get_Wrapped_Text_Height(166, message_box_text);
     Set_Draw_To_Back_Page();
-    Set_Window(0, 0, 319, message_box_y + text_height + 12);
+    Set_Window(0, 0, SCREEN_WIDTH - 1, message_box_y + text_height + 12);
     Draw_Clipped_Picture(message_box_x, message_box_y, confirm_box_picture);
     Reset_Window();
     Draw_Picture(message_box_x, message_box_y + text_height + 10, confirm_box_bottom_picture);
@@ -249,7 +249,7 @@ void far Draw_Warning_Box(void)
     Set_Font(4, 4, 4);
     text_height = Get_Wrapped_Text_Height(166, message_box_text);
     Set_Draw_To_Back_Page();
-    Set_Window(0, 0, 319, message_box_y + text_height + 12);
+    Set_Window(0, 0, SCREEN_WIDTH - 1, message_box_y + text_height + 12);
     if (warning_alt_style == 0)
         Draw_Clipped_Picture(message_box_x, message_box_y, warning_box_picture);
     else
@@ -386,7 +386,7 @@ int far Show_List_Box(int rows, char **items, int scrolling, char *title)
                         "", list_box_down_button, "", -1);
         }
         unused_box_area = Add_Click_Area(list_box_left, list_box_top, list_box_right, list_box_bottom, "", -1);
-        cancel_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\x1B", -1);
+        cancel_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
         Show_Back_Page();
     }
     Disable_Redraw_Routine();
@@ -728,7 +728,7 @@ void far Draw_Notice_Box(void)
     Set_Font(4, 0);
     text_width = Get_Wrapped_Text_Width(175, message_box_text, ALIGN_LEFT);
     Set_Draw_To_Back_Page();
-    Set_Window(0, 0, text_width + message_box_x + realm_space + 12, 199);
+    Set_Window(0, 0, text_width + message_box_x + realm_space + 12, SCREEN_HEIGHT - 1);
     Draw_Clipped_Picture(message_box_x, message_box_y, notice_box_pictures[notice_style]);
     if (notice_style == NOTICE_GREEN)
         Draw_Picture(message_box_x - 23, message_box_y - 19, notice_realm_pictures[notice_realm]);
@@ -894,7 +894,7 @@ void far Draw_Realm_Notice_Box(void)
     text_width = Get_Wrapped_Text_Width(175, message_box_text, ALIGN_LEFT);
     side_x = text_width + message_box_x + notice_realm_text_x[notice_realm];
     Set_Draw_To_Back_Page();
-    Set_Window(0, 0, side_x, 199);
+    Set_Window(0, 0, side_x, SCREEN_HEIGHT - 1);
     Draw_Clipped_Picture(message_box_x, message_box_y, notice_box_pictures[notice_style]);
     Draw_Picture(message_box_x + notice_realm_picture_x[notice_realm] - 1,
         message_box_y + notice_realm_picture_y[notice_realm], notice_realm_pictures[notice_realm]);

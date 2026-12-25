@@ -1006,7 +1006,7 @@ Constants: `DIFFICULTY_`, `LAND_`, `MAGIC_`; making a new game `NEW_GAME_`, `WIZ
 
 ## Engine
 
-Constants: `SCREEN_`, `TRANSITION_`, `GAME_KEY_`, `CURSOR_`, `HELP_` (HLPENTRY.LBX entries), `MUSIC_` (MUSIC.LBX), `SOUND_` (SOUNDFX.LBX), `TEXT_` (MESSAGE.LBX records; also the codes in a text), `PIC_`, `BMP_`, `FONT_` and `FONTS_` (offsets in a picture, a bitmap and the fonts), `COLOR_SET_`, `CONTROL_` (kinds of control), `CLICK_`, `INPUT_`, `ALIGN_`, `DRAW_`, `RECTANGLE_`, `NOTICE_`; for memory and LBX files `LOAD_`, `ENTRY_`, `SPACE_`, `LBX_ERROR_` and `MEMORY_ERROR_`; for the sound setup `PLAY_`, `CARD_`, `DRIVER_`, `BLASTER_`. Counts begin `NUM_`, limits `MAX_`.
+Constants: `SCREEN_`, `TRANSITION_`, `GAME_KEY_`, `HOTKEY_` (the same keys as strings), `KEYPAD_` (the directions of its keys), `CURSOR_`, `HELP_` (HLPENTRY.LBX entries), `MUSIC_` (MUSIC.LBX), `SOUND_` (SOUNDFX.LBX), `TEXT_` (MESSAGE.LBX records; also the codes in a text), `PIC_`, `BMP_`, `FONT_` and `FONTS_` (offsets in a picture, a bitmap and the fonts), `COLOR_SET_`, `CONTROL_` (kinds of control), `CLICK_`, `INPUT_`, `ALIGN_`, `DRAW_`, `RECTANGLE_`, `NOTICE_`; for memory and LBX files `LOAD_`, `ENTRY_`, `SPACE_`, `LBX_ERROR_` and `MEMORY_ERROR_`; for the sound setup `PLAY_`, `CARD_`, `DRIVER_`, `BLASTER_`. Counts begin `NUM_`, limits `MAX_`.
 
 Simtex's own words for its engine, from the game's messages.
 

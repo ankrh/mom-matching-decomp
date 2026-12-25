@@ -47,7 +47,7 @@ void far Strike_Group_With_Spell(int unit, int spell)
     int y;
     int plane;
     int num_items;
-    int items[18];
+    int items[MAX_HIRED_HEROES * NUM_HERO_ITEMS];
     int i;
 
     x = unit_list[unit].x;
@@ -129,7 +129,7 @@ void far Apply_Black_Wind(int x, int y, int plane, int spell)
     int num_items;
     int resist_modifier;
     int damage[NUM_DAMAGE_KINDS];
-    int items[18];
+    int items[MAX_HIRED_HEROES * NUM_HERO_ITEMS];
     int i;
     int j;
 
@@ -224,7 +224,7 @@ int far Apply_Call_The_Void(int city)
     int num_destroyed;
     int wrapped_x;
     int garrison[MAX_STACK_UNITS];
-    int destroyed[36];
+    int destroyed[NUM_BUILDINGS];
     int i;
     int j;
 
@@ -672,7 +672,7 @@ int far Cast_Earthquake(int player)
     int num_items;
     int old_population;
     int new_population;
-    int items[18];
+    int items[MAX_HIRED_HEROES * NUM_HERO_ITEMS];
 
     if (player == PLAYER_HUMAN)
         ok = Pick_Spell_Target(TARGET_ENEMY_CITY, &city, &target_y, &target_plane, &left, &top,
@@ -723,7 +723,7 @@ int far Apply_Earthquake(int city, int *item_count, int *items)
     int garrison_count;
     int num_destroyed;
     int garrison[MAX_STACK_UNITS];
-    int destroyed[36];
+    int destroyed[NUM_BUILDINGS];
     int i;
     int j;
 
@@ -782,8 +782,8 @@ void far Apply_Natures_Wrath(int caster)
     int garrison_count;
     int num_items;
     int garrison[MAX_STACK_UNITS];
-    int destroyed[36];
-    int items[18];
+    int destroyed[NUM_BUILDINGS];
+    int items[MAX_HIRED_HEROES * NUM_HERO_ITEMS];
     int k;
     int j;
 

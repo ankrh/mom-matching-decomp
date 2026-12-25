@@ -201,7 +201,7 @@ void far Show_Mastery_Started_Screen(int player)
     if (settings.background_music == 1)
         Play_Music_Or_Sound(spell_music);
     Clear_Controls();
-    key = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
+    key = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
     for (combat_x = 0; combat_x < 200 && Get_Input() != key; ) {
         if (combat_x == 17)
             Open_EMM_Animation("spellscr", 68);
@@ -315,7 +315,7 @@ void far End_Game_By_Spell_Of_Mastery(int caster)
     if (settings.background_music == 1)
         Play_Music_Or_Sound(spell_music);
     Clear_Controls();
-    key = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
+    key = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
     /* 60 frames for each opponent not banished (casting the Spell of Return), 12 more */
     frames = (num_players - 1) * 60 + 12;
     for (opponent = 1; opponent < num_players; opponent++)
@@ -401,7 +401,7 @@ void far Draw_Raise_Undead_Frame(void)
 
     Restore_Back_Page_From_Page_2();
     Draw_Picture(x, y, raise_background_picture);
-    Set_Window(0, 0, 319, y + 109);
+    Set_Window(0, 0, SCREEN_WIDTH - 1, y + 109);
     if (animation_frame < rise_frames) {
         Draw_Clipped_Picture(x, y + 17 - animation_frame * 17 / rise_frames, raise_far_layer_picture);
         Draw_Clipped_Picture(x, y + 40 - animation_frame * 40 / rise_frames, raise_near_layer_picture);
@@ -433,7 +433,7 @@ void far Show_Raise_Undead_Screen(int unit_type)
     animation_frame = 0;  /* the loop sets it again; the original stores it twice */
     Set_Redraw_Routine(Draw_Raise_Undead_Frame, 2);
     Clear_Controls();
-    key = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
+    key = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
     done = 0;
     for (animation_frame = 0; animation_frame < 100 && !done; animation_frame++) {
         Mark_Time();

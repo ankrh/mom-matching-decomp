@@ -546,7 +546,7 @@ void far Run_Apprentice_Screen(void)
     Clear_Controls();
     left = Add_Click_Area(15, 7, 30, 22, "", -1);
     right = Add_Click_Area(290, 7, 305, 22, "", -1);
-    esc = Add_Click_Area(0, 25, 319, 199, "\033", -1);
+    esc = Add_Click_Area(0, 25, 319, 199, HOTKEY_ESC, -1);
     done = 0;
     Set_Help_Regions(help_regions, 10);
     while (done == 0) {

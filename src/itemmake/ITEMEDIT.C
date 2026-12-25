@@ -547,7 +547,7 @@ void far Add_Item_Editor_Controls(void)
             type_buttons[i] = Add_Button(156 + (i % 5) * 33, 3 + (i / 5) * 15, "",
                 type_pictures[i], "", -1);
     }
-    done_button = Add_Button(281, 180, "", done_button_picture, "\033", -1);
+    done_button = Add_Button(281, 180, "", done_button_picture, HOTKEY_ESC, -1);
     prev_picture_button = Add_Button(4, 24, "", left_arrow_picture, "", -1);
     next_picture_button = Add_Button(17, 24, "", right_arrow_picture,
         "", -1);

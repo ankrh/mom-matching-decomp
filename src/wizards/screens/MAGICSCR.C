@@ -107,7 +107,7 @@ void far Run_Magic_Screen(void)
         Clear_Controls_After(destin_key);
         Add_Magic_Screen_Controls();
         unused_x_key = Add_Hotkey("X");
-        escape_key = Add_Hotkey("\033");
+        escape_key = Add_Hotkey(HOTKEY_ESC);
         input = Get_Input();
         if (input == reveal_key) {
             Apply_Nature_Awareness();
@@ -261,7 +261,7 @@ void far Draw_Magic_Screen(void)
     int half;
     int mana_points, skill_points, research_points, other, relation;
     char font_colors[6];
-    char banner_colors[5];
+    char banner_colors[NUM_BANNERS];
     int column, treaty, treaty_x, treaty_y;
 
     banner_colors[0] = 0xAC;
@@ -385,19 +385,19 @@ void far Draw_Magic_Screen(void)
     if (prev_research_slider < 0) prev_research_slider = 0;
     if (prev_skill_slider < 0) prev_skill_slider = 0;
     /* each staff: empty above its slider's height, full below it */
-    Set_Window(0, 79, 319, 152 - mana_slider);
+    Set_Window(0, 79, SCREEN_WIDTH - 1, 152 - mana_slider);
     Draw_Clipped_Picture(29, 83, mana_staff_empty_picture);
-    Set_Window(0, 152 - mana_slider, 319, 166);
+    Set_Window(0, 152 - mana_slider, SCREEN_WIDTH - 1, 166);
     if (mana_locked) Draw_Picture(27, 81, mana_staff_locked_picture);
     Draw_Clipped_Picture(32, 102, mana_staff_full_picture);
-    Set_Window(0, 79, 319, 152 - research_slider);
+    Set_Window(0, 79, SCREEN_WIDTH - 1, 152 - research_slider);
     Draw_Clipped_Picture(75, 85, research_staff_empty_picture);
-    Set_Window(0, 152 - research_slider, 319, 166);
+    Set_Window(0, 152 - research_slider, SCREEN_WIDTH - 1, 166);
     if (research_locked) Draw_Picture(74, 81, research_staff_locked_picture);
     Draw_Clipped_Picture(79, 102, research_staff_full_picture);
-    Set_Window(0, 79, 319, 152 - skill_slider);
+    Set_Window(0, 79, SCREEN_WIDTH - 1, 152 - skill_slider);
     Draw_Clipped_Picture(122, 83, skill_staff_empty_picture);
-    Set_Window(0, 152 - skill_slider, 319, 166);
+    Set_Window(0, 152 - skill_slider, SCREEN_WIDTH - 1, 166);
     if (skill_locked) Draw_Picture(121, 81, skill_staff_locked_picture);
     Draw_Clipped_Picture(126, 102, skill_staff_full_picture);
     Reset_Window();
@@ -727,7 +727,7 @@ void far Run_Alchemy_Panel(int x, int y)
         Mark_Time();
         Clear_Controls();
         Add_Alchemy_Panel_Controls();
-        escape_key = Add_Hotkey("\033");
+        escape_key = Add_Hotkey(HOTKEY_ESC);
         input = Get_Input();
         if (input == alchemy_cancel_control || input == alchemy_screen_control || input == escape_key) {
             Play_Click_Sound();
@@ -814,7 +814,7 @@ void far Draw_Alchemy_Panel(void)
     Draw_String_Right(alchemy_x + 142, alchemy_y + 26, "PP");
     Draw_Picture_To_Bitmap(alchemy_bar_picture, alchemy_picture_buf);
     if (alchemy_gold_to_mana == 0) Flip_Bitmap_Horizontally(alchemy_picture_buf);
-    Set_Window(alchemy_x + 50, 0, alchemy_x + alchemy_slider + 50, 199);
+    Set_Window(alchemy_x + 50, 0, alchemy_x + alchemy_slider + 50, SCREEN_HEIGHT - 1);
     Draw_Bitmap_Clipped(alchemy_x + alchemy_frame + 50, alchemy_y + 25, alchemy_picture_buf);
     Draw_Bitmap_Clipped(alchemy_x + alchemy_frame + 2, alchemy_y + 25, alchemy_picture_buf);
     Reset_Window();

@@ -220,7 +220,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
         Mark_Time();
         Clear_Controls();
         if (auto_combat == 1) {
-            stop_auto_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
+            stop_auto_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
             input = Get_Input();
             if (input == stop_auto_area) {
                 Play_Click_Sound();
@@ -258,7 +258,7 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
             flee_control = Add_Button(144, 188, "", combat_flee_button, "F", -1);
             unit_panel_area = Add_Click_Area(83, 173, 116, 198, "", -1);
             Add_Combat_Enchantment_Controls();
-            unused_panel_area = Add_Click_Area(0, 164, 319, 199, "\033", -1);
+            unused_panel_area = Add_Click_Area(0, 164, 319, 199, HOTKEY_ESC, -1);
             map_grid = Add_Grid_Control(0, 0, 1, 1, 319, 164, &mouse_x, &mouse_y, -1);
             space_hotkey = Add_Hotkey(" ");
             input = Get_Input();

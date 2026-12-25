@@ -101,7 +101,7 @@ void far Show_Help(int first_record)
     box_bottom = box_top + top_margin + text_height - 1;
     /* The box's top picture, cut off at the text's bottom, and its bottom edge below that. */
     Set_Draw_To_Back_Page();
-    Set_Window(0, 0, 319, box_bottom);
+    Set_Window(0, 0, SCREEN_WIDTH - 1, box_bottom);
     Draw_Clipped_Picture(box_x, box_top, top_picture);
     Reset_Window();
     Draw_Clipped_Picture(box_x, box_top + top_margin + text_height, bottom_picture);

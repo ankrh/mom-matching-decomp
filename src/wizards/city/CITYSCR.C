@@ -692,7 +692,7 @@ void far Add_City_Buttons(void)
         city_buy_control = Add_Button(214, 188, "", city_buy_button_picture, "B", -1);
     city_change_control = Add_Button(247, 188, "", city_change_button_picture, "C", -1);
     city_ok_control = Add_Button(286, 188, "", city_ok_button_picture, "O", -1);
-    city_escape_control = Add_Hotkey("\033");
+    city_escape_control = Add_Hotkey(HOTKEY_ESC);
 }
 
 /* Draws the city screen's Buy (grayed out when city_buy_disabled), Change and OK buttons, and the

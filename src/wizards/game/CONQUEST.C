@@ -265,7 +265,7 @@ int far Show_Conquest_Scene(int defeated, int conqueror)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        click_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
+        click_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
         input = Get_Input();
         if (input == click_area) {
             done = -1;
@@ -591,7 +591,7 @@ void far Show_Victory_Scene(int player)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        click_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
+        click_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
         input = Get_Input();
         if (input == click_area) {
             done = -1;
@@ -835,7 +835,7 @@ void far Show_Spell_Of_Return_Scene(int player)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        click_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
+        click_area = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
         input = Get_Input();
         if (input == click_area) {
             done = -1;

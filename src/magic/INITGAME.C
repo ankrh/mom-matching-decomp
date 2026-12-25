@@ -532,7 +532,7 @@ void far Create_Computer_Wizards(void)
     int banner_taken[NUM_BANNERS];
     int pick_limit;
     int myrrans;
-    int realm_weights[5];
+    int realm_weights[NUM_BOOK_REALMS];
     int realm;
     int total_weight;
     int player;

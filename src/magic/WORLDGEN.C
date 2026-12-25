@@ -961,7 +961,7 @@ void far Place_Node_Aura(int num_squares, signed char far *aura_x, signed char f
    either plane, else 0. */
 int far Node_Aura_Overlaps(int node_idx)
 {
-    int num_squares, aura_x[20], aura_y[20];
+    int num_squares, aura_x[MAX_NODE_AURA], aura_y[MAX_NODE_AURA];
     int i, j, k;
 
     num_squares = magic_nodes[node_idx].power;
@@ -1089,7 +1089,7 @@ void far Generate_Lairs(void)
             level = 4;
         if (level < 1)
             level = 1;
-        Generate_Lair(i + 12, magic_nodes[i].plane, magic_nodes[i].x, magic_nodes[i].y, level,
+        Generate_Lair(i + FIRST_NODE_LAIR, magic_nodes[i].plane, magic_nodes[i].x, magic_nodes[i].y, level,
             magic_nodes[i].type + 1,
             magic_nodes[i].power * magic_nodes[i].power * (Roll_Die(11) + 4) * (game_magic + 1) / 2);
     }
@@ -1100,32 +1100,33 @@ void far Generate_Lairs(void)
         y = Roll_Die(34) + 2;
         if (Square_Is_Ocean_Or_Shore(x, y, plane) == 1)
             goto retry_strong;
-        for (j = 0; j < i + 42; j++)
+        for (j = 0; j < i + FIRST_RANDOM_LAIR; j++)
             if (Wrapped_Distance(x, y, lair_sites[j].x, lair_sites[j].y, MAP_WIDTH) < 2)
                 goto retry_strong;
         if (plane == PLANE_ARCANUS)
             level = Roll_Die(29) * 50 + 50;
         else
             level = Roll_Die(24) * 100 + 100;
-        Generate_Lair(i + 42, plane, x, y, level, GUARDED_LAIR, level);
+        Generate_Lair(i + FIRST_RANDOM_LAIR, plane, x, y, level, GUARDED_LAIR, level);
     }
-    for (i = 0; i < 32; i++) {
+    for (i = 0; i < NUM_WEAK_LAIRS; i++) {
     retry_weak:
         plane = Roll_Die(2) - 1;
         x = Roll_Die(54) + 2;
         y = Roll_Die(34) + 2;
         if (Square_Is_Ocean_Or_Shore(x, y, plane) == 1)
             goto retry_weak;
-        for (j = 0; j < num_strong_lairs + i + 42; j++)
+        for (j = 0; j < num_strong_lairs + i + FIRST_RANDOM_LAIR; j++)
             if (Wrapped_Distance(x, y, lair_sites[j].x, lair_sites[j].y, MAP_WIDTH) < 2)
                 goto retry_weak;
         if (plane == PLANE_ARCANUS)
             level = Roll_Die(10) * 10;
         else
             level = Roll_Die(20) * 10;
-        Generate_Lair(i + num_strong_lairs + 42, plane, x, y, level, GUARDED_LAIR, level);
+        Generate_Lair(i + num_strong_lairs + FIRST_RANDOM_LAIR, plane, x, y, level, GUARDED_LAIR, level);
     }
-    for (i = num_strong_lairs + 74; i < num_strong_lairs + 77; i++)
+    for (i = num_strong_lairs + (FIRST_RANDOM_LAIR + NUM_WEAK_LAIRS);
+        i < num_strong_lairs + (FIRST_RANDOM_LAIR + NUM_WEAK_LAIRS + 3); i++)
         lair_sites[i].active = 0;
 }
 

@@ -75,7 +75,7 @@ void far Run_Army_List_Screen(void)
         Army_List_Add_Controls();
         items_button = Add_Button(273, 163, "", army_list_info_button_picture, "I", -1);
         ok_button = Add_Button(273, 182, "", army_list_ok_button_picture, "O", -1);
-        esc_key = Add_Hotkey("\033");
+        esc_key = Add_Hotkey(HOTKEY_ESC);
         if (first_shown_row == 0) {
             up_key = NO_CONTROL;
             up_right = NO_CONTROL;

@@ -358,7 +358,7 @@ int far Run_Main_Menu(void)
     new_game_hotkey = Add_Hotkey("N", -1);
     hall_of_fame_hotkey = Add_Hotkey("H", -1);
     quit_hotkey = Add_Hotkey("Q", -1);
-    escape_hotkey = Add_Hotkey("\x1b", -1);
+    escape_hotkey = Add_Hotkey(HOTKEY_ESC, -1);
     Set_Mouse_Regions(1, main_menu_mouse_region);
     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
     Move_Pointer_To_Control(new_game_control);

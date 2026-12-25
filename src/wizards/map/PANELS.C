@@ -252,7 +252,7 @@ int far Find_Go_To_Path(int unit)
     int num_going;
     int x, y, dest_x, dest_y;
     int num_to_carry, num_units, owner, road_x, road_y, unit_step;
-    int move_types[6];
+    int move_types[NUM_GROUP_MOVE_TYPES];
     int units[MAX_STACK_UNITS];
     int need_transport[MAX_STACK_UNITS];
     int i;

@@ -128,7 +128,7 @@ void far Draw_Group_List(void)
         help_regions[i].help_entry = HELP_NONE;
     Set_Draw_To_Back_Page();
     Redraw_Zoom_Beam();
-    Set_Window(0, 0, 319, group_list_bottom);
+    Set_Window(0, 0, SCREEN_WIDTH - 1, group_list_bottom);
     Draw_Clipped_Picture(group_list_left, group_list_top, group_list_top_picture);
     Reset_Window();
     Draw_Picture(group_list_left, group_list_bottom, group_list_bottom_picture);
@@ -255,5 +255,5 @@ void far Add_Group_List_Controls(int pick_unit)
         unused_group_list_control = Add_Click_Area(group_list_left, group_list_top, group_list_left + 237,
             group_list_bottom + 4, "", -1);
     }
-    group_list_escape_control = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, "\033", -1);
+    group_list_escape_control = Add_Click_Area(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, HOTKEY_ESC, -1);
 }

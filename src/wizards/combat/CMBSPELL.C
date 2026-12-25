@@ -505,7 +505,7 @@ int far Run_Combat_Spell_Book(int caster, int *slot)
             for (i = 0; i < SPELLS_PER_PAGE; i++)
                 spell_fields[i + SPELLS_PER_PAGE] = Add_Click_Area(x + 148, y + i * 22 + 17, x + 268,
                     y + i * 22 + 34, "", -1);
-            close_button = Add_Click_Area(x + 159, y + 154, x + 177, y + 183, "\x1b", -1);
+            close_button = Add_Click_Area(x + 159, y + 154, x + 177, y + 183, HOTKEY_ESC, -1);
             next_button = Add_Click_Area(x + 259, y + 2, x + 272, y + 15, "F", -1);
             prev_button = Add_Click_Area(x + 13, y + 2, x + 26, y + 14, "B", -1);
             Set_Draw_To_Back_Page();

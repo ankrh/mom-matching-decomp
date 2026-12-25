@@ -421,7 +421,7 @@ void far Add_New_Item_Controls(void)
             item_type_buttons[i] = Add_Button(i % 5 * 33 + 156, i / 5 * 15 + 3, "", item_type_pictures[i], "", -1);
         }
     }
-    item_screen_done_button = Add_Button(281, 180, "", item_done_button_picture, "\x1B", -1);   /* hotkey Esc */
+    item_screen_done_button = Add_Button(281, 180, "", item_done_button_picture, HOTKEY_ESC, -1);   /* hotkey Esc */
     prev_item_picture_button = Add_Button(4, 24, "", spell_screen_picture2, "", -1);
     next_item_picture_button = Add_Button(17, 24, "", spell_screen_picture3, "", -1);
     /* laid out as Draw_New_Item_Screen draws the columns; a gap (-1) gets no click area */
