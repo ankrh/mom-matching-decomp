@@ -303,7 +303,7 @@ void far AI_Allocate_Tables(void)
     ai_city_own_strength = Near_Allocate_Next(MAX_CITIES * sizeof(int));
     unused_ai_city_enemy_strength = Near_Allocate_Next(MAX_CITIES * sizeof(int));
     ai_own_groups = Near_Allocate_Next(MAX_AI_GROUPS * sizeof(struct Ai_Group));
-    enemy_groups = Near_Allocate_Next(1440);
+    enemy_groups = Near_Allocate_Next(MAX_AI_ENEMY_GROUPS * sizeof(struct Enemy_Group));
     ai_known_spell_groups = Near_Allocate_Next(NUM_SPELL_GROUPS);
     unused_ai_known_spells = Near_Allocate_Next(50);
     ai_landmass_own_strength[PLANE_ARCANUS] = Near_Allocate_Next(NUM_LANDMASSES * sizeof(int));

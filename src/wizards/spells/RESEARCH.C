@@ -19,7 +19,7 @@ int far Update_Research_Spells(int wizard)
     int *candidates;
     int i;
 
-    num_slots = 8;
+    num_slots = NUM_RESEARCH_CHOICES;
     scratch_count = 0;
     num_choices = 0;
     has_mastery = 0;

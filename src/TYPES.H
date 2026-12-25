@@ -458,6 +458,13 @@ struct Preset_Wizard {
 #define MAX_LISTED_ABILITIES 40  /* in a unit's view */
 #define ARMY_LIST_ROWS   6    /* of groups, shown at a time */
 #define CITY_LIST_ROWS   9    /* shown at a time */
+#define CITY_LIST_SPELLS 8    /* the cities screen shows of a city */
+#define MAX_BUILD_CHOICES 20  /* of units and buildings a city may produce */
+#define MAX_UNIT_BUILD_CHOICES 12
+#define MAX_CITY_VIEW_AREAS 72 /* to click in the city view */
+#define MAX_LISTED_ENCHANTMENTS 96 /* the magic screen has room for, all wizards' together */
+#define MAGIC_SCREEN_ENCHANTMENTS 18 /* it shows at a time */
+#define MAX_LANDMASS_SQUARES 1600 /* a plane's, in the computer players' lists */
 #define CITY_SPELL_ROWS  6    /* of a city's spells, shown at a time */
 #define NUM_ARCANIAN_RACES 9    /* the races a new game offers without Myrran */
 #define NUM_MYRRAN_RACES   5
@@ -480,6 +487,14 @@ struct Preset_Wizard {
 #define NUM_PREMADE_ITEMS 250 /* ITEMDATA.LBX's */
 #define MAX_GOLD         30000
 #define MAX_MANA         30000
+#define TREASURY_LIMIT   32000 /* of gold or mana while a turn's income is added, before the cut to MAX_GOLD
+                                  and MAX_MANA */
+#define ITEM_NAME_WIDTH  26    /* characters the item name field takes */
+#define LISTED_POWER_ENTRIES 54 /* of the new item screen's powers, gaps included */
+#define EDITOR_POWER_ENTRIES 68 /* of ITEMMAKE.EXE's */
+#define EDITOR_POWER_ROWS 12   /* its third column shows at a time */
+#define SPELL_LIST_ROWS  14    /* of spells to embed in an item, in each of a page's two columns */
+#define EDITOR_SPELL_LIST_ROWS 13 /* in ITEMMAKE.EXE */
 #define SCREEN_WIDTH     320
 #define SCREEN_HEIGHT    200
 #define NUM_COLORS       256

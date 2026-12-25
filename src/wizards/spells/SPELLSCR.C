@@ -193,7 +193,7 @@ void far Load_City_Spell_View(int spell, int player)
     Draw_String_Centered(160, 164, message_buffer);
     Save_Back_Page_To_Page_2();
     Near_Allocate_Mark();
-    city_view_area_controls = Near_Allocate_First(144);
+    city_view_area_controls = Near_Allocate_First(MAX_CITY_VIEW_AREAS * sizeof(int));
 }
 
 /*

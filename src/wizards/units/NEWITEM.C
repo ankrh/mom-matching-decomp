@@ -11,7 +11,7 @@ int *item_type_pictures;
 int *listed_power_chosen;   /* 1 where the power at the same place in listed_item_powers is chosen */
 int *listed_item_powers;   /* ITEM_POWER_ numbers by column */
 struct Item_Power_Record *itempow_records;   /* ITEMPOW.LBX entry 0 */
-int first_shown_spell_entry;   /* first spell shown of known_embeddable_spells, by pages of 28 */
+int first_shown_spell_entry;   /* first spell shown of known_embeddable_spells, by pages */
 char *item_name_field_colors;
 int prev_item_picture_button;
 int item_name_field;
@@ -40,12 +40,12 @@ void far Load_New_Item_Screen(void)
     int background;
 
     itempow_records = Near_Allocate_First(ITEM_POWER_RECORDS * sizeof(struct Item_Power_Record));
-    listed_item_powers = Near_Allocate_Next(54 * sizeof(int));
-    listed_power_chosen = Near_Allocate_Next(54 * sizeof(int));
+    listed_item_powers = Near_Allocate_Next(LISTED_POWER_ENTRIES * sizeof(int));
+    listed_power_chosen = Near_Allocate_Next(LISTED_POWER_ENTRIES * sizeof(int));
     item_type_pictures = Near_Allocate_Next(NUM_ITEM_TYPES * sizeof(int));
     item_type_buttons = Near_Allocate_Next(NUM_ITEM_TYPES * sizeof(int));
     item_name_field_colors = Near_Allocate_Next(16);
-    item_power_fields = Near_Allocate_Next(54 * sizeof(int));
+    item_power_fields = Near_Allocate_Next(LISTED_POWER_ENTRIES * sizeof(int));
     chosen_item_type_pictures = Near_Allocate_Next(NUM_ITEM_TYPES * sizeof(int));
     known_embeddable_spells = Near_Allocate_Next(120);
     Load_LBX_Records_To_Buffer("ITEMPOW", 0, itempow_records, 0, ITEM_POWER_RECORDS, sizeof(struct Item_Power_Record));
@@ -311,7 +311,7 @@ char *far Make_New_Item_Name(int item_idx)
             if (highest_power == ITEM_POWER_CHARGES) {
                 Far_String_Copy(spell_name, 0, spell_data[item_list[item_idx].spell].name);
                 strcat(name, spell_name);
-                if (strlen(name) < 26) {
+                if (strlen(name) < ITEM_NAME_WIDTH) {
                     strcat(name, " x");
                     itoa(item_list[item_idx].charges, num_text, 10);
                     strcat(name, num_text);
@@ -324,7 +324,7 @@ char *far Make_New_Item_Name(int item_idx)
         }
     }
     /* too long for the name field: drop the "+n " */
-    if (has_bonus == 1 && strlen(name) > 26) {
+    if (has_bonus == 1 && strlen(name) > ITEM_NAME_WIDTH) {
         for (i = 0; i < 3; i++) {
             Near_Delete_Record(0, name, 1, 30);
         }
@@ -411,7 +411,8 @@ void far Add_New_Item_Controls(void)
     Set_Font(1, COLOR_SET_CUSTOM, 4, 4);
     Set_Text_Background_Color(0x11);
     /* "" is the tail of "ITEMPOW" */
-    item_name_field = Add_Text_Entry(30, 13, 118, message_buffer, 26, 0, 0, 0, item_name_field_colors, "", -1);
+    item_name_field = Add_Text_Entry(30, 13, 118, message_buffer, ITEM_NAME_WIDTH, 0, 0, 0,
+        item_name_field_colors, "", -1);
     for (i = 0; i < NUM_ITEM_TYPES; i++) {
         if ((1 << i) == item_type_bit) {
             item_type_buttons[i] = Add_Button(i % 5 * 33 + 156, i / 5 * 15 + 3, "",
@@ -494,7 +495,7 @@ int far Run_New_Item_Screen(int player, int artifact)
     }
     screen_transition = TRANSITION_DISSOLVE;
     done = 0;
-    for (j = 0; j < 54; j++) {
+    for (j = 0; j < LISTED_POWER_ENTRIES; j++) {
         listed_power_chosen[j] = 0;
     }
     new_item_cost = Calc_Item_Cost(DESIGNED_ITEM);
@@ -861,10 +862,10 @@ void far Draw_Spell_Charges_Screen(void)
     if (first_shown_spell_entry > 0) {
         Draw_Picture(left + 13, top + 4, spell_screen_pictures[SPELL_SCREEN_BOOK_LEFT]);
     }
-    if (first_shown_spell_entry + 28 < scratch_count) {
+    if (first_shown_spell_entry + SPELL_LIST_ROWS * 2 < scratch_count) {
         Draw_Picture(left + 258, top + 4, spell_screen_pictures[SPELL_SCREEN_BOOK_RIGHT]);
     }
-    for (i = 0; i < 28 && i + first_shown_spell_entry < scratch_count; i++) {
+    for (i = 0; i < SPELL_LIST_ROWS * 2 && i + first_shown_spell_entry < scratch_count; i++) {
         if (chosen_spell_list_entry == i) {
             Set_Text_Shadow_Color(0xBA);
             Set_Font_Colors(3, chosen_colors);
@@ -873,7 +874,7 @@ void far Draw_Spell_Charges_Screen(void)
             Set_Font_Colors(3, colors);
         }
         Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM);
-        Draw_Far_String(left + i / 14 * 130 + 30, top + i % 14 * 10 + 7,
+        Draw_Far_String(left + i / SPELL_LIST_ROWS * 130 + 30, top + i % SPELL_LIST_ROWS * 10 + 7,
             spell_data[known_embeddable_spells[i + first_shown_spell_entry]].name);
     }
     if (chosen_spell_list_entry < 0) {
@@ -914,7 +915,7 @@ unsigned char far Choose_Spell_Charges(void)
     int top;
     int next_page_button;
     int prev_page_button;
-    int fields[28];   /* the page's spell rows, then the four charges buttons */
+    int fields[SPELL_LIST_ROWS * 2];   /* the page's spell rows, then the four charges buttons */
     char item_name[30];
     register int i;
     register int done;
@@ -932,9 +933,9 @@ unsigned char far Choose_Spell_Charges(void)
     next_page_button = Add_Click_Area(left + 259, top + 2, left + 272, top + 15, "F", -1);
     prev_page_button = Add_Click_Area(left + 13, top + 2, left + 26, top + 14, "B", -1);
     Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM);
-    for (i = 0; i < 28; i++) {
-        fields[i] = Add_Click_Area(left + i / 14 * 130 + 28, top + i % 14 * 10 + 7,
-                                   left + i / 14 * 130 + 133, top + i % 14 * 10 + 16, "", -1);
+    for (i = 0; i < SPELL_LIST_ROWS * 2; i++) {
+        fields[i] = Add_Click_Area(left + i / SPELL_LIST_ROWS * 130 + 28, top + i % SPELL_LIST_ROWS * 10 + 7,
+                                   left + i / SPELL_LIST_ROWS * 130 + 133, top + i % SPELL_LIST_ROWS * 10 + 16, "", -1);
     }
     done = 0;
     while (done == 0) {
@@ -943,13 +944,13 @@ unsigned char far Choose_Spell_Charges(void)
             spell = SPELL_NONE;
             done = 1;
         }
-        if (input == next_page_button && first_shown_spell_entry + 28 < scratch_count) {
-            first_shown_spell_entry += 28;
+        if (input == next_page_button && first_shown_spell_entry + SPELL_LIST_ROWS * 2 < scratch_count) {
+            first_shown_spell_entry += SPELL_LIST_ROWS * 2;
         }
         if (input == prev_page_button && first_shown_spell_entry > 0) {
-            first_shown_spell_entry -= 28;
+            first_shown_spell_entry -= SPELL_LIST_ROWS * 2;
         }
-        for (i = 0; i < 28; i++) {
+        for (i = 0; i < SPELL_LIST_ROWS * 2; i++) {
             /* BUG: on the Spell Charges spell book's fourth page (more than 84 embeddable spells
                known), a click on a blank row past the list may embed whatever spell a leftover byte
                names. List_Known_Embeddable_Spells sets only entries 0-91 (92) of the 120 in
@@ -963,9 +964,9 @@ unsigned char far Choose_Spell_Charges(void)
                 Clear_Controls();
                 /* the charges buttons go in the other column, by the spell's row: done serves as the
                    spell's column, i as its row */
-                if (i > 13) {
+                if (i > SPELL_LIST_ROWS - 1) {
                     done = 1;
-                    i = i - 14;
+                    i = i - SPELL_LIST_ROWS;
                     if (i > 10) {
                         i = 10;
                     }

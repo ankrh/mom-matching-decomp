@@ -36,15 +36,15 @@ int far AI_Pick_Research_Spell(int player)
     int ai_group;
     long unused_total_weight;
     long max_weight;
-    unsigned research_costs[8];
-    long weights[8];    /* first the cost-based weight, lower is better; then turned to a chance */
+    unsigned research_costs[NUM_RESEARCH_CHOICES];
+    long weights[NUM_RESEARCH_CHOICES];    /* first the cost-based weight, lower is better; then turned to a chance */
     int known_groups[NUM_SPELL_GROUPS];  /* by AI group: 1 if the wizard knows a spell of it */
     int i;
 
     candidates = wizard_records[player].research_spells;
     unused_spell_books = wizard_records[player].spell_books;
     num_candidates = 0;
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < NUM_RESEARCH_CHOICES; i++)
         if (candidates[i] != SPELL_NONE)
             num_candidates++;
     if (num_candidates == 0) {

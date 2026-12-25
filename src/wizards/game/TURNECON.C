@@ -176,8 +176,8 @@ void far Collect_Gold_Income(void)
         if (food[i] < 0) {
             food[i] = 0;
         }
-        if (gold[i] + food[i] > 32000 - wizard_records[i].gold) {
-            wizard_records[i].gold = 32000;
+        if (gold[i] + food[i] > TREASURY_LIMIT - wizard_records[i].gold) {
+            wizard_records[i].gold = TREASURY_LIMIT;
         } else {
             wizard_records[i].gold += gold[i] + food[i];
         }
@@ -206,8 +206,8 @@ void far Collect_Mana_Research_Skill(void)
         } else {
             wizard_records[i].research_left = 0;
         }
-        if (32000 - wizard_records[i].mana < mana) {
-            wizard_records[i].mana = 32000;
+        if (TREASURY_LIMIT - wizard_records[i].mana < mana) {
+            wizard_records[i].mana = TREASURY_LIMIT;
         } else {
             wizard_records[i].mana += mana;
         }
@@ -1002,7 +1002,7 @@ void far Learn_Spell(int player, int spell, int notify)
         for (i = 0; i < NUM_RESEARCH_CHOICES; i++) {
             if (wizard_records[player].research_spells[i] == wizard_records[player].researching_spell) {
                 Near_Delete_Record(i, wizard_records[player].research_spells, sizeof(int), NUM_RESEARCH_CHOICES);
-                wizard_records[player].research_spells[7] = 0;
+                wizard_records[player].research_spells[NUM_RESEARCH_CHOICES - 1] = 0;
             }
         }
         choices_left = Update_Research_Spells(player);
@@ -1017,7 +1017,7 @@ void far Learn_Spell(int player, int spell, int notify)
         for (i = 0; i < NUM_RESEARCH_CHOICES; i++) {
             if (wizard_records[player].research_spells[i] == spell) {
                 Near_Delete_Record(i, wizard_records[player].research_spells, sizeof(int), NUM_RESEARCH_CHOICES);
-                wizard_records[player].research_spells[7] = 0;
+                wizard_records[player].research_spells[NUM_RESEARCH_CHOICES - 1] = 0;
                 Update_Research_Spells(player);
             }
         }

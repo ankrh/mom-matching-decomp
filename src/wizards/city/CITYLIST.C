@@ -214,7 +214,7 @@ void far Draw_City_List_Minimap(void)
 void far Load_Cities_Screen(void)
 {
     cities_screen_cities = Near_Allocate_First(MAX_CITIES * sizeof(int));
-    cities_screen_shown_cities = Near_Allocate_Next(18);
+    cities_screen_shown_cities = Near_Allocate_Next(CITY_LIST_ROWS * sizeof(int));
     text_buf = Near_Allocate_Next(80);
     city_spell_list = Near_Allocate_Next(NUM_CITY_SPELLS * sizeof(int));
     city_spell_owners = Near_Allocate_Next(NUM_CITY_SPELLS * sizeof(int));
@@ -358,9 +358,9 @@ void far Draw_Cities_Screen(void)
         String_To_Upper(text_buf);
         Draw_String(99, 158, text_buf);
         List_City_Spells(city, city_spell_list, city_spell_owners, &num_city_spells);
-        n = num_city_spells;  /* at most 8 fit */
-        if (n > 8)
-            n = 8;
+        n = num_city_spells;
+        if (n > CITY_LIST_SPELLS)
+            n = CITY_LIST_SPELLS;
         Draw_City_Spell_Columns(100, 168, city_spell_list, city_spell_owners, n);
         Draw_City_List_Minimap();
     }

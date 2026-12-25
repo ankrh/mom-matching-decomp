@@ -7,7 +7,7 @@
 char *building_description;  /* the BUILDESC record of the chosen building, 200 bytes */
 void *unused_build_unused_buf;
 struct Ability_List *build_abilities;
-int *build_choices;  /* 20 entries: a building index, or a unit type + PRODUCING_UNIT */
+int *build_choices;  /* MAX_BUILD_CHOICES entries: a building index, or a unit type + PRODUCING_UNIT */
 int city_garrison_full;  /* 1 when the city already holds 9 units */
 int num_unit_choices;  /* units come first in build_choices */
 int num_supported_choices;  /* choices from here on are refused for lack of population */
@@ -197,9 +197,9 @@ void far Run_Build_Screen(void)
 void far Allocate_Build_Screen_Buffers(void)
 {
     text_buf = Near_Allocate_First(80);
-    build_abilities = Near_Allocate_Next(1520);
+    build_abilities = Near_Allocate_Next(sizeof(struct Ability_List));
     unused_build_unused_buf = Near_Allocate_Next(110);
-    build_choices = Near_Allocate_Next(40);
+    build_choices = Near_Allocate_Next(MAX_BUILD_CHOICES * sizeof(int));
     build_choice_controls = Near_Allocate_Next(50);
     building_description = Near_Allocate_Next(TEXT_RECORD_SIZE);
 }
@@ -446,7 +446,7 @@ void far List_Build_Choices(int city, int *num_choices, int *num_supported, int 
         if (city_list[city].buildings[i] == BUILT)
             unused_num_built++;
     }
-    for (i = UNIT_TRIREME; i < NUM_UNIT_TYPES && num_listed < 12; i++) {
+    for (i = UNIT_TRIREME; i < NUM_UNIT_TYPES && num_listed < MAX_UNIT_BUILD_CHOICES; i++) {
         if ((unit_types[i].race == race || unit_types[i].race == RACE_NONE)
             && unit_types[i].building_1_or_portrait != -1 && unit_types[i].building_2_or_slots != -1
             && city_list[city].buildings[unit_types[i].building_1_or_portrait] != NOT_BUILT
@@ -457,11 +457,11 @@ void far List_Build_Choices(int city, int *num_choices, int *num_supported, int 
             num_listed = num_listed + 1;
         }
     }
-    if (num_listed > 11) {  /* 12 or more: list them again without Spearmen and Swordsmen */
+    if (num_listed > MAX_UNIT_BUILD_CHOICES - 1) {  /* 12 or more: list them again without Spearmen and Swordsmen */
         for (i = 0; i < num_listed; i++)
             list[i] = 0;
         num_listed = 0;
-        for (i = UNIT_TRIREME; i < NUM_UNIT_TYPES && num_listed < 12; i++) {
+        for (i = UNIT_TRIREME; i < NUM_UNIT_TYPES && num_listed < MAX_UNIT_BUILD_CHOICES; i++) {
             if ((unit_types[i].race == race || unit_types[i].race == RACE_NONE)
                 && unit_types[i].building_1_or_portrait != -1 && unit_types[i].building_2_or_slots != -1
                 && city_list[city].buildings[unit_types[i].building_1_or_portrait] != NOT_BUILT
@@ -479,7 +479,7 @@ void far List_Build_Choices(int city, int *num_choices, int *num_supported, int 
     *num_supported = num_listed;
     *num_units = num_listed;
     first_building = num_listed;
-    for (i = 1; i < NUM_BUILDINGS && num_listed < 20; i++) {
+    for (i = 1; i < NUM_BUILDINGS && num_listed < MAX_BUILD_CHOICES; i++) {
         forbidden = 0;
         if (city_list[city].buildings[i] == NOT_BUILT || city_list[city].buildings[i] == SOLD) {
             for (k = 0; k < race_types[race].num_forbidden_buildings; k++) {

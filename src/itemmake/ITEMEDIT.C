@@ -39,7 +39,7 @@ int itemmake_item_glow_delay;   /* 0-1; itemmake_item_glow_step advances when it
 int itemmake_item_glow_step;   /* 0-7, column of realm_glow_colors */
 struct Item_Data far *item_data;
 int cur_item;   /* item_data index being edited, 0-249 */
-int first_spell_entry;   /* embeddable_spells index of the spell list's first entry, in steps of 26 */
+int first_spell_entry;   /* embeddable_spells index of the spell list's first entry, by pages */
 int item_cost;
 int column_lengths[3];   /* entries in each column, gaps included */
 int chosen_powers[MAX_ITEM_POWERS];   /* ITEM_POWER_ numbers */
@@ -252,8 +252,8 @@ void far Init_Item_Editor(void)
     int i;
 
     item_power_records = Near_Allocate_First(ITEM_POWER_RECORDS * sizeof(struct Item_Power_Record));
-    listed_powers = Near_Allocate_Next(68 * sizeof(int));
-    listed_power_selected = Near_Allocate_Next(68 * sizeof(int));
+    listed_powers = Near_Allocate_Next(EDITOR_POWER_ENTRIES * sizeof(int));
+    listed_power_selected = Near_Allocate_Next(EDITOR_POWER_ENTRIES * sizeof(int));
     type_pictures = Near_Allocate_Next(NUM_ITEM_TYPES * sizeof(int));
     selected_type_pictures = Near_Allocate_Next(NUM_ITEM_TYPES * sizeof(int));
     embeddable_spells = Near_Allocate_Next(130);
@@ -312,8 +312,8 @@ void far Draw_Item_Editor(void)
             x += 17;
             first_shown = third_column_scroll;
         }
-        /* the third column shows 12 powers from third_column_scroll on */
-        for (i = first_shown; i < column_lengths[column] && (i - first_shown < 12 || column != 2); i++) {
+        /* the third column shows EDITOR_POWER_ROWS powers from third_column_scroll on */
+        for (i = first_shown; i < column_lengths[column] && (i - first_shown < EDITOR_POWER_ROWS || column != 2); i++) {
             if (listed_powers[i + first] == POWER_LIST_GAP) {
                 y += 3;
                 continue;
@@ -466,7 +466,7 @@ char *far Make_Item_Name(int picture)
         } else strcat(name, group_names[item_power_records[value].group]);
     }
     /* too long for the name field: drop the "+n " */
-    if (has_bonus == 1 && strlen(name) > 26)
+    if (has_bonus == 1 && strlen(name) > ITEM_NAME_WIDTH)
         for (i = 0; i < 3; i++) Near_Delete_Record(0, name, 1, 30);
     return name;
 }
@@ -537,7 +537,7 @@ void far Add_Item_Editor_Controls(void)
     Set_Font_Colors(1, item_editor_text_colors);
     Set_Font(1, COLOR_SET_CUSTOM, 4, 4);
     Set_Text_Background_Color(0x11);
-    name_field = Add_Text_Entry(30, 13, 118, item_name, 26, 0, 0, 0, item_name_cursor_colors,
+    name_field = Add_Text_Entry(30, 13, 118, item_name, ITEM_NAME_WIDTH, 0, 0, 0, item_name_cursor_colors,
         "", -1);
     for (i = 0; i < NUM_ITEM_TYPES; i++) {
         if ((1 << i) == item_type_bit)
@@ -557,7 +557,7 @@ void far Add_Item_Editor_Controls(void)
     scroll_down_button = Add_Button(305, 165, "", down_arrow_picture,
         "", -1);
     for (j = 0; j < ITEM_POWER_RECORDS; j++) power_fields[j] = NO_CONTROL;
-    /* laid out as Draw_Item_Editor draws them; the third column's 12 areas stand for whichever
+    /* laid out as Draw_Item_Editor draws them; the third column's areas stand for whichever
        powers it shows scrolled */
     for (column = 0; column < 3; column++) {
         first = 0;
@@ -565,7 +565,7 @@ void far Add_Item_Editor_Controls(void)
         if (listed_powers[first] == POWER_LIST_GAP && column != 2) y = 36; else y = 41;
         x = column * 85 + 10;
         if (column == 2) x += 17;
-        for (i = 0; i < column_lengths[column] && (i < 12 || column != 2); i++) {
+        for (i = 0; i < column_lengths[column] && (i < EDITOR_POWER_ROWS || column != 2); i++) {
             if (listed_powers[i + first] == POWER_LIST_GAP) {
                 power_fields[i + first] = NO_CONTROL;
                 y += 3;
@@ -609,7 +609,7 @@ int far Run_Item_Editor(void)
     /* set here and never cleared, so the name is never made from the powers: the editor keeps
        the names the items have */
     name_edited = 1;
-    for (value = 0; value < 68; value++) listed_power_selected[value] = 0;
+    for (value = 0; value < EDITOR_POWER_ENTRIES; value++) listed_power_selected[value] = 0;
     List_Item_Powers();
     Load_Edited_Item();
     value = item_type_bit;
@@ -631,9 +631,9 @@ int far Run_Item_Editor(void)
             cur_item++;
             Load_Edited_Item();
         }
-        /* the first two columns' click areas, then the third's 12, which stand for the powers
+        /* the first two columns' click areas, then the third's, which stand for the powers
            shown from third_column_scroll on */
-        for (i = 0; i < column_lengths[0] + column_lengths[1] + 12; i++) {
+        for (i = 0; i < column_lengths[0] + column_lengths[1] + EDITOR_POWER_ROWS; i++) {
             if (i >= column_lengths[0] + column_lengths[1]) scroll = third_column_scroll; else scroll = 0;
             if (power_fields[i] == input) {
                 /* unchoose the other powers of its group; POWER_GROUP_FREE's do not exclude each other */
@@ -759,7 +759,8 @@ int far Run_Item_Editor(void)
         }
         if (input == name_field) name_edited = 1;
         if (input == scroll_up_button && third_column_scroll > 0) third_column_scroll--;
-        if (input == scroll_down_button && third_column_scroll + 12 < column_lengths[2]) third_column_scroll++;
+        if (input == scroll_down_button && third_column_scroll + EDITOR_POWER_ROWS < column_lengths[2])
+            third_column_scroll++;
         /* the picture arrows cycle through the item type's pictures; a Misc item's name follows its picture */
         if (input == prev_picture_button) {
             item_picture--;
@@ -853,7 +854,7 @@ void far Load_Edited_Item(void)
     int count, k;
 
     for (k = 0; k < MAX_ITEM_POWERS; k++) chosen_powers[k] = NO_ITEM_POWER;
-    for (k = 0; k < 68; k++) listed_power_selected[k] = 0;
+    for (k = 0; k < EDITOR_POWER_ENTRIES; k++) listed_power_selected[k] = 0;
     count = 0;
     item_type_bit = 1 << item_data[cur_item].type;
     item_picture = item_data[cur_item].picture;
@@ -965,15 +966,16 @@ void far Draw_Embed_Spell_List(void)
     Set_Text_Shadow_Color(0xC0);
     Set_Font_Colors(3, font_colors);
     Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM);
-    for (i = first_spell_entry; i < first_spell_entry + 26 && i < num_embeddable_spells; i++) {
+    for (i = first_spell_entry; i < first_spell_entry + EDITOR_SPELL_LIST_ROWS * 2 && i < num_embeddable_spells; i++) {
         Far_String_Copy(spell_name, 0, spelldat_records[embeddable_spells[i]].name);
-        Draw_String(x + (i - first_spell_entry) / 13 * 140 + 20, y + i % 13 * 10 + 17, spell_name);
+        Draw_String(x + (i - first_spell_entry) / EDITOR_SPELL_LIST_ROWS * 140 + 20,
+            y + i % EDITOR_SPELL_LIST_ROWS * 10 + 17, spell_name);
     }
     /* the Charges box goes in the other column, level with the chosen spell (row 1 for row 0,
        as Choose_Spell_To_Embed puts its buttons) */
     if (chosen_spell_entry >= 0) {
-        if (chosen_spell_entry > 12) {
-            row = chosen_spell_entry - 13;
+        if (chosen_spell_entry > EDITOR_SPELL_LIST_ROWS - 1) {
+            row = chosen_spell_entry - EDITOR_SPELL_LIST_ROWS;
             column = 1;
         } else {
             row = chosen_spell_entry;
@@ -994,7 +996,7 @@ void far Draw_Embed_Spell_List(void)
 unsigned char far Choose_Spell_To_Embed(void)
 {
     int spell, input, done, cancel_field, j, x, y, prev_page_field, next_page_field;
-    int spell_fields[26];   /* by entry on the page; then the four Charges buttons */
+    int spell_fields[EDITOR_SPELL_LIST_ROWS * 2];   /* by entry on the page; then the four Charges buttons */
     int entry;
 
     x = 28;
@@ -1007,7 +1009,7 @@ unsigned char far Choose_Spell_To_Embed(void)
     cancel_field = Add_Click_Area(187, 168, 205, 199, (char *)-1, -1);
     prev_page_field = Add_Click_Area(42, 16, 57, 31, (char *)-1, -1);
     next_page_field = Add_Click_Area(286, 16, 301, 31, (char *)-1, -1);
-    for (entry = 0; entry < 26; entry++) spell_fields[entry] = NO_CONTROL;
+    for (entry = 0; entry < EDITOR_SPELL_LIST_ROWS * 2; entry++) spell_fields[entry] = NO_CONTROL;
     Set_Font_Style_Shadow_Down(3, COLOR_SET_CUSTOM);
     /* BUG: after a page turn, a blank row of a page shorter than the first can be clicked, which
        asks for charges and then embeds nothing, and rows the first page lacked cannot be clicked.
@@ -1015,22 +1017,24 @@ unsigned char far Choose_Spell_To_Embed(void)
        (the one last left), and not again when the page turns; a blank row reads embeddable_spells
        past num_embeddable_spells, which List_Embeddable_Spells never writes and so holds 0,
        SPELL_NONE, which Run_Item_Editor takes as cancelled. */
-    for (entry = 0; entry + first_spell_entry < num_embeddable_spells && entry < 26; entry++)
-        spell_fields[entry] = Add_Click_Area(x + entry / 13 * 140 + 18, y + entry % 13 * 10 + 17,
-            x + entry / 13 * 140 + 123, y + entry % 13 * 10 + 26, "", -1);
+    for (entry = 0; entry + first_spell_entry < num_embeddable_spells && entry < EDITOR_SPELL_LIST_ROWS * 2; entry++)
+        spell_fields[entry] = Add_Click_Area(x + entry / EDITOR_SPELL_LIST_ROWS * 140 + 18,
+            y + entry % EDITOR_SPELL_LIST_ROWS * 10 + 17,
+            x + entry / EDITOR_SPELL_LIST_ROWS * 140 + 123, y + entry % EDITOR_SPELL_LIST_ROWS * 10 + 26, "", -1);
     done = 0;
     while (done == 0) {
         input = Get_Input();
-        if (input == prev_page_field && first_spell_entry > 0) first_spell_entry -= 26;
+        if (input == prev_page_field && first_spell_entry > 0) first_spell_entry -= EDITOR_SPELL_LIST_ROWS * 2;
         /* BUG: when 27 to 33 spells are left from the page shown, the next page arrow does nothing,
            so the last 1 to 7 cannot be reached. A page holds 26, but the page turns only while
            num_embeddable_spells - first_spell_entry is more than 33. */
-        if (input == next_page_field && num_embeddable_spells - first_spell_entry > 33) first_spell_entry += 26;
+        if (input == next_page_field && num_embeddable_spells - first_spell_entry > 33)
+            first_spell_entry += EDITOR_SPELL_LIST_ROWS * 2;
         if (input == cancel_field) {
             spell = SPELL_NONE;
             done = 1;
         }
-        for (entry = 0; entry < 26; entry++) {
+        for (entry = 0; entry < EDITOR_SPELL_LIST_ROWS * 2; entry++) {
             if (spell_fields[entry] == input) {
                 spell = embeddable_spells[entry];   /* overwritten at once */
                 chosen_spell_entry = entry;
@@ -1040,10 +1044,11 @@ unsigned char far Choose_Spell_To_Embed(void)
                 Clear_Controls();
                 /* done serves here as the spell's column, 1 the right one, and entry as its row:
                    the Charges buttons go in the other column, level with it, row 1 for row 0 */
-                if (entry > 12) done = 1; else done = 0;
+                if (entry > EDITOR_SPELL_LIST_ROWS - 1) done = 1; else done = 0;
                 if (entry == 0) entry = 1;
                 for (j = 0; j < 4; j++)
-                    spell_fields[j] = Add_Button(x + j * 23 + 158 - done * 140, y + entry % 13 * 10 + 11,
+                    spell_fields[j] = Add_Button(x + j * 23 + 158 - done * 140,
+                        y + entry % EDITOR_SPELL_LIST_ROWS * 10 + 11,
                         "", charges_button_pictures[j], "", -1);
                 while (item_data[cur_item].charges == 0) {
                     input = Get_Input();
@@ -1069,7 +1074,7 @@ unsigned char far Choose_Spell_To_Embed(void)
 }
 
 /* Gives out premade item premade_item, as the game does: marks it used, loads its ITEMDATA.LBX
-   record into item_data[132] and adds a copy of it with Add_Item. Here item_data holds the
+   record into item_data[MAX_ITEMS] and adds a copy of it with Add_Item. Here item_data holds the
    edited items, so this would overwrite Item #133. */
 void far Unused_Add_Premade_Item(int premade_item)
 {
@@ -1077,18 +1082,18 @@ void far Unused_Add_Premade_Item(int premade_item)
 
     premade_items_used[premade_item] = 1;
     Load_LBX_Records_To_Buffer("Itemdata.LBX", 0, &record, premade_item, 1, sizeof(struct Item_Data));
-    Far_Copy(&item_data[132], (void far *)&record, sizeof(struct Item_Data));
-    Add_Item(132);
+    Far_Copy(&item_data[MAX_ITEMS], (void far *)&record, sizeof(struct Item_Data));
+    Add_Item(MAX_ITEMS);
     return;
 }
 
-/* Copies item item_idx into the first unused item_data record of 0-132 (132 itself being the
-   record Unused_Add_Premade_Item fills); returns the new item's index, or -1 if none is free. */
+/* Copies item item_idx into the first unused item_data record of the first MAX_ITEMS + 1 (MAX_ITEMS, the
+   last, being the record Unused_Add_Premade_Item fills); returns the new item's index, or -1 if none is free. */
 int far Add_Item(int item_idx)
 {
     int i, new_item = -1;
 
-    for (i = 0; i < 133; i++) {
+    for (i = 0; i < MAX_ITEMS + 1; i++) {
         if (item_data[i].cost <= 0) {
             Far_Copy(&item_data[i], &item_data[item_idx], sizeof(struct Item_Data));
             new_item = i;

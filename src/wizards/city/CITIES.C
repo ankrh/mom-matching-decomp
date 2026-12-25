@@ -262,8 +262,8 @@ void far Allocate_City_View_Buffers(void)
     city_spell_list = Near_Allocate_Next(NUM_CITY_SPELLS * sizeof(int));
     city_spell_owners = Near_Allocate_Next(NUM_CITY_SPELLS * sizeof(int));
     city_spell_controls = Near_Allocate_Next(NUM_CITY_SPELLS * sizeof(int));
-    max_view_areas = 72;
-    city_view_area_controls = Near_Allocate_Next(max_view_areas * 2);
+    max_view_areas = MAX_CITY_VIEW_AREAS;
+    city_view_area_controls = Near_Allocate_Next(max_view_areas * sizeof(int));
     townsfolk_controls = Near_Allocate_Next(40);
     city_view_units = Near_Allocate_Next(MAX_STACK_UNITS * sizeof(int));
     city_view_unit_controls = Near_Allocate_Next(MAX_STACK_UNITS * sizeof(int));

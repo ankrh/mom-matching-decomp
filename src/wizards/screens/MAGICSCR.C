@@ -24,7 +24,7 @@ int num_enchantment_controls;
 int *opponent_controls;
 int *enchantment_controls;
 int more_control;
-int show_more; /* 1 when over 18 enchantments are active */
+int show_more; /* 1 when more enchantments are active than fit */
 int first_shown_enchantment;
 int num_active_enchantments;
 char *active_enchantment_owners;
@@ -95,7 +95,7 @@ void far Run_Magic_Screen(void)
     first_shown_enchantment = 0;
     List_Active_Enchantments();
     show_more = 0;
-    if (num_active_enchantments > 18) show_more = 1;
+    if (num_active_enchantments > MAGIC_SCREEN_ENCHANTMENTS) show_more = 1;
     summoning_circle_city = Find_Summoning_Circle_City(human_player);
     Set_Input_Delay(1);
     quit = 0;
@@ -160,7 +160,7 @@ void far Run_Magic_Screen(void)
                     first_shown_enchantment = 0;
                     List_Active_Enchantments();
                     show_more = 0;
-                    if (num_active_enchantments > 18) show_more = 1;
+                    if (num_active_enchantments > MAGIC_SCREEN_ENCHANTMENTS) show_more = 1;
                 }
                 Set_Redraw_Routine(Draw_Magic_Screen, 1);
                 Clear_Help_Regions();
@@ -233,7 +233,7 @@ void far Run_Magic_Screen(void)
         }
         if (abs(input) == more_control) {
             Play_Click_Sound();
-            first_shown_enchantment += 18;
+            first_shown_enchantment += MAGIC_SCREEN_ENCHANTMENTS;
             if (first_shown_enchantment >= num_active_enchantments) first_shown_enchantment = 0;
             redraw = 1;
         }
@@ -544,7 +544,7 @@ void far Draw_Magic_Screen(void)
             help_regions[i + 16].help_entry = active_enchantment_spells[i + first_shown_enchantment];
         }
     } else {
-        for (i = 0; i < 18; i++) help_regions[i + 25].help_entry = HELP_NONE;
+        for (i = 0; i < MAGIC_SCREEN_ENCHANTMENTS; i++) help_regions[i + 25].help_entry = HELP_NONE;
         for (i = 0; i < num_enchantment_controls; i++) {
             if (active_enchantment_spells[i + first_shown_enchantment] > SPELL_NONE) {
                 font_colors[0] =
@@ -604,7 +604,8 @@ void far Add_Magic_Screen_Controls(void)
             enchantment_controls[i] = Add_Click_Area(x, i * 10 + y, x + 120, i * 10 + y + 9, "", -1);
     } else {
         num_enchantment_controls = num_active_enchantments - first_shown_enchantment;
-        if (num_enchantment_controls > 18) num_enchantment_controls = 18;
+        if (num_enchantment_controls > MAGIC_SCREEN_ENCHANTMENTS)
+            num_enchantment_controls = MAGIC_SCREEN_ENCHANTMENTS;
         for (i = 0; i < num_enchantment_controls; i++)
             enchantment_controls[i] = Add_Click_Area(i % 2 * 70 + x, i / 2 * 9 + y,
                 i % 2 * 70 + x + 63, i / 2 * 9 + y + 6, "", -1);
@@ -655,11 +656,11 @@ void far Load_Magic_Screen(void)
        only 96, though five wizards of 24 each can hold 120; past 96, List_Active_Enchantments writes the
        later spells over the first ones' active_enchantment_owners and the later owners over
        enchantment_controls. */
-    active_enchantment_spells = Near_Allocate_Next(96 * sizeof(int));
-    active_enchantment_owners = Near_Allocate_Next(96);
+    active_enchantment_spells = Near_Allocate_Next(MAX_LISTED_ENCHANTMENTS * sizeof(int));
+    active_enchantment_owners = Near_Allocate_Next(MAX_LISTED_ENCHANTMENTS);
     enchantment_controls = Near_Allocate_Next(20 * sizeof(int));
     opponent_controls = Near_Allocate_Next(6 * sizeof(int));
-    for (i = 0; i < 96; i++) {
+    for (i = 0; i < MAX_LISTED_ENCHANTMENTS; i++) {
         active_enchantment_spells[i] = SPELL_NONE;
         active_enchantment_owners[i] = -1;
     }

@@ -687,15 +687,15 @@ void far AI_Balance_Gold_And_Mana(int player)
         if (game_turn < 150) {
             total = wizard_records[player].gold + (long)wizard_records[player].mana;
             gold = total * 9 / 10;
-            if (gold > 30000L) gold = 30000L;
+            if (gold > MAX_GOLD) gold = MAX_GOLD;
             mana = total - gold;
-            if (mana > 30000L) mana = 30000L;
+            if (mana > MAX_MANA) mana = MAX_MANA;
         } else {
             total = (long)wizard_records[player].gold + (long)wizard_records[player].mana;
             mana = total * 7 / 10;
-            if (mana > 30000L) mana = 30000L;
+            if (mana > MAX_MANA) mana = MAX_MANA;
             gold = total - mana;
-            if (gold > 30000L) gold = 30000L;
+            if (gold > MAX_GOLD) gold = MAX_GOLD;
         }
         wizard_records[player].gold = gold;
         wizard_records[player].mana = mana;
@@ -711,8 +711,8 @@ void far AI_Balance_Gold_And_Mana(int player)
                     mana = wizard_records[player].mana;
                     mana += gold / 4;
                     gold -= gold / 2;
-                    if (mana > 30000L) mana = 30000L;
-                    if (gold > 30000L) gold = 30000L;
+                    if (mana > MAX_MANA) mana = MAX_MANA;
+                    if (gold > MAX_GOLD) gold = MAX_GOLD;
                     wizard_records[player].gold = gold;
                     wizard_records[player].mana = mana;
                 }
@@ -722,8 +722,8 @@ void far AI_Balance_Gold_And_Mana(int player)
                     mana = wizard_records[player].mana;
                     gold += mana / 4;
                     mana -= mana / 2;
-                    if (mana > 30000L) mana = 30000L;
-                    if (gold > 30000L) gold = 30000L;
+                    if (mana > MAX_MANA) mana = MAX_MANA;
+                    if (gold > MAX_GOLD) gold = MAX_GOLD;
                     wizard_records[player].gold = gold;
                     wizard_records[player].mana = mana;
                 }
@@ -733,8 +733,8 @@ void far AI_Balance_Gold_And_Mana(int player)
                     mana = wizard_records[player].mana;
                     gold += mana / 4;
                     mana -= mana / 2;
-                    if (mana > 30000L) mana = 30000L;
-                    if (gold > 30000L) gold = 30000L;
+                    if (mana > MAX_MANA) mana = MAX_MANA;
+                    if (gold > MAX_GOLD) gold = MAX_GOLD;
                     wizard_records[player].gold = gold;
                     wizard_records[player].mana = mana;
                 }
@@ -918,7 +918,7 @@ void far Build_Landmass_Square_Lists(void)
         landmass_square_heads[PLANE_ARCANUS][i] = -1;
         landmass_square_heads[PLANE_MYRROR][i] = -1;
     }
-    for (i = 0; i < 1600; i++) {
+    for (i = 0; i < MAX_LANDMASS_SQUARES; i++) {
         landmass_square_next[PLANE_ARCANUS][i] = -1;
         landmass_square_next[PLANE_MYRROR][i] = -1;
     }
