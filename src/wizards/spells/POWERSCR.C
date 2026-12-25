@@ -302,6 +302,10 @@ int far Run_Combat_Additional_Power(int spell, int slot, int caster)
                 - Calculate_Spell_Cost(PLAYER_HUMAN, spell, 1);
         }
     } else {
+        /* BUG: when the player's hero casts from an item's charge a spell that costs more than the
+           hero's mana, moving the Additional Power slider up takes power away: a hero of 2 mana makes
+           a Fire Bolt of 5 weaker by up to 3. The spell is paid for with the charge, but the most
+           that may be added is still the mana less the cost, here negative. */
         max_additional_power = battle_units[caster].mana - spell_data[cur_spell].cost;
         if (spell_data[cur_spell].cost << 2 < max_additional_power) {
             max_additional_power = spell_data[cur_spell].cost << 2;

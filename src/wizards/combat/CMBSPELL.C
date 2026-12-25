@@ -169,7 +169,9 @@ int far Cast_Combat_Spell(int caster)
                    more mana off Banish, such as Jafar with 10 Sorcery books, casts it by the computer's
                    choice or on auto combat with mana for no more than 15 at the battle's distance. The
                    spell was chosen at its lowered cost, 14 for Jafar, but the additional power is what
-                   is left of the mana after its full cost, 20: from -9 to -5 it makes a die of 0 faces. */
+                   is left of the mana after its full cost, 20: from -9 to -5 it makes a die of 0 faces.
+                   So it does when a hero under the computer or auto combat casts Life Drain with 1 to 5
+                   mana, or Banish with 11 to 15, from an item's charge, which needs no mana. */
                 if (spell == SPELL_LIFE_DRAIN || spell == SPELL_BANISH)
                     extra_power = (Roll_Die(strength / 5 + 1) - 1) * 5;
                 else if (spell == SPELL_COUNTER_MAGIC)
