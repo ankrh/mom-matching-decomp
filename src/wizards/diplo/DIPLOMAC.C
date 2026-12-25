@@ -408,8 +408,8 @@ void far Lower_Diplomacy_Interest(int wizard, int other_wizard)
  * countdown.
  * Changed in CP 1.60 (W554DIPL): at war, a computer wizard's dispelling, global enchantment or city
  * curse no longer lowers the other's peace interest.
- * Changed in CP 1.60 (W594DIPL): a hostile spell's message (8-14) is also kept, with its city, as
- * the wizard's next refusal reply.
+ * Changed in CP 1.60 (W594DIPL): a hostile spell's message (MESSAGE_WARNS_OF_ATTACKED_TROOPS to
+ * _OF_EXPANSION) is also kept, with its city, as the wizard's next refusal reply.
  * Changed in CP 1.60 (W608DIPL): a wizard at war with one the human has fought thanks the human
  * only after a loss of 22 or more mood, 12% of the time.
  */

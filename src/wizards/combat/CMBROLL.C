@@ -971,8 +971,8 @@ int far AI_Rate_Attack_Target(int unit, int target, int ranged)
             else
                 score += 5;
         }
-        if ((battle_units[target].x == 6 || battle_units[target].x == 7) &&
-            (battle_units[target].y == 11 || battle_units[target].y == 12))
+        if ((battle_units[target].x == CITY_MIN_X + 1 || battle_units[target].x == CITY_MAX_X - 1) &&
+            (battle_units[target].y == CITY_MIN_Y + 1 || battle_units[target].y == CITY_MAX_Y - 1))
             score = -20;
     }
 

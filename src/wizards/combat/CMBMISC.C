@@ -433,7 +433,7 @@ int far Square_Has_Standing_City_Wall(int x, int y)
 
     result = 0;
     if (combat_map->city_walls == 1 && x >= CITY_MIN_X && x <= CITY_MAX_X && y >= CITY_MIN_Y && y <= CITY_MAX_Y
-        && !((x == 6 || x == 7) && (y == 11 || y == 12))
+        && !((x == CITY_MIN_X + 1 || x == CITY_MAX_X - 1) && (y == CITY_MIN_Y + 1 || y == CITY_MAX_Y - 1))
         && combat_map->wall_sections[y - CITY_MIN_Y][x - CITY_MIN_X] == WALL_SECTION_STANDING) {
         result = 1;
     }

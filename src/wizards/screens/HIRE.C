@@ -201,7 +201,7 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
     /* BUG: a Charismatic wizard with gold enough for a hero's halved price but not its full price is
        not offered the hero. The gold is compared with hire_price before Charismatic halves it.
        Fixed in CP 1.60 (IW098). */
-    if (wizard_records[PLAYER_HUMAN].gold < hire_price && offer_type == 0) {
+    if (wizard_records[PLAYER_HUMAN].gold < hire_price && offer_type == OFFER_FOR_HIRE) {
         if (unit_list[unit_count - 1].level < HERO_LEVEL_CHAMPION) {
             unit_list[unit_count - 1].level += 1;
             unit_list[unit_count - 1].experience = level_experience[unit_list[unit_count - 1].level];
@@ -240,7 +240,7 @@ int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
         if (input == reject_button) {
             done = 1;
             Play_Click_Sound_2();
-            if (unit_list[unit_count - 1].level < HERO_LEVEL_CHAMPION && offer_type == 0) {
+            if (unit_list[unit_count - 1].level < HERO_LEVEL_CHAMPION && offer_type == OFFER_FOR_HIRE) {
                 unit_list[unit_count - 1].level += 1;
                 unit_list[unit_count - 1].experience = level_experience[unit_list[unit_count - 1].level];
             }

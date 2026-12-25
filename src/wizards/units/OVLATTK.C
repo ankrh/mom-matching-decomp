@@ -1,27 +1,25 @@
 /*
- * Overland attacks: a group's attack on units, a city or a lair, and the hostility that follows.
- */
-#include "GLOBALS.H"
-/*
  * Overland attacks: a group's attack on another group, a city or a lair, fought on the combat map
  * or as a strategic combat and its outcome settled on the map; the lair's guards put on the map for
  * the combat; and showing the combat's square.
  */
+#include "GLOBALS.H"
 
 /* Resolves player's group of count units attacking target (by combat_target_type: a unit_list
    index, whose group it attacks; a city's owner; the neutral player at a lair); returns 1 if it won.
    Changed in CP 1.60 (IW064): the items of heroes slain in a strategic combat go to the winner, as
    after a fought combat, instead of being lost.
    Changed in CP 1.60 (W106DIPL): attacking a wizard despite a treaty lowers its relations by 20
-   instead of 40, as diplomacy message 32 instead of 5, and a failed attack on its city by 25
-   instead of 20, on its fortress city by 41 instead of 60.
+   instead of 40, with a message that it ends the treaty (MESSAGE_ENDS_TREATY + 2) instead of
+   MESSAGE_TREATY_BROKEN, and a failed attack on its city by 25 instead of 20, on its fortress
+   city by 41 instead of 60.
    Changed in CP 1.60 (W107FIX): taking a wizard's outpost counts as taking a city: it angers the
    wizard and starts a war, and the outpost changes hands instead of being removed.
    Changed in CP 1.60 (W390DIPL): the attacker is counted as the one breaking the treaty.
    Changed in CP 1.60 (W419DIPL): taking a wizard's city queues its declaration of war first, ahead
    of other messages, instead of costing 40 mood.
-   Changed in CP 1.60 (W438DIPL): taking a wizard's city brings its Declaration of War message (39),
-   instead of the threat over attacked cities (9).
+   Changed in CP 1.60 (W438DIPL): taking a wizard's city brings its declaration of war (MESSAGE_DECLARES_WAR),
+   instead of the threat over attacked cities (MESSAGE_WARNS_OF_ATTACKED_CITY).
    Changed in CP 1.60 (W546AI): a computer wizard's group calls its attack off, as against a wizard
    it has a pact or alliance with, when the computer wizard has no hostility toward the defender. */
 int far Resolve_Group_Attack(int player, int target, int count, int *units)

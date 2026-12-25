@@ -211,7 +211,7 @@ int far Ask_Enter_Lair(int lair)
         strcat(treasure_text, ".  Do you wish to enter?");
     }
     color_cycle = 0;
-    if (lair_type > 0 && lair_type < 4)     /* chaos, nature or sorcery node */
+    if (lair_type > LAIR_TOWER && lair_type < LAIR_MYSTERIOUS_CAVE)     /* chaos, nature or sorcery node */
         color_cycle = 1;
     Save_Screen_Space_To_EMM();
     picture = Load_LBX_Entry_Into_Space("RELOAD", lair_type + 9, screen_space);

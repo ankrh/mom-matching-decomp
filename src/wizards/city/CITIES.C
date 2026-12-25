@@ -518,6 +518,12 @@ void far Remove_City(int city)
 
     done = 0;
     i = 0;
+    /* BUG: when a wizard's Summoning Circle stands in a city that is deserted, razed by a spell or
+       disaster, or emptied by its own Settlers, the units it summons go on appearing on the bare
+       square, though the Magic screen gives "None" as the place it summons to. A fortress moved to
+       an outpost that is then deserted or razed likewise stays in play with no city round it, and
+       its wizard cannot be banished before losing its last city. Only Change_City_Owner sends the
+       circle home and has a fortress's loss banish its wizard; removing a city does neither. */
     Remove_Road(city_list[city].x, city_list[city].y, city_list[city].plane);
     while (i < city_count && done == 0) {
         if (i == city) {
