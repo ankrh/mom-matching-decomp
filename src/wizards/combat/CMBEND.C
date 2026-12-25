@@ -438,6 +438,10 @@ void far Settle_Combat_Results(int winner, int *num_items, int *items, int outco
             if (battle_units[i].front_figure_damage < 0) {
                 battle_units[i].front_figure_damage = 0;
             }
+            /* BUG: a Hydra under both Lionheart and Charm of Life that wins a combat with a single
+               head left enters its next with 16 or 17 heads, and does not heal but by a Healer. Its
+               heads then have 16 hit points each, 144 in all, and damage is a signed char, so 128 or
+               more hit points lost wrap below 0. No other unit has so many. */
             unit_list[battle_units[i].unit_idx].damage = battle_units[i].front_figure_damage +
                 (battle_units[i].max_figures - battle_units[i].figures) *
                 (battle_units[i].hit_points - hit_point_bonus);
