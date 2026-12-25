@@ -330,7 +330,7 @@ void far Apply_Random_Events(void)
            handed to AI_Distribute_Hero_Items. Fixed in CP 1.60 (W516FIX). */
         if (event_message_variant == EVENT_MESSAGE_HUMAN_PLAYER) {
             Reset_Screen_Space();
-            Unflag_Palette_Range(0, 255);
+            Unflag_Palette_Range(0, 0xFF);
             Flag_Palette_Range(0, 0xDF);
             Build_Shade_Remap_Table();
             Set_Draw_To_Back_Page();

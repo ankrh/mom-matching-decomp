@@ -1540,6 +1540,7 @@ struct Preset_Wizard {
 #define PATH_BLOCKS_WIDE 12
 #define PATH_BLOCKS_HIGH 8
 #define NUM_PATH_BLOCKS  96
+#define PATH_WINDOW_SIZE 15  /* squares: the 3 by 3 blocks round one */
 /* The places in ai_spell_weights of the spells a computer wizard chooses among: one list for each AI_SPELL_KIND_. */
 /* Summonings (AI_Pick_Summoning_Spell) */
 #define AI_PICK_WAR_BEARS       1

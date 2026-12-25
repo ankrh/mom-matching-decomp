@@ -646,7 +646,7 @@ void far Draw_Target_Wizard_Screen(void)
     y = 20;
     font_colors[0] = 0xF9;
     for (slot = 1; slot < NUM_PLAYERS; slot++) {
-        font_colors[slot] = slot + 177;
+        font_colors[slot] = slot + 0xB1;
     }
     Restore_Back_Page_From_Page_2();
     Set_Font(0, 3, 0, 0);

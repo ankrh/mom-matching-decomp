@@ -30,7 +30,7 @@ void far Run_Final_Score_Screen(void)
     i = Load_LBX_Entry_Into_Space("HALOFAM", 0, screen_space);  /* the background picture */
     Draw_Picture(0, 0, i);
     Apply_Palette();
-    Unflag_Palette_Range(0, 255);
+    Unflag_Palette_Range(0, 0xFF);
     Flag_Palette_Range(0, 0xFF);
     Build_Remap_Tables();
     Save_Back_Page_To_Page_2();
@@ -98,7 +98,7 @@ void far Run_Final_Score_Screen(void)
     Fade_Out_4_Steps();
     Load_Palette(0, -1);
     Reset_Color_Cycle();
-    Unflag_Palette_Range(0, 255);
+    Unflag_Palette_Range(0, 0xFF);
     Flag_Palette_Range(0, 0xDF);
     Build_Remap_Tables();
     Set_Draw_To_Back_Page();

@@ -604,7 +604,7 @@ void far Draw_Treasure_Box(void)
     Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 57, message_box_y + 55);
     Draw_Wrapped_Text(message_box_x + 9, message_box_y + 10, 166, message_box_text, ALIGN_LEFT);
     if (notice_color_cycle == 1) {
-        Apply_Rotated_Palette(247, 8, notice_color_cycle_step);
+        Apply_Rotated_Palette(0xF7, 8, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 8;
     }
 }

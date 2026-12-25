@@ -52,7 +52,7 @@ int far Show_Random_Event(void)
     Show_Realm_Notice(160, 70, NOTICE_GREEN, event_message_text, 1, event_picture, 0, 8, 0, 0, 0,
         NOTICE_CYCLE_11_COLORS, 1);
     Fade_Music_And_Stop_Sound();
-    Unflag_Palette_Range(0, 255);
+    Unflag_Palette_Range(0, 0xFF);
     Flag_Palette_Range(0, 0xDF);
     Build_Shade_Remap_Table();
     Play_Background_Music();

@@ -711,7 +711,7 @@ void far Draw_Notice_Box(void)
     int realm_space;
     int text_width;
 
-    /* Style 2 has the notice_realm picture at its left, and its text moves right to clear it. */
+    /* NOTICE_GREEN has the notice_realm picture at its left, and its text moves right to clear it. */
     if (notice_style == NOTICE_GREEN)
         realm_space = 50;
     else
@@ -861,7 +861,7 @@ void far Show_Realm_Notice(int unused_x, int top, int style, char *msg, int alt_
     if (notice_draw_mode == NOTICE_DRAWS) {
         Set_Draw_To_Back_Page();
         /* LATENT BUG: a realm notice drawn once without waiting would come out as Show_Notice's box,
-           its realm picture left out (in style 2, at Show_Notice's place) and its text and side
+           its realm picture left out (for NOTICE_GREEN, at Show_Notice's place) and its text and side
            misplaced. With NOTICE_DRAWS it calls Draw_Notice_Box where Draw_Realm_Notice_Box
            belongs; nothing sets notice_draw_mode to it. */
         Draw_Notice_Box();
@@ -1037,7 +1037,7 @@ int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,
         height = step_bottom - step_top + 1;
         if (step != 0 && zoom_draw_beam != 0)
             Draw_Zoom_Beam(start_left, start_top, start_right, start_bottom, step_left, step_top, step_right,
-                step_bottom, 180, 181, 185, 186, 187, 186);
+                step_bottom, 0xB4, 0xB5, 0xB9, 0xBA, 0xBB, 0xBA);
         Draw_Bitmap(step_left, step_top, bitmap);
         Draw_Controls_And_Flip();
         if (step != 4)
@@ -1057,7 +1057,7 @@ int far Redraw_Zoom_Beam(void)
         return 0;
     Set_Draw_To_Back_Page();
     Draw_Zoom_Beam(zoom_start_left, zoom_start_top, zoom_start_right, zoom_start_bottom, zoom_end_left, zoom_end_top,
-        zoom_end_right, zoom_end_bottom, 180, 181, 185, 186, 187, 186);
+        zoom_end_right, zoom_end_bottom, 0xB4, 0xB5, 0xB9, 0xBA, 0xBB, 0xBA);
 }
 
 /*

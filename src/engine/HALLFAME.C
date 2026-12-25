@@ -56,7 +56,7 @@ void far Run_Hall_Of_Fame_Screen(void)
     Fade_Out_4_Steps();
     Load_Palette(0, -1);
     Reset_Color_Cycle();
-    Unflag_Palette_Range(0, 255);
+    Unflag_Palette_Range(0, 0xFF);
     Flag_Palette_Range(0, 0xDF);
     Build_Remap_Tables();
     Set_Draw_To_Back_Page();

@@ -213,24 +213,24 @@ void far Draw_Minimap(int left, int top, int width, int height)
     int color;
     int x, y;
 
-    color = 13;
+    color = 0x0D;
     Reset_Window();
     Draw_Bitmap(left, top, minimap_picture);
     /* the view's top left square on screen, worked out in steps: one expression compiles differently */
     x = width / 2;
     y = height / 2;
-    x -= 6;
-    y -= 5;
+    x -= MAP_VIEW_WIDTH / 2;
+    y -= MAP_VIEW_HEIGHT / 2;
     x = left + x;
     y = top + y;
     VGA_Draw_Line(x - 1, y - 1, x + 1, y - 1, color);
     VGA_Draw_Line(x - 1, y - 1, x - 1, y + 1, color);
-    VGA_Draw_Line(x + 10, y - 1, x + 12, y - 1, color);
-    VGA_Draw_Line(x + 12, y - 1, x + 12, y + 1, color);
-    VGA_Draw_Line(x - 1, y + 10, x - 1, y + 8, color);
-    VGA_Draw_Line(x - 1, y + 10, x + 1, y + 10, color);
-    VGA_Draw_Line(x + 12, y + 10, x + 12, y + 8, color);
-    VGA_Draw_Line(x + 12, y + 10, x + 10, y + 10, color);
+    VGA_Draw_Line(x + (MAP_VIEW_WIDTH - 2), y - 1, x + MAP_VIEW_WIDTH, y - 1, color);
+    VGA_Draw_Line(x + MAP_VIEW_WIDTH, y - 1, x + MAP_VIEW_WIDTH, y + 1, color);
+    VGA_Draw_Line(x - 1, y + MAP_VIEW_HEIGHT, x - 1, y + (MAP_VIEW_HEIGHT - 2), color);
+    VGA_Draw_Line(x - 1, y + MAP_VIEW_HEIGHT, x + 1, y + MAP_VIEW_HEIGHT, color);
+    VGA_Draw_Line(x + MAP_VIEW_WIDTH, y + MAP_VIEW_HEIGHT, x + MAP_VIEW_WIDTH, y + (MAP_VIEW_HEIGHT - 2), color);
+    VGA_Draw_Line(x + MAP_VIEW_WIDTH, y + MAP_VIEW_HEIGHT, x + (MAP_VIEW_WIDTH - 2), y + MAP_VIEW_HEIGHT, color);
 }
 
 /* Fills map_view_squares for the 12x10 map view at (view_x, view_y) on the plane: in each square an

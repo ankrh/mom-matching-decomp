@@ -197,7 +197,7 @@ void far Draw_Glowing_Item(int item, unsigned bitmap)
     }
     if (realm != GLOW_NONE) {
         Outline_Bitmap(bitmap, 255);
-        Replace_Bitmap_Color_Scattered(bitmap, 255, realm_glow_colors[realm][item_glow_step]);
+        Replace_Bitmap_Color_Scattered(bitmap, 0xFF, realm_glow_colors[realm][item_glow_step]);
     }
 }
 

@@ -6,8 +6,9 @@
  */
 #include "GLOBALS.H"
 int reverse_path_cells[100]; /* the path's cells from the goal back toward the start */
-unsigned char path_cell_costs[226]; /* per cell: cheapest cost from the start, 0xFF unreached */
-int path_prev_cells[225]; /* per cell: the cell it is reached from, itself if none */
+/* per cell: cheapest cost from the start, 0xFF unreached */
+unsigned char path_cell_costs[PATH_WINDOW_SIZE * PATH_WINDOW_SIZE + 1];
+int path_prev_cells[PATH_WINDOW_SIZE * PATH_WINDOW_SIZE]; /* per cell: the cell it is reached from, itself if none */
 int edge_square_order[PATH_BLOCK_SIZE] = {2, 1, 3, 0, 4}; /* squares along a 5-square block edge, middle first */
 /* relaxes cell against its count neighbors at the offsets, then moves to the next cell: entering
    a cell costs its own step cost */
@@ -262,7 +263,7 @@ int far Find_Local_Map_Path(int start_x, int start_y, int goal_x, int goal_y, ch
     int local_goal_x;
     int local_start_y;
     int local_goal_y;
-    unsigned char window_costs[225];
+    unsigned char window_costs[PATH_WINDOW_SIZE * PATH_WINDOW_SIZE];
     register int col;
     int row;
 
@@ -275,41 +276,44 @@ int far Find_Local_Map_Path(int start_x, int start_y, int goal_x, int goal_y, ch
     local_goal_x = goal_x - window_x;
     local_goal_y = goal_y - window_y;
     /* the map wraps east-west */
-    if (local_start_x > 15) local_start_x = start_x - MAP_WIDTH - window_x;
-    if (local_goal_x > 15) local_goal_x = goal_x - MAP_WIDTH - window_x;
+    if (local_start_x > PATH_WINDOW_SIZE) local_start_x = start_x - MAP_WIDTH - window_x;
+    if (local_goal_x > PATH_WINDOW_SIZE) local_goal_x = goal_x - MAP_WIDTH - window_x;
     if (local_start_x < 0) local_start_x = start_x + MAP_WIDTH - window_x;
     if (local_goal_x < 0) local_goal_x = goal_x + MAP_WIDTH - window_x;
-    window_size = 15;
+    window_size = PATH_WINDOW_SIZE;
     for (row = 0; row < window_size; row++) {
         for (col = 0; col < window_size; col++) {
-            window_costs[row * 15 + col] = *(square_costs + (row + window_y) * MAP_WIDTH + col + window_x);
+            window_costs[row * PATH_WINDOW_SIZE + col] =
+                *(square_costs + (row + window_y) * MAP_WIDTH + col + window_x);
         }
     }
     if (block_x == 0) { /* the west column of blocks comes from the east edge of the map */
         for (row = 0; row < window_size; row++) {
             for (col = 0; col < PATH_BLOCK_SIZE; col++) {
-                window_costs[row * 15 + col] = *(square_costs + (row + window_y) * MAP_WIDTH + col + 55);
+                window_costs[row * PATH_WINDOW_SIZE + col] = *(square_costs + (row + window_y) * MAP_WIDTH + col
+                    + (MAP_WIDTH - PATH_BLOCK_SIZE));
             }
         }
     }
     if (block_x == PATH_BLOCKS_WIDE - 1) { /* the east column of blocks comes from the west edge of the map */
         for (row = 0; row < window_size; row++) {
             for (col = 0; col < PATH_BLOCK_SIZE; col++) {
-                window_costs[row * 15 + col + 10] = *(square_costs + (row + window_y) * MAP_WIDTH + col);
+                window_costs[row * PATH_WINDOW_SIZE + col + PATH_BLOCK_SIZE * 2] =
+                    *(square_costs + (row + window_y) * MAP_WIDTH + col);
             }
         }
     }
     if (block_y == 0) { /* nothing beyond the north edge */
         for (row = 0; row < PATH_BLOCK_SIZE; row++) {
             for (col = 0; col < window_size; col++) {
-                window_costs[row * 15 + col] = COST_IMPASSABLE;
+                window_costs[row * PATH_WINDOW_SIZE + col] = COST_IMPASSABLE;
             }
         }
     }
     if (block_y == PATH_BLOCKS_HIGH - 1) { /* nothing beyond the south edge */
         for (row = 0; row < PATH_BLOCK_SIZE; row++) {
             for (col = 0; col < window_size; col++) {
-                window_costs[(row + 10) * 15 + col] = COST_IMPASSABLE;
+                window_costs[(row + PATH_BLOCK_SIZE * 2) * PATH_WINDOW_SIZE + col] = COST_IMPASSABLE;
             }
         }
     }
@@ -475,8 +479,9 @@ int far Get_Block_Edge_Squares(int block_x, int block_y, int next_x, int next_y,
             }
         } else { /* east */
             for (i = 0; i < PATH_BLOCK_SIZE; i++) {
-                if (*(square_costs + (edge_square_order[i] + top_y) * MAP_WIDTH + left_x + 4) != COST_IMPASSABLE) {
-                    edge_xs[count] = left_x + 4;
+                if (*(square_costs + (edge_square_order[i] + top_y) * MAP_WIDTH
+                    + left_x + (PATH_BLOCK_SIZE - 1)) != COST_IMPASSABLE) {
+                    edge_xs[count] = left_x + (PATH_BLOCK_SIZE - 1);
                     edge_ys[count] = edge_square_order[i] + top_y;
                     count++;
                 }
@@ -484,9 +489,10 @@ int far Get_Block_Edge_Squares(int block_x, int block_y, int next_x, int next_y,
         }
     } else if (next_y > block_y) { /* south */
         for (j = 0; j < PATH_BLOCK_SIZE; j++) {
-            if (*(square_costs + (top_y + 4) * MAP_WIDTH + edge_square_order[j] + left_x) != COST_IMPASSABLE) {
+            if (*(square_costs + (top_y + (PATH_BLOCK_SIZE - 1)) * MAP_WIDTH + edge_square_order[j]
+                + left_x) != COST_IMPASSABLE) {
                 edge_xs[count] = edge_square_order[j] + left_x;
-                edge_ys[count] = top_y + 4;
+                edge_ys[count] = top_y + (PATH_BLOCK_SIZE - 1);
                 count++;
             }
         }
