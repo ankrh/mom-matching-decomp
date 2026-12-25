@@ -6,7 +6,7 @@
 #include "GLOBALS.H"
 int completed_building;
 
-/* Deletes from unit_list every dead unit (owner not a player 0..5; Remove_Unit sets -1),
+/* Deletes from unit_list every dead unit (owner no wizard and not the neutrals; Remove_Unit sets PLAYER_NONE),
    lowering by one each wizard's hero unit index above it. */
 void far Delete_Dead_Units(void)
 {

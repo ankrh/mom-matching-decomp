@@ -343,7 +343,7 @@ void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_Li
         if (mode != UNIT_VIEW_COMBAT)
             Draw_Picture(unit_view_x + 213, unit_view_y + 133, unit_view_button_panel_picture);
     }
-    /* kind 0 a building to build; else a unit, or a unit type to build (who then the type) */
+    /* kind: 0 for a building to build, else a unit, or a unit type to build (who is then the type) */
     kind = mode;
     if (mode == UNIT_VIEW_BUILD) {
         if (who >= PRODUCING_UNIT) {

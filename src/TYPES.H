@@ -1163,6 +1163,7 @@ struct Preset_Wizard {
 #define TEXT_VOLCANO_ON_RIVER             86
 #define TEXT_ABILITY_ALREADY              87
 #define TEXT_INVISIBLE_UNIT_THERE         88
+#define TEXT_EMPTY                        90   /* a record without text */
 #define MESSAGE_RECORD_SIZE 150
 #define TEXT_RECORD_SIZE    200     /* a text of BUILDESC, LISTDAT, EVENTMSG or DIPLOMSG */
 #define SPELL_DESCRIPTION_SIZE 110  /* a text of DESC */
@@ -2326,6 +2327,7 @@ struct Ai_Group {
 #define ORDER_SETTLE     10
 #define ORDER_AI_WAIT    11
 #define ORDER_MOVE       16
+#define ORDER_UNUSED_100 100  /* Select_Next_Unit passes over such a unit; nothing gives this order */
 #define ORDER_PURIFIED   111  /* its square is purified; the order ends this turn */
 /* A battle unit's status. */
 #define BATTLE_ACTIVE      0
@@ -3814,15 +3816,15 @@ struct Control {
     int enabled;         /* list entries: nonzero if it can be selected; other types always can */
     int color_set_2;     /* list entries: the color set of one that cannot be selected */
     union {
-        struct {                    /* types 0 to 3 */
+        struct {                    /* CONTROL_BUTTON, _TOGGLE, _LATCHING and _RADIO */
             char *label;            /* centered on it in its font */
-            int value;              /* 3: stored at *variable when highlighted; pressed while it is there */
-            int *variable;          /* 1: flipped between 0 and 1; 2: set to 1 */
+            int value;              /* radio: stored at *variable when highlighted; pressed while it is there */
+            int *variable;          /* toggle: flipped between 0 and 1; latching: set to 1 */
             int full_frames;        /* 0: the pressed frame only draws its changes, so the first goes under */
             int unused;
             int picture;            /* its first frame drawn up, its second pressed */
         } button;
-        struct {                    /* type 4 */
+        struct {                    /* CONTROL_TEXT_ENTRY */
             char *text;
             int unused;
             int background;         /* fill color behind the text, 0 for none */
@@ -3831,11 +3833,11 @@ struct Control {
             int max_len;
             char *cursor_colors;    /* the cursor's color on each line */
         } text_entry;
-        struct {                    /* type 5 */
+        struct {                    /* CONTROL_PICTURE_AREA */
             int unused[5];
             int picture;            /* gives its size; never drawn */
         } picture_area;
-        struct {                    /* type 6 */
+        struct {                    /* CONTROL_SLIDER */
             int min_value;          /* the value is kept within min_value..max_value */
             int max_value;
             int value_seg;          /* the value is the far int at value_seg:value */
@@ -3844,17 +3846,17 @@ struct Control {
             int vertical;           /* 0 if wider than high, else 1 */
             int *value;
         } slider;
-        struct {                    /* type 8 */
+        struct {                    /* CONTROL_KEY_STRING */
             char *keys;
             int typed;              /* the keys typed so far: the index of the one it waits for */
             int length;
         } key_string;
-        struct {                    /* type 9 */
+        struct {                    /* CONTROL_SET_VALUE_AREA */
             int return_value;       /* what Get_Input returns when it is picked */
             int value;              /* stored at *variable when it is highlighted or hovered */
             int *variable;
         } set_value;
-        struct {                    /* type 10 */
+        struct {                    /* CONTROL_LIST_ENTRY */
             char *text;
             int value;              /* shown selected while *selection holds it */
             int *selection;
@@ -3863,7 +3865,7 @@ struct Control {
             int highlight_arg3;
             int highlight_arg4;
         } list_entry;
-        struct {                    /* type 11 */
+        struct {                    /* CONTROL_TEXT_FIELD */
             char *text;
             int active_picture;     /* drawn under the field while typed into, 0 none */
             int background;         /* fill color behind the text, 0 for none */
@@ -3871,7 +3873,7 @@ struct Control {
             int max_len;
             int font_style;         /* TEXT_FIELD_ constants */
         } text_field;
-        struct {                    /* type 12 */
+        struct {                    /* CONTROL_GRID */
             int unused;
             int cell_width;
             int cell_height;

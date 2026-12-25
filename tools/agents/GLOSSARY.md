@@ -273,7 +273,7 @@ Buildings, in BUILDDAT.LBX's order. The game writes the guilds with an apostroph
 
 ## Units
 
-Constants: `UNIT_` (unit types, a hero's `UNIT_HERO_`), `RACE_`, `LEVEL_`, `ABILITY_` (unit abilities), `HERO_` (hero abilities), `ORDER_`, `SPECIAL_ACTION_` (the main screen's special button), `BATTLE_` (a battle unit's status), `RANGED_` (ranged attack types), `MISSILE_` (their missiles' pictures), `ACTION_` (what a battle unit is to do this turn), `UNIT_VIEW_` (what a unit view shows), `WEAPON_` and `QUALITY_` (what a unit's weapons are made of), `MUTATION_`, `ATTACK_`, `MELEE_ATTACK`, `MOVE_TYPE_`, `MOVE_ICON_`, `ICON_` and `STAT_ICON_`, `PLANAR_TRAVEL_`, `DISBANDED_` (why), `REMOVE_` (how), `OFFER_` (of a hero or mercenaries), `PICKS_` (the kinds of abilities a hero may get), `SUMMONED_`.
+Constants: `UNIT_` (unit types, a hero's `UNIT_HERO_`), `RACE_`, `LEVEL_`, `ABILITY_` (unit abilities), `HERO_` (hero abilities), `ORDER_`, `SPECIAL_ACTION_` (the main screen's special button), `BATTLE_` (a battle unit's status), `RANGED_` (ranged attack types), `MISSILE_` (their missiles' pictures), `ACTION_` (what a battle unit is to do this turn), `UNIT_VIEW_` (what a unit view shows), `WEAPON_` and `QUALITY_` (what a unit's weapons are made of), `MUTATION_`, `ATTACK_`, `MELEE_ATTACK`, `MOVE_TYPE_`, `MOVE_ICON_`, `ICON_` and `STAT_ICON_`, `PLANAR_TRAVEL_`, `DISBANDED_` (why), `REMOVE_` (how), `OFFER_` (of a hero or mercenaries), `PICKS_` (the kinds of abilities a hero may get), `SUMMONED_`, `MOVE_COST_` (the kinds of movement each square's cost is kept for), `AI_GROUP_` (what a computer wizard's group holds).
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -572,7 +572,7 @@ Heroes. The game names a hero's unit type for its kind and gives it a name from 
 
 ## Spells
 
-Constants: `REALM_`, `RARITY_`, `SPELL_`, `SPELL_TYPE_` (how a spell acts), `ENCHANTMENT_` (on a unit; `ENCHANTMENT_BIT_` its bit number), `CITY_SPELL_`, `GLOBAL_` (a wizard's enchantments), `TARGET_` (what an overland spell is cast at), `SPELL_AIM_` (what a combat spell is aimed at), `SPELL_STATUS_` (whether a wizard knows it), `SPELL_GROUP_` and `AI_SPELL_KIND_` (how the computer wizards sort spells), `COMBAT_WIDE_`, `GLOW_` (realms in the glow colors' order), `SECTION_` (of the spell book), `ELIGIBILITY_` (where a spell may be cast), `SPELLS_`, `SPELL_BOOK_`, `CAST_` (what came of casting), `CHAOS_EFFECT_`, `CONFUSED_`, `AI_PICK_` (the spells the computer picks among).
+Constants: `REALM_`, `RARITY_`, `SPELL_`, `SPELL_TYPE_` (how a spell acts), `ENCHANTMENT_` (on a unit; `ENCHANTMENT_BIT_` its bit number), `CITY_SPELL_`, `GLOBAL_` (a wizard's enchantments), `TARGET_` (what an overland spell is cast at), `SPELL_AIM_` (what a combat spell is aimed at), `SPELL_STATUS_` (whether a wizard knows it), `SPELL_GROUP_` and `AI_SPELL_KIND_` (how the computer wizards sort spells), `COMBAT_WIDE_`, `GLOW_` (realms in the glow colors' order), `SECTION_` (of the spell book), `ELIGIBILITY_` (where a spell may be cast), `SPELLS_`, `SPELL_BOOK_`, `CAST_` (what came of casting), `CHAOS_EFFECT_`, `CONFUSED_`, `COMBAT_SPELL_` (a spell on a battle unit for the battle) and `SPELL_PICTURE_` (its picture over the unit), `WALL_SPELL_`, `PAGE_TURN_`, `AI_PICK_` (the spells the computer picks among).
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -917,7 +917,7 @@ Item powers that are not a bonus to Attack, Defense, To Hit, Movement, Resistanc
 
 ## Combat
 
-Constants: `COMBAT_TARGET_` (what is attacked), `COMBAT_SITE_` (where), `COMBAT_TERRAIN_` (the place, for the rules), `BATTLEFIELD_` (the land its map is made of), `COMBAT_SQUARE_` (a square of that map), `STRUCTURE_` (what stands on the battlefield), `WALL_SECTION_`, `WALL_RISE_` (the wall a spell raises), `AROUND_` (the overland squares around the battle's), `MOVE_KIND_`, `COMBAT_MAP_`, `CITY_GATE_`, `COMBAT_EFFECT_`, `COMBAT_REPORT_`, `DAMAGE_`, `FACING_`, `HIDDEN_`, `GRID_` (squares a unit can reach).
+Constants: `COMBAT_TARGET_` (what is attacked), `COMBAT_SITE_` (where), `COMBAT_TERRAIN_` (the place, for the rules), `BATTLEFIELD_` (the land its map is made of), `COMBAT_SQUARE_` (a square of that map), `STRUCTURE_` (what stands on the battlefield), `WALL_SECTION_`, `WALL_RISE_` (the wall a spell raises), `AROUND_` (the overland squares around the battle's), `MOVE_KIND_`, `COMBAT_MAP_`, `CITY_GATE_`, `COMBAT_EFFECT_`, `COMBAT_REPORT_`, `DAMAGE_`, `FACING_`, `HIDDEN_`, `GRID_` (squares a unit can reach), `COMBAT_HOUSES_` (a city's kind of houses), `PICTURE_EFFECT_` (what is done to a unit's picture), `MELEE_ANIMATION_`, `IMMUNE_`, `AI_WALLS_` (a city's walls, to the computer's units).
 
 | Term | Identifier | Note |
 |---|---|---|
@@ -1006,7 +1006,7 @@ Constants: `DIFFICULTY_`, `LAND_`, `MAGIC_`; making a new game `NEW_GAME_`, `WIZ
 
 ## Engine
 
-Constants: `SCREEN_`, `TRANSITION_`, `GAME_KEY_`, `CURSOR_`, `HELP_` (HLPENTRY.LBX entries), `MUSIC_` (MUSIC.LBX), `SOUND_` (SOUNDFX.LBX), `TEXT_` (MESSAGE.LBX records; also the codes in a text), `PIC_`, `BMP_`, `FONT_` and `FONTS_` (offsets in a picture, a bitmap and the fonts), `COLOR_SET_`, `CONTROL_` (kinds of control), `CLICK_`, `INPUT_`, `ALIGN_`, `DRAW_`, `RECTANGLE_`, `NOTICE_`; for the sound setup `CARD_`, `DRIVER_`, `BLASTER_`. Counts begin `NUM_`, limits `MAX_`.
+Constants: `SCREEN_`, `TRANSITION_`, `GAME_KEY_`, `CURSOR_`, `HELP_` (HLPENTRY.LBX entries), `MUSIC_` (MUSIC.LBX), `SOUND_` (SOUNDFX.LBX), `TEXT_` (MESSAGE.LBX records; also the codes in a text), `PIC_`, `BMP_`, `FONT_` and `FONTS_` (offsets in a picture, a bitmap and the fonts), `COLOR_SET_`, `CONTROL_` (kinds of control), `CLICK_`, `INPUT_`, `ALIGN_`, `DRAW_`, `RECTANGLE_`, `NOTICE_`; for memory and LBX files `LOAD_`, `ENTRY_`, `SPACE_`, `LBX_ERROR_` and `MEMORY_ERROR_`; for the sound setup `PLAY_`, `CARD_`, `DRIVER_`, `BLASTER_`. Counts begin `NUM_`, limits `MAX_`.
 
 Simtex's own words for its engine, from the game's messages.
 

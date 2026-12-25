@@ -78,7 +78,7 @@ void far Init_EMM(void)
     }
 }
 
-/* Loads LBX file name into EMM under a handle that is not reserved (kind 0), via Load_LBX_File_To_EMM. */
+/* Loads LBX file name into EMM under a handle that is not reserved, via Load_LBX_File_To_EMM. */
 void far Unused_Load_LBX_To_EMM(char *name)
 {
     Load_LBX_File_To_EMM(name, 0);

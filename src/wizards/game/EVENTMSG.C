@@ -39,7 +39,7 @@ int far Show_Random_Event(void)
             music_track = MUSIC_GOOD_EVENT;
         else
             music_track = MUSIC_BAD_EVENT;
-        /* the human player is wizard 0; a Good Moon is bad news to a Death wizard */
+        /* a Good Moon is bad news to a Death wizard */
         if (event_type == EVENT_GOOD_MOON && wizard_records[PLAYER_HUMAN].spell_books[REALM_DEATH] > 0)
             music_track = MUSIC_BAD_EVENT;
         /* and a Bad Moon to a Life wizard */
@@ -229,7 +229,7 @@ int far Pick_Event_Wizard(int good_event)
 /*
  * Picks a city of player for a random event to strike, searching from a random one and skipping
  * cities whose race has more than 10% unrest under the capital's race. Returns -1 if none.
- * For player 5, the neutrals, the capital race is read from their record after wizard_records.
+ * For the neutrals the capital race is read from their record after wizard_records.
  */
 int far Pick_Event_City(int player)
 {

@@ -144,7 +144,8 @@ void far Count_Spell_Book_Groups(void)
 
 /* Builds the human wizard's overland spell book: its research per realm, mana income and casting_limit,
    and the pages of the List_Wizard_Spells list of mode, spells_per_page to a page: the casting book
-   (mode 0, 6 to a page), or the Apprentice and research book (mode 2, 4 to a page), which ends with the
+   (SPELLS_OVERLAND, SPELLS_PER_PAGE), or the Apprentice and research book (SPELLS_ALL, SPELLS_PER_RESEARCH_PAGE),
+   which ends with the
    "Research" and "Spells" pages of the research candidates. */
 void far Build_Overland_Spell_Book(int mode, int spells_per_page)
 {

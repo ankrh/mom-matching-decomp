@@ -737,7 +737,7 @@ void far Move_Unit_Nearby_Or_Disband(int unit)
 }
 
 /* Makes room in a group grown past 9 units by a unit that has just arrived: the unit of least
-   upkeep and level there is moved off or lost (Move_Unit_Nearby_Or_Disband), a neutral one (owner 5) removed.
+   upkeep and level there is moved off or lost (Move_Unit_Nearby_Or_Disband), a neutral one removed.
    Changed in CP 1.60 (W149FEAT): the unit pushed out of an overfull stack is, for the human player,
    the unit just added, and for the computer players the one with the lowest cost/16 + level,
    instead of the lowest upkeep + level. */
