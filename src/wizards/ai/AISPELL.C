@@ -2240,6 +2240,9 @@ void far AI_Cancel_Harmful_Enchantments(int player)
         || wizard_records[player].secondary_realm == REALM_DEATH))
         wizard_records[player].enchantments[GLOBAL_LIFE_FORCE] = 0;
     if (wizard_records[player].mana == 0) {
+        /* BUG: a computer wizard's Time Stop can go on after it is cancelled here, when the wizard
+           turns gold into mana next. time_stop_player is not cleared, so time stays stopped until
+           that mana runs out too. Fixed in CP 1.60 (W237AI). */
         /* one statement each, not a loop: the code clears the 24 one by one */
         wizard_records[player].enchantments[GLOBAL_ETERNAL_NIGHT] = 0;
         wizard_records[player].enchantments[GLOBAL_EVIL_OMENS] = 0;

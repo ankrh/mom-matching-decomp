@@ -2185,14 +2185,17 @@ int far AI_Order_Meld(int unit, int group, int slot)
     ai_group_units[group][slot] = -1;
 }
 
-/* Orders the unit to purify its square for up to 20 turns (ORDER_PURIFY, counted in dest_x) and takes
-   it out of its AI group slot.
+/* Orders the unit to purify its square (ORDER_PURIFY, its turns counted in dest_x) and takes it out of
+   its AI group slot.
    Changed in CP 1.60 (W473FEAT): it accepts a unit index up to 2000 instead of 1000. */
 int far AI_Order_Purify(int unit, int group, int slot)
 {
     if (unit < 0 || unit >= MAX_UNITS)
         return 0;
     unit_list[unit].order = ORDER_PURIFY;
+    /* BUG: a computer wizard's unit ends a square's Corruption in the turn it begins to purify it,
+       where a human's takes five. dest_x is set as if it counted down from 20 turns, but
+       Advance_Purify_Orders counts it up and is done at 4. */
     unit_list[unit].dest_x = 20;
     ai_group_units[group][slot] = -1;
 }

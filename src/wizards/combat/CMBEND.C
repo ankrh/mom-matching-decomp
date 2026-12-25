@@ -355,7 +355,7 @@ void far Settle_Combat_Results(int winner, int *num_items, int *items, int outco
                 battle_units[i].status = BATTLE_DEAD;
             } else if (guard2_free == 1) {
                 lair_sites[combat_target_idx].guard2_unit_type = unit_list[battle_units[i].unit_idx].unit_type;
-                lair_sites[combat_target_idx].guard2_count += 17;
+                lair_sites[combat_target_idx].guard2_count += 0x11;  /* one left, one at the start */
                 battle_units[i].status = BATTLE_DEAD;
                 guard2_free = 0;
             } else {
@@ -421,7 +421,8 @@ void far Settle_Combat_Results(int winner, int *num_items, int *items, int outco
             }
             Remove_Unit(battle_units[i].unit_idx,
                       battle_units[i].status == BATTLE_GONE ||
-                      (unit_list[battle_units[i].unit_idx].mutations & MUTATION_UNDEAD) ? 2 : 0);
+                      (unit_list[battle_units[i].unit_idx].mutations & MUTATION_UNDEAD) ?
+                      REMOVE_FOR_GOOD : REMOVE_KILLED);
         } else {
             /* a survivor keeps its damage, less the hit points its combat enchantments gave */
             if (battle_units[i].front_figure_damage < 0) {
