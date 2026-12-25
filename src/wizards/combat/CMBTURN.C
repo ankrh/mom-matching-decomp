@@ -114,10 +114,7 @@ void far End_Combat_Turn(void)
 /* After a combat that winner won, settles the units that fled it (BATTLE_FLED): the winner's
    go to (attack_from_x, attack_from_y); the loser's each may be lost, and survive at home if the loser
    attacked, else scatter to the squares around the combat; then puts the losses into message_buffer.
-   Returns 0, also if none fled; after a fleeing defender it returns nothing (no return there).
-   Changed in CP 1.60 (W369FIX): a unit counts as able to stay at sea by every way to cross water
-   (flight, water or wind walking, non-corporeality, by ability, enchantment or item), not only its
-   own flight, so a non-corporeal unit can flee there too. */
+   Returns 0, also if none fled; after a fleeing defender it returns nothing (no return there). */
 int far Resolve_Fleeing_Units(int winner)
 {
     int num_attacker_fleeing, num_defender_fleeing, y, first_x, first_y, size, x, unit, num_lost,
@@ -184,6 +181,10 @@ int far Resolve_Fleeing_Units(int winner)
         }
         if (Square_Is_Sailable(combat_x, combat_y, combat_plane) == 1) {
             /* over water only those that cross it, or ride the surviving ships, get away */
+            /* BUG: a non-corporeal unit, such as one under Wraith Form, that flees an attack at sea is
+               always lost if no ship gets away with it, though it walks on water. Neither test below,
+               with ships or without, looks for Unit_Is_Non_Corporeal.
+               Fixed in CP 1.60 (W369FIX). */
             capacity = 0;
             for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == BATTLE_ACTIVE && battle_units[i].owner == loser
@@ -337,10 +338,7 @@ int far Find_Owned_City_At(int x, int y, int plane, int owner)
    many as the group there has room for, setting their status to 0. On water without Wind Walking
    only those that can cross water go, and the rest as far as their ships carry them. 0, moving
    none, if another player's units or a full group stand there, it is a tower, or it is land and a
-   ship is among them; else 1.
-   Changed in CP 1.60 (W369FIX): a fleeing unit counts as crossing water by every way to do it
-   (flight, water or wind walking, non-corporeality, by ability, enchantment or item), not only its
-   own flight. */
+   ship is among them; else 1. */
 int far Move_Fleeing_Units_To_Square(int x, int y, int plane, int player_idx)
 {
     int num_units, move_all, found, capacity, num_carried;
@@ -396,6 +394,10 @@ int far Move_Fleeing_Units_To_Square(int x, int y, int plane, int player_idx)
             for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == BATTLE_FLED && battle_units[i].owner == player_idx) {
                     unit = battle_units[i].unit_idx;
+                    /* BUG: a non-corporeal defender, such as a unit under Wraith Form, cannot flee onto
+                       water without a ship to carry it, and is lost if there is no land beside the
+                       combat to flee to, though it walks on water. Unit_Is_Non_Corporeal is not tested.
+                       Fixed in CP 1.60 (W369FIX). */
                     if (Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1 || Items_Give_Flight(unit) == 1
                         || Items_Give_Water_Walking(unit) == 1) {
                         if (Move_Unit_If_Room(x, y, plane, unit, num_units) == 1) {

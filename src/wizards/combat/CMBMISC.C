@@ -289,6 +289,10 @@ int far Rate_Combat_Odds(int player)
     if (enemy_rating == 0 || enemy_attack == 0) {
         return 5;
     }
+    /* BUG: the computer misjudges a fight against, or with, a very strong army: it takes an enemy
+       with four Great Drakes, more than twice as strong as its own units, for an even match. The
+       ratings are ints: a Great Drake's is 4280, so eight of them pass 32767 and count as a
+       negative rating, and already enemy_rating * 2 does from 16384 and own_rating * 3 from 10923. */
     if (enemy_rating / own_rating > 3) {
         odds = 0;
     } else if (enemy_rating / own_rating > 2) {
