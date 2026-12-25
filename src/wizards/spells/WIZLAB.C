@@ -784,8 +784,8 @@ int far Choose_Research_Spell(void)
     Set_Redraw_Routine(Draw_Spell_Book_Screen, 2);
     Clear_Controls();
     for (i = 0; i < NUM_RESEARCH_CHOICES; i++) {
-        x = i / 4 * 147 + 25;
-        y = i % 4 * 37 + 25;
+        x = i / SPELLS_PER_RESEARCH_PAGE * 147 + 25;
+        y = i % SPELLS_PER_RESEARCH_PAGE * 37 + 25;
         choice_areas[i] = Add_Click_Area(x, y, x + 110, y + 33, "", -1);
     }
     screen_transition = TRANSITION_DISSOLVE;

@@ -176,6 +176,9 @@ void far Settle_Combat_Results(int winner, int *num_items, int *items, int outco
             unit_list[battle_units[i].unit_idx].x = combat_x;
             unit_list[battle_units[i].unit_idx].y = combat_y;
             unit_list[battle_units[i].unit_idx].plane = combat_plane;
+            /* BUG: Zombies raised from units of fewer hit points a figure than theirs rise wounded, by the
+               difference. battle_units[i].hit_points still holds the slain unit's, and the survivors' loop
+               below takes how far it falls short of the Zombies' for damage to their front figure. */
             battle_units[i].figures = unit_types[UNIT_ZOMBIES].figures;
             battle_units[i].max_figures = unit_types[UNIT_ZOMBIES].figures;
             battle_units[i].front_figure_damage = 0;

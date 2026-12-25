@@ -285,6 +285,10 @@ int far Run_Combat(int attacker, int defender, int *attacker_units, int num_atta
                 battle_units[active_battle_unit].moves = 0;
                 battle_units[active_battle_unit].action = ACTION_DONE;
                 /* a unit Confusion turned to this side for the turn goes back when it is done */
+                /* BUG: the human wins at once when the enemy's last unit in play, turned by Confusion to the
+                   human's side for the turn, has used up its moves. It gets its owner back, but its confusion
+                   stays CONFUSED_CHANGES_SIDE, so Check_Combat_End counts it for the human and finds the
+                   enemy with no units; Settle_Combat_Results then slays it. */
                 if ((battle_units[active_battle_unit].combat_spells & COMBAT_SPELL_CONFUSION)
                     && battle_units[active_battle_unit].confusion == CONFUSED_CHANGES_SIDE) {
                     if (battle_units[active_battle_unit].owner == combat_attacker) {

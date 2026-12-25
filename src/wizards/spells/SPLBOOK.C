@@ -217,15 +217,15 @@ void far Build_Overland_Spell_Book(int mode, int spells_per_page)
             else
                 j++;
         }
-        Add_Spell_Book_Pages(4 - j, SECTION_ANY, "Research", spells_per_page);
+        Add_Spell_Book_Pages(SPELLS_PER_RESEARCH_PAGE - j, SECTION_ANY, "Research", spells_per_page);
         j = 0;
         for (i = 0; i < SPELLS_PER_RESEARCH_PAGE; i++) {
-            if (wizard_records[PLAYER_HUMAN].research_spells[i + 4] > SPELL_NONE)
-                spell_list[i - j] = wizard_records[PLAYER_HUMAN].research_spells[i + 4];
+            if (wizard_records[PLAYER_HUMAN].research_spells[i + SPELLS_PER_RESEARCH_PAGE] > SPELL_NONE)
+                spell_list[i - j] = wizard_records[PLAYER_HUMAN].research_spells[i + SPELLS_PER_RESEARCH_PAGE];
             else
                 j++;
         }
-        Add_Spell_Book_Pages(4 - j, SECTION_ANY, "Spells", spells_per_page);
+        Add_Spell_Book_Pages(SPELLS_PER_RESEARCH_PAGE - j, SECTION_ANY, "Spells", spells_per_page);
     }
 }
 
@@ -493,7 +493,7 @@ void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, in
     int j;
     char colors[5];
     int spell;      /* negative: not yet known */
-    int cost;       /* 0x56CE: cast from the hero's item */
+    int cost;       /* COST_ITEM_SPELL: cast from the hero's item */
     int casts;      /* casts the mana allows, one bar segment each */
     int width;      /* also the mana a wizard may spend */
     char cost_text[10];

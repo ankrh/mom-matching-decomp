@@ -507,9 +507,9 @@ int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, in
         }
     }
     if (winner == PLAYER_HUMAN) {
-        last_hit = 6;
+        last_hit = COMBAT_REPORT_WON_2;
     } else {
-        last_hit = 7;
+        last_hit = COMBAT_REPORT_LOST_2;
     }
     Settle_Combat_Results(winner, num_items, items, last_hit);
     if (winner == combat_attacker) {

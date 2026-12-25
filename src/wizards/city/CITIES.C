@@ -311,10 +311,10 @@ int far Draw_Hovered_Building_Label(int control, int left, int owner)
                 Append_Possessive(buf);
                 Draw_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y - 4, buf);
                 Draw_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y + 3,
-                    city_size_names[city_view_areas[i].building - 94]);
+                    city_size_names[city_view_areas[i].building - (FEATURE_SUMMONING_CIRCLE - NUM_CITY_SIZES)]);
             } else {
                 Draw_String_Centered(city_view_areas[i].label_x + 1, city_view_areas[i].label_y,
-                    city_size_names[city_view_areas[i].building - 94]);
+                    city_size_names[city_view_areas[i].building - (FEATURE_SUMMONING_CIRCLE - NUM_CITY_SIZES)]);
             }
         } else if (city_list[cur_city].buildings[city_view_areas[i].building] == SOLD) {
             if (city_view_areas[i].label_x <= inner_left || city_view_areas[i].label_x > inner_right) {

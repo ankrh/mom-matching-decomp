@@ -207,9 +207,9 @@ int far Wizard_Research_Cost(int wizard, int spell)
 
     if (realm != REALM_ARCANE && wizard_records[wizard].spell_books[realm] == 0)
         return -1;
-    if (realm != REALM_ARCANE && wizard_records[wizard].spell_books[realm] == 1 && index > 19)
+    if (realm != REALM_ARCANE && wizard_records[wizard].spell_books[realm] == 1 && index > 2 * SPELLS_PER_RARITY - 1)
         return -1;
-    if (realm != REALM_ARCANE && wizard_records[wizard].spell_books[realm] == 2 && index > 29)
+    if (realm != REALM_ARCANE && wizard_records[wizard].spell_books[realm] == 2 && index > 3 * SPELLS_PER_RARITY - 1)
         return -1;
     if (wizard_records[wizard].spell_status[realm][index] == SPELL_STATUS_KNOWN)
         return 0;

@@ -218,7 +218,7 @@ void far Load_Combat_Additional_Power(void)
  * Draws the combat spell book of caster dissolve_mask_picture with the Additional Power slider over spell slot
  * spell_screen_subject: sets spell_strength to the spell's cost plus the extra power picked (up to
  * max_additional_power) and wizard_records[PLAYER_HUMAN].casting_cost_left to it, less the wizard's spell
- * cost reduction only when the wizard casts (dissolve_mask_picture over 0x13, past the battle units).
+ * cost reduction only when the wizard casts (dissolve_mask_picture CASTER_WIZARD or more, past the battle units).
  */
 void far Draw_Combat_Additional_Power(void)
 {
@@ -252,7 +252,7 @@ void far Draw_Combat_Additional_Power(void)
     Draw_String(x + 4, y + 8, "Additional Power:");
     Draw_String_Right(x + 144, y + 8, power_text);
     spell_strength += spell_data[cur_spell].cost;
-    if (dissolve_mask_picture > 0x13) {
+    if (dissolve_mask_picture > CASTER_WIZARD - 1) {
         wizard_records[PLAYER_HUMAN].casting_cost_left = spell_strength
             - (long)spell_strength * Spell_Cost_Reduction(PLAYER_HUMAN, cur_spell) / 100;
     } else {
@@ -393,7 +393,7 @@ void far Load_Disjunction_Screen(int spell)
     for (i = 0; i < num_players; i++) {
         num_wizard_enchantments[i] = 0;
     }
-    for (i = 0; i < 144; i++) {
+    for (i = 0; i < NUM_PLAYERS * NUM_GLOBAL_ENCHANTMENTS; i++) {
         active_enchantment_spells[i] = -1;
     }
     List_Active_Enchantments();

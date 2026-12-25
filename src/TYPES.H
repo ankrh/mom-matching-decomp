@@ -2294,6 +2294,7 @@ struct Ai_Group {
 #define BUILDING_CITY_WALLS         35
 #define NUM_BUILDINGS               36
 /* What stands in the city view beside the buildings, numbered after them. */
+#define NUM_CITY_SIZES           6    /* outpost to capital, first in city_size_names; the features follow */
 #define FEATURE_SUMMONING_CIRCLE 100
 #define FEATURE_EARTH_GATE       101
 #define FEATURE_STREAM_OF_LIFE   102
@@ -3787,7 +3788,7 @@ struct Building_Type {
 };
 /* A clickable area of a building in the city view, edges included. */
 struct City_View_Area {
-    int building;  /* a BUILDING_ constant, or a FEATURE_ one, named by city_size_names[value - 94] */
+    int building;  /* a BUILDING_ constant, or a FEATURE_ one, named after the city sizes in city_size_names */
     int x1;
     int y1;
     int x2;

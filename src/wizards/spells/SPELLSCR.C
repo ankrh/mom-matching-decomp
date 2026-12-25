@@ -31,7 +31,7 @@ void far Load_Summoning_Screen(int unit_type, int player)
     int picture;
 
     if (unit_type < 0) {
-        palette = 15;   /* Arcane */
+        palette = RACE_ARCANE;
     } else {
         palette = unit_types[unit_type].race;
     }
@@ -217,7 +217,7 @@ void far Draw_City_Spell_View(void)
             Set_Text_Background_Color(8);
             if (city_view_areas[area].building >= FEATURE_SUMMONING_CIRCLE) {
                 Draw_String_Centered(city_view_areas[area].label_x, city_view_areas[area].label_y,
-                    city_size_names[city_view_areas[area].building - 94]);
+                    city_size_names[city_view_areas[area].building - (FEATURE_SUMMONING_CIRCLE - NUM_CITY_SIZES)]);
             } else if (city_list[spell_screen_subject].buildings[city_view_areas[area].building] == SOLD) {
                 Set_Font_Style_Outline(1, 2, 0, 0);
                 Set_Text_Background_Color(0xA6);
@@ -778,6 +778,10 @@ int far Run_Target_Wizard_Screen(int spell)
                 Play_Click_Sound();
                 target = slot + 1;
                 if (spell == SPELL_SPELL_BLAST) {
+                    /* BUG: the human player's Spell Blast costs more mana than the target has put into its spell
+                       when the target's books or retorts make the spell cheaper. casting_cost is the spell's
+                       full cost, while casting_cost_left starts at the reduced one, so the target's saving is
+                       paid for too. */
                     blast_cost = wizard_records[target].casting_cost - wizard_records[target].casting_cost_left;
                     if (blast_cost > wizard_records[PLAYER_HUMAN].mana) {
                         Load_LBX_Records_To_Buffer("message", 0, message_buffer, TEXT_BLAST_NO_MANA, 1,
