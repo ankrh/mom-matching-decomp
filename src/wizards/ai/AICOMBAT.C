@@ -250,7 +250,7 @@ void far AI_Carry_Out_Battle_Unit_Order(int unit, int front_x, int front_y)
     case ACTION_ITEM_SPELL:                  /* its hero's item spell */
     case ACTION_CAST:                  /* a caster's spell */
         cast_result = Cast_Combat_Spell(unit, combat_x, combat_y, combat_plane);
-        if (cast_result == 1) {
+        if (cast_result == CAST_NOTHING) {
             /* it cast nothing: it takes a target to fight instead, as for ACTION_SHOOT; having cast, it is
                out of moves */
             AI_Set_Battle_Unit_Target(unit, 1);

@@ -28,7 +28,7 @@ void far Set_Spell_Target_Cursor(void)
         x = Screen_To_Combat_Square_X(pointer_x, pointer_y);
         y = Screen_To_Combat_Square_Y(pointer_x, pointer_y);
         switch (combat_grid[y][x]) {
-        /* two empty-square cases, -2 out of reach and -1 in reach, each with its own
+        /* two empty-square cases, out of reach and in reach, each with its own
            copy of the code: the original's bytes have both */
         case GRID_OUT_OF_REACH:
             if (spell_target_mode < SPELL_AIM_ENEMY)
@@ -119,7 +119,7 @@ void far Draw_Combat_Spell_Target_Screen(void)
 }
 
 /* The human player aims a combat spell on the battlefield, warned of each target it may not
-   take; returns the target battle unit, NOT_A_UNIT for a square with no unit or 999 if cancelled, and
+   take; returns the target battle unit, NOT_A_UNIT for a square with no unit or TARGET_CANCELLED, and
    the square in *square_x, *square_y. */
 int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
 {
@@ -226,8 +226,14 @@ int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
                 }
                 /* BUG: Dispel Magic aimed at a vortex with no unit on its square also has the
                    stats of a battle unit before the start of battle_units recalculated, overwriting
-                   the memory there. unit is the square's combat_grid value, -1 or -2, not NOT_A_UNIT, and
+                   the memory there. unit is the square's combat_grid value, a GRID_ constant, not NOT_A_UNIT, and
                    Apply_Combat_Spell recalculates battle_units[unit] after the dispel */
+                /* BUG: while the attacking human's active unit has Wall Crusher, a spell for an enemy
+                   unit may be cast on a square of standing City Walls with no unit on it: its mana is
+                   spent on nothing, and stray memory is changed. Fill_Combat_Grid puts NOT_A_UNIT in
+                   combat_grid on those squares, which passes unit >= 0, so battle unit NOT_A_UNIT is
+                   tested here and struck by the spell, far past the 36 there are; the pointer
+                   (Set_Spell_Target_Cursor) goes by it too. */
                 unit = combat_grid[*square_y][*square_x];
                 if (unit >= 0) {
                     enchantments = unit_list[battle_units[unit].unit_idx].enchantments

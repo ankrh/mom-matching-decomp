@@ -40,7 +40,7 @@ int combat_turn; /* from 0; past 50 the attacker withdraws */
 int no_unit_can_move; /* 1: none of the human's units can move any more this turn */
 int combat_terrain; /* COMBAT_TERRAIN_ constants */
 struct Mouse_Region *combat_mouse_region;
-signed char *combat_grid[22]; /* [y][x]: battle unit on the square, -1 reachable, -2 not, NOT_A_UNIT a wall to attack */
+signed char *combat_grid[22]; /* [y][x]: battle unit on the square, NOT_A_UNIT a wall to attack, or a GRID_ constant */
 int figure_pictures[19];
 int combat_info_button;
 int combat_flee_button;

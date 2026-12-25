@@ -313,7 +313,7 @@ void far Battle_Unit_Move_Or_Attack(int unit, int x, int y)
     int ranged_kind;
     int target_x;
     int target_y;
-    int target;     /* a battle unit's index, NOT_A_UNIT a city wall, -1 a square it can reach */
+    int target;     /* a battle unit's index, NOT_A_UNIT a city wall, or a GRID_ constant */
 
     target = combat_grid[y][x];
     if (target == NOT_A_UNIT || (target >= 0 && battle_units[target].owner != battle_units[unit].owner &&
@@ -360,13 +360,14 @@ void far Battle_Unit_Move_Or_Attack(int unit, int x, int y)
                 }
             }
         }
-    } else if (target == -1 && battle_units[unit].moves > 0) {
+    } else if (target == GRID_REACHABLE && battle_units[unit].moves > 0) {
         Move_Battle_Unit(unit, x, y);
     }
 }
 
-/* Fills combat_grid for the active battle unit: the live battle units not hidden by Invisibility, -1 the
-   squares it can move to, NOT_A_UNIT the standing city walls a Wall Crusher attacker can attack, -2 the rest. */
+/* Fills combat_grid for the active battle unit: the live battle units not hidden by Invisibility,
+   GRID_REACHABLE the squares it can move to, NOT_A_UNIT the standing city walls a Wall Crusher attacker can
+   attack, GRID_OUT_OF_REACH the rest. */
 void far Fill_Combat_Grid(void)
 {
     int x;      /* also a battle unit's index */

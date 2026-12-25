@@ -832,12 +832,12 @@ void far Cast_Spell_As_Wizard_Or_Unit(int unit)
             result = Cast_Combat_Spell(unit, combat_x, combat_y, combat_plane);
             break;
         default:
-            result = 1;
+            result = CAST_NOTHING;
         }
     } else {
         result = Cast_Combat_Spell(unit, combat_x, combat_y, combat_plane);
     }
-    if (result == 0) {
+    if (result == CAST_IMPOSSIBLE) {
         Show_Combat_Cast_Warning(CAST_WARNING_NO_SPELL);
     }
     Draw_Combat_Background();

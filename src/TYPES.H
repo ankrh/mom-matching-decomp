@@ -2185,7 +2185,7 @@ struct Ai_Group {
 #define SPELL_SCREEN_SCROLL_LEFT  9
 #define SPELL_SCREEN_BOOK_RIGHT   10
 #define SPELL_SCREEN_BOOK_LEFT    11
-/* The rows of realm_glow_colors and realm_glow_colors, the realms in the order of their
+/* The rows of realm_glow_colors, the realms in the order of their
    names. */
 #define GLOW_NONE    (-1)
 #define GLOW_CHAOS   0

@@ -115,14 +115,14 @@ void far Apply_Picture_Effect(int effect)
 }
 
 /* Sets the battle unit's enchantment_outline to the realm_glow_colors row (a GLOW_ constant) of the first
-   of its unit enchantments, or Haste, in a fixed order; -1 if it has none or is invisible. */
+   of its unit enchantments, or Haste, in a fixed order; GLOW_NONE if it has none or is invisible. */
 void far Set_Enchantment_Outline(int unit)
 {
     unsigned long flags;
     int combat_spells;
     int outline;
 
-    outline = -1;
+    outline = GLOW_NONE;
     flags = battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
     combat_spells = battle_units[unit].combat_spells;
     /* Invisibility, as an enchantment or an ability, shows no outline */
@@ -132,69 +132,69 @@ void far Set_Enchantment_Outline(int unit)
     }
     if (flags != 0 || combat_spells != 0) {
         if ((flags & ENCHANTMENT_REGENERATION) != 0) {
-            outline = 3;
+            outline = GLOW_NATURE;
         } else if ((flags & ENCHANTMENT_RESIST_MAGIC) != 0) {
-            outline = 4;
+            outline = GLOW_SORCERY;
         } else if ((flags & ENCHANTMENT_RIGHTEOUSNESS) != 0) {
-            outline = 2;
+            outline = GLOW_LIFE;
         } else if ((flags & ENCHANTMENT_PLANAR_TRAVEL) != 0) {
-            outline = 2;
+            outline = GLOW_LIFE;
         } else if ((combat_spells & COMBAT_SPELL_HASTE) != 0) {
-            outline = 4;
+            outline = GLOW_SORCERY;
         } else if ((flags & ENCHANTMENT_BLACK_CHANNELS) != 0) {
-            outline = 1;
+            outline = GLOW_DEATH;
         } else if ((flags & ENCHANTMENT_LIONHEART) != 0) {
-            outline = 2;
+            outline = GLOW_LIFE;
         } else if ((flags & ENCHANTMENT_IRON_SKIN) != 0) {
-            outline = 3;
+            outline = GLOW_NATURE;
         } else if ((flags & ENCHANTMENT_MAGIC_IMMUNITY) != 0) {
-            outline = 4;
+            outline = GLOW_SORCERY;
         } else if ((flags & ENCHANTMENT_WIND_WALKING) != 0) {
-            outline = 4;
+            outline = GLOW_SORCERY;
         } else if ((flags & ENCHANTMENT_ELEMENTAL_ARMOR) != 0) {
-            outline = 3;
+            outline = GLOW_NATURE;
         } else if ((flags & ENCHANTMENT_TRUE_SIGHT) != 0) {
-            outline = 2;
+            outline = GLOW_LIFE;
         } else if ((flags & ENCHANTMENT_INVULNERABILITY) != 0) {
-            outline = 2;
+            outline = GLOW_LIFE;
         } else if ((flags & ENCHANTMENT_PATH_FINDING) != 0) {
-            outline = 3;
+            outline = GLOW_NATURE;
         } else if ((flags & ENCHANTMENT_FLIGHT) != 0) {
-            outline = 4;
+            outline = GLOW_SORCERY;
         } else if ((flags & ENCHANTMENT_ELDRITCH_WEAPON) != 0) {
-            outline = 0;
+            outline = GLOW_CHAOS;
         } else if ((flags & ENCHANTMENT_WRAITH_FORM) != 0) {
-            outline = 1;
+            outline = GLOW_DEATH;
         } else if ((flags & ENCHANTMENT_GIANT_STRENGTH) != 0) {
-            outline = 3;
+            outline = GLOW_NATURE;
         } else if ((flags & ENCHANTMENT_IMMOLATION) != 0) {
-            outline = 0;
+            outline = GLOW_CHAOS;
         } else if ((flags & ENCHANTMENT_GUARDIAN_WIND) != 0) {
-            outline = 4;
+            outline = GLOW_SORCERY;
         } else if ((flags & ENCHANTMENT_SPELL_LOCK) != 0) {
-            outline = 4;
+            outline = GLOW_SORCERY;
         } else if ((flags & ENCHANTMENT_HEROISM) != 0) {
-            outline = 2;
+            outline = GLOW_LIFE;
         } else if ((flags & ENCHANTMENT_BERSERK) != 0) {
-            outline = 1;
+            outline = GLOW_DEATH;
         } else if ((flags & ENCHANTMENT_HOLY_ARMOR) != 0) {
-            outline = 2;
+            outline = GLOW_LIFE;
         } else if ((flags & ENCHANTMENT_WATER_WALKING) != 0) {
-            outline = 3;
+            outline = GLOW_NATURE;
         } else if ((flags & ENCHANTMENT_ENDURANCE) != 0) {
-            outline = 2;
+            outline = GLOW_LIFE;
         } else if ((flags & ENCHANTMENT_CLOAK_OF_FEAR) != 0) {
-            outline = 1;
+            outline = GLOW_DEATH;
         } else if ((flags & ENCHANTMENT_STONE_SKIN) != 0) {
-            outline = 3;
+            outline = GLOW_NATURE;
         } else if ((flags & ENCHANTMENT_FLAME_BLADE) != 0) {
-            outline = 0;
+            outline = GLOW_CHAOS;
         } else if ((flags & ENCHANTMENT_BLESS) != 0) {
-            outline = 2;
+            outline = GLOW_LIFE;
         } else if ((flags & ENCHANTMENT_HOLY_WEAPON) != 0) {
-            outline = 2;
+            outline = GLOW_LIFE;
         } else if ((flags & ENCHANTMENT_RESIST_ELEMENTS) != 0) {
-            outline = 3;
+            outline = GLOW_NATURE;
         }
     }
     battle_units[unit].enchantment_outline = outline;

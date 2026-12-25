@@ -142,6 +142,8 @@ void far Run_City_View_Screen(void)
         if (input == city_spells_up_control) {
             Play_Click_Sound();
             first_shown_city_spell -= CITY_SPELL_ROWS;
+            /* BUG: with 12 city spells (any multiple of 6), the up arrow on the first page leaves the
+               list there instead of turning to the last, as on the outpost screen (OUTPOST.C). */
             if (first_shown_city_spell < 0) {
                 first_shown_city_spell = (num_city_spells / CITY_SPELL_ROWS) * CITY_SPELL_ROWS;
             }
@@ -742,7 +744,8 @@ void far Check_Producing_Buildings(int city)
 }
 
 /* Stops what the city is producing: for the human player, a production report says it "can no
-   longer produce" it (or, the 20 reports full, it turns to Housing); a computer player chooses anew (-4). */
+   longer produce" it (or, the 20 reports full, it turns to Housing); a computer player chooses
+   anew (PRODUCING_COMPUTER_CHOOSES). */
 void far Stop_Producing(int city)
 {
     if (city_list[city].owner == human_player) {
