@@ -576,7 +576,7 @@ restart:
         case DIFFICULTY_NORMAL: removals = Roll_Die(3); break;
         case DIFFICULTY_HARD: removals = Roll_Die(3) + Roll_Die(3); break;
         case DIFFICULTY_IMPOSSIBLE: removals = Roll_Die(5) + Roll_Die(5); break;
-        case 5: removals = Roll_Die(8) + Roll_Die(8); break;
+        case 5: removals = Roll_Die(8) + Roll_Die(8); break; /* harder than any difficulty there is */
         }
         retorts = &wizard_records[player].alchemy;
         for (j = 0; j < removals; j++) {

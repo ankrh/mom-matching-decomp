@@ -2360,7 +2360,8 @@ int far Unused_Add_Radio_Button(int x, int y, char *label, int picture, int *var
 }
 
 /* Adds a click area control over the rectangle (x1, y1)-(x2, y2), also picked by the key *key,
-   with HELP.LBX record help_entry (-1 for none). Returns its index. */
+   with HELP.LBX record help_entry (-1 for none). Returns its index. A key of "" is none; the screens
+   that pass -1 for it, here or to Add_Button, get the last byte of the data segment as the key. */
 int far Add_Click_Area(int x1, int y1, int x2, int y2, char *key, int help_entry)
 {
     control_table[control_count].x1 = x1;
