@@ -263,7 +263,7 @@ void far Place_Towers(void)
 void far Place_Fortresses_And_Capitals(void)
 {
     int k, unit_type;
-    int wizard, num_on_plane[2], plane, x, y, tries, blocked, player, min_fortress_distance,
+    int wizard, num_on_plane[NUM_PLANES], plane, x, y, tries, blocked, player, min_fortress_distance,
         min_site_distance, food_tries;
 
     /* num_on_plane is counted but never used */
@@ -328,6 +328,7 @@ again:
     if (tries >= 1000)
         goto restart;
     city_count = 0;
+    /* the capitals; cities 0 on are those of players 0 on */
     for (player = 0; player < num_players; player++) {
         if (player == PLAYER_HUMAN) {
             city_list[city_count].race = starting_race;

@@ -838,8 +838,8 @@ void far Set_Vortex_Move_Cursor(int vortex)
     combat_mouse_region->hotspot = 2;
     combat_mouse_region->x1 = 0;
     combat_mouse_region->y1 = 0;
-    combat_mouse_region->x2 = 319;
-    combat_mouse_region->y2 = 199;
+    combat_mouse_region->x2 = SCREEN_WIDTH - 1;
+    combat_mouse_region->y2 = SCREEN_HEIGHT - 1;
     Set_Mouse_Regions(1, combat_mouse_region);
 }
 

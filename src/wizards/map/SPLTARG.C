@@ -537,7 +537,8 @@ int far Set_Spell_Target_Square(int col, int row)
 }
 
 /* Gives each cell of the 12 by 10 map view a mouse region: the animated target cursor over a valid target
-   for spell_target_kind (a space must be explored, unless for Earth Lore), else cursor 3; cursor 1 outside. */
+   for spell_target_kind (a space must be explored, unless for Earth Lore), else CURSOR_NOT_ALLOWED; the
+   hand outside. */
 void far Set_Spell_Target_Mouse_Regions(void)
 {
     int col, row, square_x, square_y, left, top, right, bottom;
@@ -551,8 +552,8 @@ void far Set_Spell_Target_Mouse_Regions(void)
     spell_target_mouse_regions[0].hotspot = 0;
     spell_target_mouse_regions[0].x1 = 0;
     spell_target_mouse_regions[0].y1 = 0;
-    spell_target_mouse_regions[0].x2 = 319;
-    spell_target_mouse_regions[0].y2 = 199;
+    spell_target_mouse_regions[0].x2 = SCREEN_WIDTH - 1;
+    spell_target_mouse_regions[0].y2 = SCREEN_HEIGHT - 1;
     spell_target_cursor = spell_target_cursor_frame + CURSOR_SPELL_ANIMATION;
     region = 1;
     for (row = 0; row < MAP_VIEW_HEIGHT; row++) {
@@ -578,6 +579,7 @@ void far Set_Spell_Target_Mouse_Regions(void)
                 occupant = map_view_squares[row][col];
                 if (occupant != -1) {
                     occupant = abs(occupant);
+                    /* a stack outside a city, or a city with its garrison */
                     if (occupant < MAP_VIEW_CITY) {
                         switch (spell_target_kind) {
                         case TARGET_FRIENDLY_UNIT:

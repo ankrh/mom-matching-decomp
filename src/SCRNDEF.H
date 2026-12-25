@@ -225,7 +225,7 @@ char unused_flag_40_square_plane[5];
 int warning_sound;
 char unused_9416[4];
 int button_click_sound;
-int notice_realm_pictures[6];
+int notice_realm_pictures[NUM_REALMS];
 int combat_tile_pictures[55];  /* by combat_map tile, 0 .. 0x2F loaded */
 char far *square_visible_arcanus;  /* one bit per square, y * 60 + x: in sight of the human player */
 char far *square_visible_myrror;  /* one bit per square, y * 60 + x: in sight of the human player */

@@ -1040,8 +1040,8 @@ void far Get_Melee_Icon(int weapon_quality, int *icon)
 }
 
 /* Sets *icon to the stat_icon_pictures index of the Range icon for a unit's ranged_attack_type:
-   1 a magical attack (30-38), 6 rocks (10, 11) or bullets (21, 22), else 5 (arrows, 20); also
-   8 Thrown (100) and 7 Fire Breath, Lightning Breath or Stoning Gaze (101-103), which no caller passes. */
+   a magical attack, rocks or bullets, else a bow; also Thrown and Fire Breath, Lightning Breath or
+   Stoning Gaze, which no caller passes. */
 void far Get_Range_Icon(int ranged_attack_type, int *icon)
 {
     switch (ranged_attack_type) {

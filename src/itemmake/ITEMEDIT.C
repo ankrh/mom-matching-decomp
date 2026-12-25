@@ -30,7 +30,7 @@ char unused_I1F36[76];
 int warning_sound;
 char unused_9416[4];
 int button_click_sound;
-int notice_realm_pictures[6];   /* RESOURCE.LBX 51-55, picked by the player's most numerous spell books */
+int notice_realm_pictures[NUM_REALMS];   /* RESOURCE.LBX 51-55, picked by the player's most numerous spell books */
 int item_pictures[230];   /* by Item_Data picture; 116 loaded from ITEMS.LBX */
 struct Spell_Data far *spelldat_records;
 char far *premade_items_used;   /* [250]: 1 once that ITEMDATA.LBX item has been given out */
@@ -83,7 +83,7 @@ struct Mouse_Region standard_mouse_regions[4] = {
     {CURSOR_MOVE, 4, 0, 0, 319, 158}
 };
 char unused_bit_masks[6] = {1, 2, 4, 8, 16, 32};
-char *retort_names[18] = {"Alchemy", "Warlord", "Chaos Mastery", "Nature Mastery",
+char *retort_names[NUM_RETORTS] = {"Alchemy", "Warlord", "Chaos Mastery", "Nature Mastery",
     "Sorcery Mastery", "Infernal Power", "Divine Power", "Sage Master", "Channeler", "Myrran", "Archmage",
     "Mana Focusing", "Node Mastery", "Famous", "Runemaster", "Conjurer", "Charismatic", "Artificer"};
 int random_events_on = 1;

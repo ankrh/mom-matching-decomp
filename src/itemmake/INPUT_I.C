@@ -1701,6 +1701,7 @@ void far Edit_Text_Entry(int control)
     Draw_Text_Entry(control, buf);
     done = 0;
     while (key != GAME_KEY_ENTER && done == 0) {
+        /* blink the cursor until a key or a click */
         while (Key_Waiting() == 0 && done == 0) {
             if (recorder_mode == -1) polls_left--;
             if (polls_left == 0) break;
@@ -1776,10 +1777,12 @@ void far Edit_Text_Entry(int control)
             }
             if (typable == 1) {
                 edited = 1;
+                /* try the character at the end of the text, to see that it fits */
                 buf[len] = key;
                 buf[len + 1] = 0;
                 if (len < max_len && Get_String_Width(buf) <= width) {
                     buf[len] = 0;
+                    /* insert it at the cursor, or add it and step the cursor past it if one more would fit */
                     if (text_entry_cursor < len) {
                         for (i = len; i > text_entry_cursor; i--) buf[i] = buf[i - 1];
                         len++;
@@ -1861,6 +1864,7 @@ int far Edit_Text(int x, int y, int width, char *text, int max_len, int backgrou
     Draw_Text_Entry(control, buf);
     done = 0;
     while (key != GAME_KEY_ENTER && done == 0) {
+        /* blink the cursor until a key or a click */
         while (Key_Waiting() == 0 && done == 0) {
             if (recorder_mode == -1) polls_left--;
             if (polls_left == 0) break;
@@ -1936,10 +1940,12 @@ int far Edit_Text(int x, int y, int width, char *text, int max_len, int backgrou
             }
             if (typable == 1) {
                 edited = 1;
+                /* try the character at the end of the text, to see that it fits */
                 buf[len] = key;
                 buf[len + 1] = 0;
                 if (len < max_len && Get_String_Width(buf) <= width) {
                     buf[len] = 0;
+                    /* insert it at the cursor, or add it and step the cursor past it if one more would fit */
                     if (text_entry_cursor < len) {
                         for (i = len; i > text_entry_cursor; i--) buf[i] = buf[i - 1];
                         len++;
@@ -3612,6 +3618,7 @@ void far Set_Control_Highlight(int n, int highlighted)
         }
         break;
     case CONTROL_TOGGLE:
+        /* highlighted, a toggle shows the state it is not in */
         if (highlighted == 0 || *control_table[n].u.button.variable == 1) {
             Reset_Picture_Frame(control_table[n].u.button.picture);
             Draw_Picture(control_table[n].x1, control_table[n].y1, control_table[n].u.button.picture, 0);
@@ -3637,6 +3644,7 @@ void far Set_Control_Highlight(int n, int highlighted)
         }
         break;
     case CONTROL_LATCHING:
+        /* a latching button stays down once pressed */
         if (*control_table[n].u.button.variable == 0 && highlighted != 1) {
             Reset_Picture_Frame(control_table[n].u.button.picture);
             Draw_Picture(control_table[n].x1, control_table[n].y1, control_table[n].u.button.picture, 0);
@@ -3662,6 +3670,7 @@ void far Set_Control_Highlight(int n, int highlighted)
         }
         break;
     case CONTROL_RADIO:
+        /* the variable is set first, then the button drawn by it, as in Draw_Controls */
         if (highlighted == 0) {
             *control_table[n].u.button.variable = NO_CONTROL;
         } else {
@@ -3693,6 +3702,7 @@ void far Set_Control_Highlight(int n, int highlighted)
         }
         break;
     case CONTROL_LIST_ENTRY:
+        /* an entry that cannot be selected leaves the selection as it was */
         if (highlighted == 0) {
             *control_table[n].u.list_entry.selection = 0;
         } else if (control_table[n].enabled != 0) {

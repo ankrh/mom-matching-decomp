@@ -16,8 +16,8 @@ int palette_data_seg;
 int palette_buffer_seg;
 int clip_left = 0;
 int clip_top = 0;
-int clip_right = 319;
-int clip_bottom = 199;
+int clip_right = SCREEN_WIDTH - 1;
+int clip_bottom = SCREEN_HEIGHT - 1;
 
 /* At start-up, sets up EMM, the unchained 256-color screen, the fonts from font_file, the sound drivers (as
    Init_Sound_Drivers takes them) and the mouse or keyboard input (Init_Input's input_mode), then seeds the
@@ -116,9 +116,9 @@ void far Set_Window(int x1, int y1, int x2, int y2)
 void far Reset_Window(void)
 {
     clip_left = 0;
-    clip_right = 319;
+    clip_right = SCREEN_WIDTH - 1;
     clip_top = 0;
-    clip_bottom = 199;
+    clip_bottom = SCREEN_HEIGHT - 1;
 }
 
 /* Fills the rectangle from (x1, y1) to (x2, y2), inclusive, in color, clipped to the clip window.

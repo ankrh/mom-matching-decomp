@@ -145,7 +145,8 @@ void far AI_Send_Garrisons(int player, int plane, int landmass)
     char num_cities, num_nodes;
     int best_dist, dist, dest_x, dest_y, group_x, group_y, dest_room, to_node, unit, found, held,
         fortress_city, strong_race;
-    char cities[MAX_CITIES], city_room[MAX_CITIES], nodes[30], node_room[30];   /* room: units still wanted */
+    /* room: units still wanted */
+    char cities[MAX_CITIES], city_room[MAX_CITIES], nodes[NUM_NODES], node_room[NUM_NODES];
     int group, best;
 
     /* a held or staging landmass keeps fewer in its cities, more on its nodes */

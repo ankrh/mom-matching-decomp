@@ -249,7 +249,7 @@ int far AI_Pick_Spell_Kind(int player)
     int i;
 
     spell_status = wizard_records[player].spell_status[0] - 1;
-    for (i = 0; i <= 10; i++)
+    for (i = 0; i <= NUM_AI_SPELL_KINDS - 1; i++)
         kind_weights[i] = 0;
     if (game_turn < 50)
         kind_weights[AI_SPELL_KIND_NONE] = 50 - game_turn;  /* overwritten with 1 at the end */
@@ -353,7 +353,7 @@ int far AI_Pick_Spell_Kind(int player)
                 kind_weights[AI_SPELL_KIND_DISJUNCTION] += 2000;
             /* BUG: another wizard's Aura of Majesty counts twice toward a Disjunction, and Time Stop
                and Nature Awareness not at all. enchantments[GLOBAL_AURA_OF_MAJESTY] is tested again where
-               Time Stop (6) or Nature Awareness (7) was surely meant. */
+               Time Stop or Nature Awareness was surely meant. */
             if (wizard_records[i].enchantments[GLOBAL_AURA_OF_MAJESTY])
                 kind_weights[AI_SPELL_KIND_DISJUNCTION] += 25;
             if (wizard_records[i].enchantments[GLOBAL_NATURES_WRATH]
@@ -392,7 +392,7 @@ int far AI_Pick_Spell_Kind(int player)
                 kind_weights[AI_SPELL_KIND_DISJUNCTION] += 10;
             if (wizard_records[i].enchantments[GLOBAL_HOLY_ARMS])
                 kind_weights[AI_SPELL_KIND_DISJUNCTION] += 100;
-            if (wizard_records[i].enchantments[GLOBAL_PLANAR_SEAL] && (i == 0 || Roll_Die(5) == 1))
+            if (wizard_records[i].enchantments[GLOBAL_PLANAR_SEAL] && (i == PLAYER_HUMAN || Roll_Die(5) == 1))
                 kind_weights[AI_SPELL_KIND_DISJUNCTION] += 200;
             if (wizard_records[i].enchantments[GLOBAL_PLANAR_SEAL])
                 kind_weights[AI_SPELL_KIND_DISJUNCTION] += 25;
@@ -413,7 +413,7 @@ int far AI_Pick_Spell_Kind(int player)
                 hostile_weights[i] = 0;
             if (wizard_records[player].treaty[ai_hostile_wizards[i]] >= TREATY_WAR)
                 hostile_weights[i] += 50;
-            if (ai_hostile_wizards[i] == 0)
+            if (ai_hostile_wizards[i] == PLAYER_HUMAN)
                 hostile_weights[i] *= game_difficulty + 1;
         }
         wizard_records[player].target_wizard_idx = Pick_By_Weight(hostile_weights, ai_num_hostile_wizards);
@@ -445,6 +445,7 @@ int far AI_Pick_Spell_Kind(int player)
     }
     if (kind_weights[AI_SPELL_KIND_HOSTILE] < 0)
         kind_weights[AI_SPELL_KIND_HOSTILE] = 0;
+    /* city spells: the lesser ones weigh little until the human player has met it, the greater ones always much */
     if (ai_known_spell_groups[SPELL_GROUP_CITY_1] == 1 || ai_known_spell_groups[SPELL_GROUP_CITY_2] == 1) {
         if (wizard_records[PLAYER_HUMAN].contacted[player] == 1)
             kind_weights[AI_SPELL_KIND_CITY] = 50;
@@ -455,6 +456,7 @@ int far AI_Pick_Spell_Kind(int player)
         || ai_known_spell_groups[SPELL_GROUP_CHANGE_TERRAIN] == 1
         || ai_known_spell_groups[SPELL_GROUP_CITY_WARD] == 1)
         kind_weights[AI_SPELL_KIND_CITY] = 150;
+    /* unit spells: those of movement gain weight over the game, those of strength and protection lose it */
     if (ai_known_spell_groups[SPELL_GROUP_MOVEMENT_1] == 1 || ai_known_spell_groups[SPELL_GROUP_MOVEMENT_2] == 1
         || ai_known_spell_groups[SPELL_GROUP_MOVEMENT_3] == 1
         || ai_known_spell_groups[SPELL_GROUP_MOVEMENT_4] == 1) {
@@ -569,10 +571,12 @@ int far AI_Pick_Spell_Kind(int player)
         && wizard_records[player].enchantments[GLOBAL_PLANAR_SEAL] == 0
         && More_Myrror_Cities_Than_Human(player) == 1)
         kind_weights[AI_SPELL_KIND_ENCHANTMENT] += 50;
+    /* no enchantments with little mana left */
     if (wizard_records[player].mana < 200) {
         kind_weights[AI_SPELL_KIND_ENCHANTMENT] = 0;
         kind_weights[AI_SPELL_KIND_OPPOSING_ENCHANTMENT] = 0;
     }
+    /* moving the Summoning Circle, once its countdown has run out */
     if (spell_status[SPELL_SUMMONING_CIRCLE] == SPELL_STATUS_KNOWN && summoning_circle_countdown[player] < 0) {
         num_cities = 0;
         for (i = 0; i < city_count; i++)

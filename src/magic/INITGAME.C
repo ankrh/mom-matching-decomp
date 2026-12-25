@@ -7,7 +7,7 @@ int unused_M354A = 1;
 /* Changed in CP 1.60 (M002AI): the chances of each personality are spread more evenly within each
    realm. */
 /* [primary realm][personality]: draw weights for a computer wizard */
-int personality_weights[NUM_PERSONALITIES][NUM_PERSONALITIES] = {
+int personality_weights[NUM_REALMS][NUM_PERSONALITIES] = {
     {0, 1, 1, 1, 5, 2},
     {1, 2, 3, 1, 2, 1},
     {1, 2, 2, 5, 0, 0},
@@ -19,7 +19,7 @@ int personality_weights[NUM_PERSONALITIES][NUM_PERSONALITIES] = {
    (Sorcery), 2 (Life) and 1 (Death), and in Chaos a Militarist weighs 2 instead of 3 and a
    Theurgist 3 instead of 2. */
 /* [primary realm][objective]: draw weights for a computer wizard */
-int objective_weights[NUM_PERSONALITIES][NUM_OBJECTIVES] = {
+int objective_weights[NUM_REALMS][NUM_OBJECTIVES] = {
     {0, 2, 2, 4, 2},
     {0, 1, 4, 2, 3},
     {0, 3, 2, 2, 3},

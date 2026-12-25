@@ -2215,7 +2215,7 @@ void far Draw_Spell_Pick_Lists(void)
     char realm_colors[5];
     char realm_color;
     int unmarked_picks[10]; /* a copy of the rarity's picks, -1 for none or once marked */
-    char rarity_names[4][10] = { "Common", "Uncommon", "Rare", "Very Rare" };
+    char rarity_names[NUM_RARITIES][10] = { "Common", "Uncommon", "Rare", "Very Rare" };
     char realm_names[5][10] = { "Nature", "Sorcery", "Chaos", "Life", "Death" };
     char text[30];
     register int i;

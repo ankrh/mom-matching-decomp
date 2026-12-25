@@ -758,12 +758,12 @@ void far Load_Diplomacy_Screen(void)
     wizard_music_2 = Append_LBX_Entry_To_Space("MUSIC",
         wizard_records[diplomacy_wizard].portrait * 2 + MUSIC_WIZARD_ANGRY, world_data_space);
     unused_relation_level = (wizard_records[PLAYER_HUMAN].relations[diplomacy_wizard] + 100) / 20;
-    left_relation_images = Near_Allocate_First(NUM_RELATION_IMAGES * sizeof(int));
-    right_relation_images = Near_Allocate_Next(NUM_RELATION_IMAGES * sizeof(int));
+    left_relation_images = Near_Allocate_First(NUM_RELATION_LEVELS * sizeof(int));
+    right_relation_images = Near_Allocate_Next(NUM_RELATION_LEVELS * sizeof(int));
     diplomacy_background = Load_LBX_Entry_Into_Space("DIPLOMAC", 0, screen_space);
-    for (i = 0; i < NUM_RELATION_IMAGES; i++)
+    for (i = 0; i < NUM_RELATION_LEVELS; i++)
         left_relation_images[i] = Append_LBX_Entry_To_Space("DIPLOMAC", i + 2, screen_space);
-    for (i = 0; i < NUM_RELATION_IMAGES; i++)
+    for (i = 0; i < NUM_RELATION_LEVELS; i++)
         right_relation_images[i] = Append_LBX_Entry_To_Space("DIPLOMAC", i + 13, screen_space);
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0);
@@ -798,15 +798,15 @@ void far Load_Diplomacy_Pictures(void)
     unused_diplomacy_buffer = Near_Allocate_Next(20);
     war_target_list = Near_Allocate_Next(20);
     ally_list = Near_Allocate_Next(20);
-    left_relation_images = Near_Allocate_Next(NUM_RELATION_IMAGES * sizeof(int));
-    right_relation_images = Near_Allocate_Next(NUM_RELATION_IMAGES * sizeof(int));
+    left_relation_images = Near_Allocate_Next(NUM_RELATION_LEVELS * sizeof(int));
+    right_relation_images = Near_Allocate_Next(NUM_RELATION_LEVELS * sizeof(int));
     mood_portrait_picture = Load_LBX_Entry_Into_Space("MOODWIZ", wizard_records[diplomacy_wizard].portrait,
         screen_space);
     portrait_frame_picture = Append_LBX_Entry_To_Space("BACKGRND", 18, screen_space);
     portrait_appear_image = Append_LBX_Entry_To_Space("DIPLOMAC", appear_entry, screen_space);
-    for (i = 0; i < NUM_RELATION_IMAGES; i++)
+    for (i = 0; i < NUM_RELATION_LEVELS; i++)
         left_relation_images[i] = Append_LBX_Entry_To_Space("DIPLOMAC", i + 2, screen_space);
-    for (i = 0; i < NUM_RELATION_IMAGES; i++)
+    for (i = 0; i < NUM_RELATION_LEVELS; i++)
         right_relation_images[i] = Append_LBX_Entry_To_Space("DIPLOMAC", i + 13, screen_space);
 }
 

@@ -1416,7 +1416,7 @@ int far Disband_Cheap_Units(void)
     for (i = 0; i < unit_count; i++) {
         owner = unit_list[i].owner;
         type = unit_list[i].unit_type;
-        if (owner > 0 && owner < PLAYER_NEUTRAL && !(unit_types[type].abilities & ABILITY_CREATE_OUTPOST) &&
+        if (owner > PLAYER_HUMAN && owner < PLAYER_NEUTRAL && !(unit_types[type].abilities & ABILITY_CREATE_OUTPOST) &&
             !(unit_types[type].abilities & ABILITY_MELD_WITH_NODE) && unit_types[type].construction == 0 &&
             unit_types[type].transport_capacity == 0 && type > UNIT_TRIREME &&
             unit_types[type].cost < wizard_records[owner].average_unit_cost / 2 && in_garrison[i] == 0) {
@@ -1448,7 +1448,7 @@ void far Compute_Average_Unit_Costs(void)
     for (i = 0; i < unit_count; i++) {
         owner = unit_list[i].owner;
         type = unit_list[i].unit_type;
-        if (owner > 0 && owner < PLAYER_NEUTRAL && !(unit_types[type].abilities & ABILITY_CREATE_OUTPOST) &&
+        if (owner > PLAYER_HUMAN && owner < PLAYER_NEUTRAL && !(unit_types[type].abilities & ABILITY_CREATE_OUTPOST) &&
             !(unit_types[type].abilities & ABILITY_MELD_WITH_NODE) && unit_types[type].construction == 0 &&
             unit_types[type].transport_capacity == 0) {
             cost_sum[owner] += unit_types[type].cost;

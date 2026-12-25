@@ -7,7 +7,7 @@ int *mirror_book_pictures;    /* pictures, one per spell book, by realm */
 int mirror_top;     /* screen pixels */
 int mirror_left;     /* screen pixels */
 int mirror_num_books;
-/* 0-10 relations, Hate to Harmony, by (relations + 100) / 20; 11-15 by treaty + 11 */
+/* 0-10 relations, Hate to Harmony, by (relations + 100) / 20; from NUM_RELATION_LEVELS on by treaty */
 char *relation_treaty_names[16] ={"Hate", "Troubled", "Tense", "Restless", "Unease", "Neutral", "Relaxed",
     "Calm", "Peaceful", "Friendly", "Harmony", "No Treaty", "Wizard Pact", "Alliance", "War", "Final War"};
 
@@ -77,7 +77,7 @@ void far Draw_Mirror_Page(void)
     int unused;
     int books_left;
     int hero_unit;
-    signed char *retorts;   /* the wizard's 18 retort flags, Alchemy first */
+    signed char *retorts;   /* the wizard's retort flags, Alchemy first */
     int fame;
     char font_colors[6];
     int relation;
@@ -85,8 +85,8 @@ void far Draw_Mirror_Page(void)
     int width;
     int retorts_left;
     char space[4];
-    signed char retort_list[18];   /* the retorts the wizard has */
-    int retort_helps[18];          /* HELP entry of each retort */
+    signed char retort_list[NUM_RETORTS];   /* the retorts the wizard has */
+    int retort_helps[NUM_RETORTS];  /* HELP entry of each retort */
     register int count;
     register int x;
 
@@ -121,6 +121,8 @@ void far Draw_Mirror_Page(void)
     Set_Font_Colors(4, font_colors);
     Set_Font_Style_Shadow_Down(4, COLOR_SET_CUSTOM, 0, 0);
     Draw_String_Centered(mirror_left + 114, mirror_top + 11, wizard_records[mirror_wizard].name);
+    /* the help areas: 7 the Fame, 8 to 13 the retorts, 14 to 17 another wizard's relations, treaty, personality and
+       objective */
     help_regions[14].help_entry = HELP_NONE;
     help_regions[15].help_entry = HELP_NONE;
     help_regions[16].help_entry = HELP_NONE;
@@ -139,7 +141,8 @@ void far Draw_Mirror_Page(void)
         help_regions[14].y2 = mirror_top + 32;
         strcpy(text_buf, "Treaties:");
         strcat(text_buf, space);
-        strcat(text_buf, relation_treaty_names[wizard_records[mirror_wizard].treaty[human_player] + 11]);
+        strcat(text_buf, relation_treaty_names[wizard_records[mirror_wizard].treaty[human_player] +
+            NUM_RELATION_LEVELS]);
         Draw_String(mirror_left + 59, mirror_top + 33, text_buf);
         help_regions[15].help_entry = HELP_NONE;
         if (wizard_records[mirror_wizard].treaty[human_player] == TREATY_WIZARD_PACT)

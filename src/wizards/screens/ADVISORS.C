@@ -26,6 +26,7 @@ void far Run_Advisor(int advisor)
 
     strcpy(key, " (F");
     if (advisor == ADVISOR_ASK) {
+        /* each line: the advisor, a tab to pixel 81 (\035 and Q) and its function key */
         strcpy(names[ADVISOR_SURVEYOR], "Surveyor");
         strcat(names[ADVISOR_SURVEYOR], "\035Q");
         strcat(names[ADVISOR_SURVEYOR], key);

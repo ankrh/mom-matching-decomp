@@ -9,7 +9,7 @@ int option_off_marks[3];
 int option_on_marks[3];
 int *settings_options;
 int save_game_button_disabled;
-int saved_game_slots[8]; /* slot index of each SAVEn.GAM found, -1 after the last */
+int saved_game_slots[NUM_SAVE_SLOTS]; /* slot index of each SAVEn.GAM found, -1 after the last */
 int save_game_control;
 int quit_game_control;
 int ok_control;

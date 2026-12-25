@@ -428,7 +428,7 @@ struct Preset_Wizard {
 #define NUM_FACINGS      8
 #define NUM_MISSILE_PICTURES 15 /* rows of missile_pictures */
 #define NUM_COMBAT_STAT_ICONS 18
-#define NUM_RELATION_IMAGES 11 /* of a wizard, from hatred to harmony, on the diplomacy screen */
+#define NUM_RELATION_LEVELS 11 /* of relations, Hate to Harmony, each with its name and pictures */
 #define MAX_MENU_OPTIONS 7    /* on the diplomacy screen */
 #define NUM_SETTINGS_OPTIONS 18 /* the on and off ones in one run of the settings */
 #define MAX_CASTABLE_SPELLS 92 /* in a computer wizard\'s list of combat spells */

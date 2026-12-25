@@ -20,8 +20,8 @@ int far Autosave_Every_Fourth_Turn(void)
     wait_region.hotspot = 0;
     wait_region.x1 = 0;
     wait_region.y1 = 0;
-    wait_region.x2 = 319;
-    wait_region.y2 = 199;
+    wait_region.x2 = SCREEN_WIDTH - 1;
+    wait_region.y2 = SCREEN_HEIGHT - 1;
     Set_Mouse_Regions(1, &wait_region);
     Save_Game(AUTOSAVE_SLOT);
     Set_Mouse_Regions(1, standard_mouse_regions);
