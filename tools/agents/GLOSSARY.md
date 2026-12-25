@@ -273,7 +273,7 @@ Buildings, in BUILDDAT.LBX's order. The game writes the guilds with an apostroph
 
 ## Units
 
-Constants: `UNIT_` (unit types, a hero's `UNIT_HERO_`), `RACE_`, `LEVEL_`, `ABILITY_` (unit abilities), `HERO_` (hero abilities), `ORDER_`, `SPECIAL_ACTION_` (the main screen's special button), `BATTLE_` (a battle unit's status), `RANGED_` (ranged attack types), `ACTION_` (what a battle unit is to do this turn), `UNIT_VIEW_` (what a unit view shows), `WEAPON_` and `QUALITY_` (what a unit's weapons are made of), `MUTATION_`, `ATTACK_`, `MELEE_ATTACK`, `MOVE_TYPE_`, `MOVE_ICON_`, `ICON_` and `STAT_ICON_`, `PLANAR_TRAVEL_`, `DISBANDED_` (why), `REMOVE_` (how), `OFFER_` (of a hero or mercenaries), `PICKS_` (the kinds of abilities a hero may get), `SUMMONED_`.
+Constants: `UNIT_` (unit types, a hero's `UNIT_HERO_`), `RACE_`, `LEVEL_`, `ABILITY_` (unit abilities), `HERO_` (hero abilities), `ORDER_`, `SPECIAL_ACTION_` (the main screen's special button), `BATTLE_` (a battle unit's status), `RANGED_` (ranged attack types), `MISSILE_` (their missiles' pictures), `ACTION_` (what a battle unit is to do this turn), `UNIT_VIEW_` (what a unit view shows), `WEAPON_` and `QUALITY_` (what a unit's weapons are made of), `MUTATION_`, `ATTACK_`, `MELEE_ATTACK`, `MOVE_TYPE_`, `MOVE_ICON_`, `ICON_` and `STAT_ICON_`, `PLANAR_TRAVEL_`, `DISBANDED_` (why), `REMOVE_` (how), `OFFER_` (of a hero or mercenaries), `PICKS_` (the kinds of abilities a hero may get), `SUMMONED_`.
 
 | Term | Identifier | Note |
 |---|---|---|

@@ -1111,7 +1111,8 @@ void far Add_Combat_Missiles(void)
             + combat_missiles[i].start_x;
         y = (int)((long)(combat_missiles[i].target_y - combat_missiles[i].start_y) * combat_missiles[i].progress / 100)
             + combat_missiles[i].start_y;
-        if (combat_missiles[i].picture == 1 || combat_missiles[i].picture == 4 || combat_missiles[i].picture == 5) {
+        if (combat_missiles[i].picture == MISSILE_BOW || combat_missiles[i].picture == MISSILE_ROCK
+            || combat_missiles[i].picture == MISSILE_SLING) {  /* these fly in an arc */
             arc = (combat_missiles[i].progress - 50) / 2 / 2;
         } else {
             arc = 0;

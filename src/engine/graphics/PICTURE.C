@@ -77,7 +77,7 @@ void far Shear_Bitmap_Columns(int x1, int y1, int x2, int y2, unsigned bitmap)
     int height;
     int x;
     long step;
-    long offset_1000;  /* the column's offset, in thousandths of a pixel */
+    long offset_thousandths;  /* the column's offset, of a pixel */
     int offset;
     int kept;          /* pixels of the column that stay in it */
     char far *pixels;
@@ -96,7 +96,7 @@ void far Shear_Bitmap_Columns(int x1, int y1, int x2, int y2, unsigned bitmap)
         Swap_Ints(&x1, &x2);
         Swap_Ints(&y1, &y2);
     }
-    offset_1000 = (long)y1 * 1000;
+    offset_thousandths = (long)y1 * 1000;
     if (x2 == x1) {
         step = 0;
     } else {
@@ -105,7 +105,7 @@ void far Shear_Bitmap_Columns(int x1, int y1, int x2, int y2, unsigned bitmap)
     pixels = Segment_To_Far_Pointer(bitmap + 1);
     column = height * x1;
     for (x = x1; x <= x2; x++) {
-        offset = offset_1000 / 1000;
+        offset = offset_thousandths / 1000;
         /* LATENT BUG: a column moved by exactly the bitmap's height would be left as it was, not
            cleared. kept is then 0, which neither the kept > 0 nor the kept < 0 branch takes; the
            spell book's turning leaf and the Spell of Mastery loss shear by less. */
@@ -128,7 +128,7 @@ void far Shear_Bitmap_Columns(int x1, int y1, int x2, int y2, unsigned bitmap)
                 }
             }
         }
-        offset_1000 += step;
+        offset_thousandths += step;
         column += height;
     }
 }

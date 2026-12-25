@@ -1178,6 +1178,7 @@ int far Find_Control_In_Direction(int dir_x, int dir_y, int from_control, int x,
     if (num_selectable == 0) {
         return 0;
     }
+    /* up or down: the nearest control whose center is straight that way, within 5 pixels */
     if (dir_y != 0 && dir_x == 0) {
         for (i = 1; i < control_count; i++) {
             if (i == from_control) {
@@ -1203,6 +1204,8 @@ int far Find_Control_In_Direction(int dir_x, int dir_y, int from_control, int x,
                 nearest = i;
             }
         }
+        /* none: the nearest whose center is less than 44% as far aside as ahead; one that spans the
+           pointer's place counts as at most 6 pixels aside */
         if (nearest == from_control) {
             for (i = 1; i < control_count; i++) {
                 if (i == from_control) {
@@ -1237,6 +1240,7 @@ int far Find_Control_In_Direction(int dir_x, int dir_y, int from_control, int x,
             }
         }
     }
+    /* left or right, likewise */
     if (dir_x != 0 && dir_y == 0) {
         for (i = 1; i < control_count; i++) {
             if (i == from_control) {
@@ -1262,6 +1266,8 @@ int far Find_Control_In_Direction(int dir_x, int dir_y, int from_control, int x,
                 nearest = i;
             }
         }
+        /* none: the nearest whose center is less than 44% as far aside as ahead; one that spans the
+           pointer's place counts as at most 6 pixels aside */
         if (nearest == from_control) {
             for (i = 1; i < control_count; i++) {
                 if (i == from_control) {
@@ -1296,6 +1302,7 @@ int far Find_Control_In_Direction(int dir_x, int dir_y, int from_control, int x,
             }
         }
     }
+    /* up-left or up-right: the nearest center whose shorter offset is at least 34% of its longer */
     if (dir_x != 0 && dir_y < 0) {
         for (i = 1; i < control_count; i++) {
             if (i == from_control) {
@@ -1331,6 +1338,7 @@ int far Find_Control_In_Direction(int dir_x, int dir_y, int from_control, int x,
             }
         }
     }
+    /* down-left or down-right, likewise */
     if (dir_x != 0 && dir_y > 0) {
         for (i = 1; i < control_count; i++) {
             if (i == from_control) {
@@ -1587,19 +1595,19 @@ int far Move_To_Control_In_Direction(char direction)
         dir_x = 0;
         dir_y = 1;
         break;
-    case 'W':
+    case 'W':  /* up-left */
         dir_x = -1;
         dir_y = -1;
         break;
-    case 'X':
+    case 'X':  /* up-right */
         dir_x = 1;
         dir_y = -1;
         break;
-    case 'Y':
+    case 'Y':  /* down-left */
         dir_x = -1;
         dir_y = 1;
         break;
-    case 'Z':
+    case 'Z':  /* down-right */
         dir_x = 1;
         dir_y = 1;
         break;
@@ -1620,6 +1628,7 @@ int far Move_To_Control_In_Direction(char direction)
         x = keyboard_pointer_x;
         y = keyboard_pointer_y;
     }
+    /* the control under the pointer, the first added where several overlap */
     under_pointer = 0;
     for (i = control_count - 1; i > 0; i--) {
         if (control_table[i].type < CONTROL_GRID &&

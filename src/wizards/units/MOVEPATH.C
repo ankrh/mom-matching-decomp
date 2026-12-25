@@ -70,8 +70,8 @@ int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int
     Get_Group_Move_Types(move_types, units, num_units);
     num_to_carry = List_Units_Needing_Transport(num_units, units, need_transport);
     /* LATENT BUG: a group sent with any other path_mode would move along a path of no set length.
-       Only cases 0, 2 and 3 set num_steps; but Move_Group_To_Square passes only 0 and
-       Continue_Group_Move only 0 or 2. */
+       Only the PATH_ constants set num_steps; but Move_Group_To_Square passes only PATH_CHEAPEST and
+       Continue_Group_Move only that or PATH_ROAD. */
     switch (path_mode) {
     case PATH_CHEAPEST:
     case PATH_CHEAPEST_2:

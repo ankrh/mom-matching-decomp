@@ -519,63 +519,63 @@ void far Animate_Ranged_Attack(int attacker, int target, int target_damage, int 
     /* the missile picture and SOUNDFX sound of each ranged attack type */
     switch (battle_units[attacker].ranged_attack_type) {
     case RANGED_ROCK:
-        picture = 4;
+        picture = MISSILE_ROCK;
         if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_ROCK, world_data_space);
         break;
     case RANGED_CANNON:
-        picture = 14;
+        picture = MISSILE_CANNON;
         if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_CANNON, world_data_space);
         break;
     case RANGED_BOW:
-        picture = 1;
+        picture = MISSILE_BOW;
         if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_BOW, world_data_space);
         break;
     case RANGED_SLING:
-        picture = 5;
+        picture = MISSILE_SLING;
         if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_SLING, world_data_space);
         break;
     case RANGED_LIGHTNING:
-        picture = 0;
+        picture = MISSILE_LIGHTNING;
         if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_LIGHTNING, world_data_space);
         break;
     case RANGED_FIREBALL:
-        picture = 2;
+        picture = MISSILE_FIREBALL;
         if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_FIREBALL, world_data_space);
         break;
     case RANGED_ILLUSION:
-        picture = 3;
+        picture = MISSILE_ILLUSION;
         if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_ILLUSION, world_data_space);
         break;
     case RANGED_DEATH_BOLT:
-        picture = 6;
+        picture = MISSILE_DEATH_BOLT;
         if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_DEATH_BOLT, world_data_space);
         break;
     case RANGED_ICE_BOLT:
-        picture = 7;
+        picture = MISSILE_ICE_BOLT;
         if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_ICE_BOLT, world_data_space);
         break;
     case RANGED_HOLY:
-        picture = 9;
+        picture = MISSILE_HOLY;
         if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_HOLY, world_data_space);
         break;
     case RANGED_DARK_ELF:
-        picture = 10;
+        picture = MISSILE_DARK_ELF;
         if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_DARK_ELF, world_data_space);
         break;
     case RANGED_SPRITE:
     case RANGED_NATURE:
-        picture = 11;
+        picture = MISSILE_SPRITE;
         if (settings.sound_effects == 1)
             sound = Append_LBX_Entry_To_Space("soundfx", SOUND_SPRITE, world_data_space);
         break;

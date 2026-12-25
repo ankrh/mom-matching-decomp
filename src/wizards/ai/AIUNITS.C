@@ -132,8 +132,8 @@ int far AI_Send_Strongest_To_Target(int landmass_arg, int plane, int player)
 
 /*
  * Garrisons the player's cities on `landmass` of `plane`, or else its unguarded nodes, with the
- * units of the AI's groups in the open (types 0 and 1) not at the landmass's target, each to the
- * nearest site still wanting units; units with Construction, Create Outpost or Meld With Node
+ * units of the AI's groups in the open (GROUP_TYPE_IDLE and GROUP_TYPE_IN_THE_FIELD) not at the landmass's
+ * target, each to the nearest site still wanting units; units with Construction, Create Outpost or Meld With Node
  * stay.
  * Changed in CP 1.60 (W245AI): a city wants half its population plus 4 defenders (at most 9)
  * whatever the landmass and race, a node with units on it up to 8, and an empty node 4.
@@ -739,7 +739,7 @@ void far AI_Gather_Groups_At_Target(int landmass, int plane, int player)
 }
 
 /*
- * Sends the units of the AI's groups in the open (types 0 and 1) off the player's target
+ * Sends the units of the AI's groups in the open (GROUP_TYPE_IDLE and GROUP_TYPE_IN_THE_FIELD) off the player's target
  * landmass on `plane` that fly or cross water, but those with Meld With Node, to its target.
  * Changed in CP 1.60 (W344AI, W358AI, W478AI): an idle stack off the target landmass that can fly
  * or walk on water first attacks an enemy at sea within 10 squares that is weaker than it, weighing
@@ -1555,9 +1555,9 @@ void far AI_Send_Transports_To_Sea(void)
 }
 
 /*
- * Sends the noncombat units of the AI's groups on a city or other site (types 3 and 4) out to an
- * empty land square beside it: those with Create Outpost or Construction, and those with Meld With
- * Node unless they stand on a node of `plane`.
+ * Sends the noncombat units of the AI's groups on a city or other site (GROUP_TYPE_GARRISON and
+ * GROUP_TYPE_FORTRESS) out to an empty land square beside it: those with Create Outpost or Construction,
+ * and those with Meld With Node unless they stand on a node of `plane`.
  */
 void far AI_Send_Noncombat_Units_Out(int plane)
 {

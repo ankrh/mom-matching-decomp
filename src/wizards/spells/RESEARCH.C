@@ -25,7 +25,8 @@ int far Update_Research_Spells(int wizard)
     has_mastery = 0;
     candidates = Near_Allocate_First(200);
     List_Research_Candidates(wizard, candidates);
-    if (wizard_records[wizard].spell_status[REALM_ARCANE][12] == SPELL_STATUS_KNOWN) {   /* Spell of Mastery known */
+    if (wizard_records[wizard].spell_status[REALM_ARCANE][(SPELL_SPELL_OF_MASTERY - 1) % SPELLS_PER_REALM]
+        == SPELL_STATUS_KNOWN) {
         has_mastery = 1;
     } else {
         for (i = 0; i < num_slots; i++) {

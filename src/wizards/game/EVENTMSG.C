@@ -74,6 +74,7 @@ void far Build_Event_Message(void)
     out = 0;
     record = (event_type - 1) * 7 + event_message_variant;
     Load_LBX_Records_To_Buffer("EVENTMSG", 0, event_message_record, record, 1, 200);
+    /* copy the message, each EVENTMSG_ code in it replaced by the text it stands for */
     for (in = 0; in < 200 && event_message_record[in] != 0; in++) {
         event_message_text[out] = event_message_record[in];
         switch (event_message_text[out]) {

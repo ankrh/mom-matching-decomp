@@ -2251,7 +2251,7 @@ int far AI_Pick_City_Spell_Target(int target_kind, int *city, int spell, int pla
 int far Wizard_Knows_Any_City(int player);
 int far AI_Pick_Unit_Spell_Target(int target_kind, int *unit, int spell, int player);
 int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *unit, int no_fantastic,
-    int fantastic_only, int above_type_28, int movement_spell, int unused);
+    int fantastic_only, int above_swordsmen, int movement_spell, int unused);
 int far AI_Pick_Warp_Node_Target(int *node, int spell);
 int far AI_Pick_Enemy_Enchantment(int *wizard, int *enchantment, int spell, int player);
 int far AI_Pick_Square_Spell_Target(int target_kind, int *out_x, int *out_y, int *out_plane, int spell, int owner);

@@ -50,6 +50,7 @@ void far Run_City_View_Screen(void)
     Allocate_City_View_Buffers();
     List_Owner_Units_At(city_list[cur_city].x, city_list[cur_city].y, city_list[cur_city].plane,
               city_list[cur_city].owner, &num_city_view_units, city_view_units);
+    /* invisible units are not shown */
     i = 0;
     while (i < num_city_view_units) {
         if (Unit_Has_Invisibility(city_view_units[i]) == 1) {
@@ -82,6 +83,7 @@ void far Run_City_View_Screen(void)
         debug_hotkey = Add_Hotkey("X");
         input = Get_Input();
         hovered_city_control = Get_Hovered_Control();
+        /* X, a debugging key: the city's number, place and buildings */
         if (input == debug_hotkey) {
             Draw_Debug_Labeled_Number(0, 0, cur_city, "city");
             Draw_Debug_Labeled_Number(0, 1, city_list[cur_city].x, "X");
@@ -110,6 +112,7 @@ void far Run_City_View_Screen(void)
                 done = -1;
             }
         }
+        /* one of the human player's own spells: offer to turn it off */
         for (i = 0; i < num_shown_city_spells; i++) {
             if (city_spell_controls[i] == input && city_spell_owners[first_shown_city_spell + i] == human_player) {
                 Play_Click_Sound();

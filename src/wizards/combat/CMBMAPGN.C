@@ -53,7 +53,7 @@ void far Set_Up_Combat_Map(int x, int y, int plane)
             /* BUG: an outpost's Wall of Fire, Wall of Darkness and City Walls (from Wall of Stone)
                have no part in its battles. For population 0 the wall spell and City Walls tests
                are skipped with the rest of the else branch, so wall_spells stays 0 and city_walls
-               is never set, and Build_Combat_Map's case 1 builds no walls. Fixed in CP 1.60
+               is never set, and Build_Combat_Map's COMBAT_SITE_OUTPOST builds no walls. Fixed in CP 1.60
                (W541FIX, W687FIX). */
             if (population == 0) {
                 site_kind = COMBAT_SITE_OUTPOST;
@@ -190,7 +190,7 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
     /* BUG: away from a city, a defender within the middle block (5-8, 10-13) can get the city
        walls' +1 defense against an attacker outside it, though no walls stand; where the field
        holds 1, the defenders are also set up leaving two squares free and the computer fights as
-       at walls. Build_Combat_Map sets combat_map->city_walls only at a city (cases 2 and 3);
+       at walls. Build_Combat_Map sets combat_map->city_walls only at a city (not an outpost);
        elsewhere it keeps what the reused screen space held. Fixed in CP 1.60 (W155FIX). */
     switch (site_kind) {
     case COMBAT_SITE_OPEN:

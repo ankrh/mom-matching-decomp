@@ -554,7 +554,8 @@ int far Warn_Combat_Spell_Not_Castable(int spell)
     }
     /* BUG: Recall Hero, Star Fires and the spells for normal units only are not refused when the only
        targets left have fallen, so the player gets a target cursor with nothing to target and must
-       cancel. Their checks below (types 15 and 16 for the last) count battle units of any status */
+       cancel. Their checks below (SPELL_TYPE_NORMAL_UNIT_ENCHANTMENT and _CURSE for the last) count battle
+       units of any status */
     if (spell == SPELL_RECALL_HERO) {
         found = 0;
         /* banished: casting Spell of Return */

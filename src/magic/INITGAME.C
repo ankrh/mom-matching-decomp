@@ -287,44 +287,64 @@ void far Set_Realms_And_Personalities(void)
             }
         }
         switch (primary) {  /* a common summon of the realm is known */
-        /* Sprites */
-        case REALM_NATURE: wizard_records[player].spell_status[REALM_NATURE][8] = SPELL_STATUS_KNOWN; break;
-        /* Guardian Spirit */
-        case REALM_LIFE: wizard_records[player].spell_status[REALM_LIFE][8] = SPELL_STATUS_KNOWN; break;
-        case REALM_DEATH: wizard_records[player].spell_status[REALM_DEATH][5] = SPELL_STATUS_KNOWN; break;  /* Ghouls */
-        /* Hell Hounds */
-        case REALM_CHAOS: wizard_records[player].spell_status[REALM_CHAOS][3] = SPELL_STATUS_KNOWN; break;
-        /* Nagas */
+        case REALM_NATURE:
+            wizard_records[player].spell_status[REALM_NATURE][(SPELL_SPRITES - 1) % SPELLS_PER_REALM] =
+                SPELL_STATUS_KNOWN;
+            break;
+        case REALM_LIFE:
+            wizard_records[player].spell_status[REALM_LIFE][(SPELL_GUARDIAN_SPIRIT - 1) % SPELLS_PER_REALM] =
+                SPELL_STATUS_KNOWN;
+            break;
+        case REALM_DEATH:
+            wizard_records[player].spell_status[REALM_DEATH][(SPELL_GHOULS - 1) % SPELLS_PER_REALM] =
+                SPELL_STATUS_KNOWN;
+            break;
+        case REALM_CHAOS:
+            wizard_records[player].spell_status[REALM_CHAOS][(SPELL_HELL_HOUNDS - 1) % SPELLS_PER_REALM] =
+                SPELL_STATUS_KNOWN;
+            break;
         case REALM_SORCERY:
-            wizard_records[player].spell_status[REALM_SORCERY][8] = SPELL_STATUS_KNOWN; break;
+            wizard_records[player].spell_status[REALM_SORCERY][(SPELL_NAGAS - 1) % SPELLS_PER_REALM] =
+                SPELL_STATUS_KNOWN;
+            break;
         }
         if (game_difficulty >= DIFFICULTY_HARD) {  /* from Hard on, an uncommon summon is learnable */
             /* BUG: a computer wizard of any primary realm but Nature is not given its uncommon
                summon to research when it may learn or knows Basilisk (for Life, Path Finding),
                and one that knows the summon from the start, as Phantom Beast or Unicorns, may only
-               learn it again. Every case but Nature's tests spell_status[0][19] (for Life
-               [0][15]) in place of the summon's own status, and sets the summon to 1 whatever it
+               learn it again. Every case but Nature's tests Basilisk's status (for Life
+               Path Finding's) in place of the summon's own status, and makes the summon learnable whatever it
                was. Fixed in CP 1.60 (IM197). */
             switch (primary) {
-            case REALM_NATURE:  /* Basilisk */
-                if (wizard_records[player].spell_status[REALM_NATURE][19] == SPELL_STATUS_UNKNOWN)
-                    wizard_records[player].spell_status[REALM_NATURE][19] = SPELL_STATUS_LEARNABLE;
+            case REALM_NATURE:
+                if (wizard_records[player].spell_status[REALM_NATURE][(SPELL_BASILISK - 1) % SPELLS_PER_REALM]
+                    == SPELL_STATUS_UNKNOWN)
+                    wizard_records[player].spell_status[REALM_NATURE][(SPELL_BASILISK - 1) % SPELLS_PER_REALM] =
+                        SPELL_STATUS_LEARNABLE;
                 break;
-            case REALM_LIFE:  /* Unicorns */
-                if (wizard_records[player].spell_status[REALM_NATURE][15] == SPELL_STATUS_UNKNOWN)
-                    wizard_records[player].spell_status[REALM_LIFE][15] = SPELL_STATUS_LEARNABLE;
+            case REALM_LIFE:
+                if (wizard_records[player].spell_status[REALM_NATURE][(SPELL_PATH_FINDING - 1) % SPELLS_PER_REALM]
+                    == SPELL_STATUS_UNKNOWN)
+                    wizard_records[player].spell_status[REALM_LIFE][(SPELL_UNICORNS - 1) % SPELLS_PER_REALM] =
+                        SPELL_STATUS_LEARNABLE;
                 break;
-            case REALM_DEATH:  /* Shadow Demons */
-                if (wizard_records[player].spell_status[REALM_NATURE][19] == SPELL_STATUS_UNKNOWN)
-                    wizard_records[player].spell_status[REALM_DEATH][19] = SPELL_STATUS_LEARNABLE;
+            case REALM_DEATH:
+                if (wizard_records[player].spell_status[REALM_NATURE][(SPELL_BASILISK - 1) % SPELLS_PER_REALM]
+                    == SPELL_STATUS_UNKNOWN)
+                    wizard_records[player].spell_status[REALM_DEATH][(SPELL_SHADOW_DEMONS - 1) % SPELLS_PER_REALM] =
+                        SPELL_STATUS_LEARNABLE;
                 break;
-            case REALM_CHAOS:  /* Chimeras */
-                if (wizard_records[player].spell_status[REALM_NATURE][19] == SPELL_STATUS_UNKNOWN)
-                    wizard_records[player].spell_status[REALM_CHAOS][19] = SPELL_STATUS_LEARNABLE;
+            case REALM_CHAOS:
+                if (wizard_records[player].spell_status[REALM_NATURE][(SPELL_BASILISK - 1) % SPELLS_PER_REALM]
+                    == SPELL_STATUS_UNKNOWN)
+                    wizard_records[player].spell_status[REALM_CHAOS][(SPELL_CHIMERAS - 1) % SPELLS_PER_REALM] =
+                        SPELL_STATUS_LEARNABLE;
                 break;
-            case REALM_SORCERY:  /* Phantom Beast */
-                if (wizard_records[player].spell_status[REALM_NATURE][19] == SPELL_STATUS_UNKNOWN)
-                    wizard_records[player].spell_status[REALM_SORCERY][19] = SPELL_STATUS_LEARNABLE;
+            case REALM_SORCERY:
+                if (wizard_records[player].spell_status[REALM_NATURE][(SPELL_BASILISK - 1) % SPELLS_PER_REALM]
+                    == SPELL_STATUS_UNKNOWN)
+                    wizard_records[player].spell_status[REALM_SORCERY][(SPELL_PHANTOM_BEAST - 1) % SPELLS_PER_REALM] =
+                        SPELL_STATUS_LEARNABLE;
                 break;
             }
         }
@@ -447,7 +467,8 @@ void far Init_Wizard_Starting_Values(void)
         wizard_records[i].mana_percent = 33;
         wizard_records[i].research_percent = 34;
         /* Spell of Mastery: learnable, marked as a research choice */
-        wizard_records[i].spell_status[REALM_ARCANE][12] = SPELL_STATUS_RESEARCH_CHOICE;
+        wizard_records[i].spell_status[REALM_ARCANE][(SPELL_SPELL_OF_MASTERY - 1) % SPELLS_PER_REALM] =
+            SPELL_STATUS_RESEARCH_CHOICE;
         wizard_records[i].casting_spell = SPELL_NONE;
         wizard_records[i].casting_cost_left = 0;
         wizard_records[i].enchantments[GLOBAL_ETERNAL_NIGHT] = 0;
@@ -774,14 +795,14 @@ void far Init_Wizard_Spells(void)
                         for (common = 0; common < SPELLS_PER_RARITY; common++)
                             wizard_records[player].spell_status[realm][common] = SPELL_STATUS_KNOWN;
                         wizard_records[player].spell_status[realm]
-                          [(starting_spells[player].nature_uncommon_rare_spells[0] -
-                              1) % SPELLS_PER_REALM] = SPELL_STATUS_KNOWN;
+                          [(starting_spells[player].nature_uncommon_rare_spells[0] - 1) % SPELLS_PER_REALM] =
+                              SPELL_STATUS_KNOWN;
                         wizard_records[player].spell_status[realm]
-                          [(starting_spells[player].nature_uncommon_rare_spells[1] -
-                              1) % SPELLS_PER_REALM] = SPELL_STATUS_KNOWN;
+                          [(starting_spells[player].nature_uncommon_rare_spells[1] - 1) % SPELLS_PER_REALM] =
+                              SPELL_STATUS_KNOWN;
                         wizard_records[player].spell_status[realm]
-                          [(starting_spells[player].nature_uncommon_rare_spells[2] -
-                              1) % SPELLS_PER_REALM] = SPELL_STATUS_KNOWN;
+                          [(starting_spells[player].nature_uncommon_rare_spells[2] - 1) % SPELLS_PER_REALM] =
+                              SPELL_STATUS_KNOWN;
                         break;
                     case REALM_DEATH:
                         for (common = 0; common < SPELLS_PER_RARITY; common++)
@@ -826,14 +847,14 @@ void far Init_Wizard_Spells(void)
                         for (common = 0; common < SPELLS_PER_RARITY; common++)
                             wizard_records[player].spell_status[realm][common] = SPELL_STATUS_KNOWN;
                         wizard_records[player].spell_status[realm]
-                          [(starting_spells[player].sorcery_uncommon_rare_spells[0] -
-                              1) % SPELLS_PER_REALM] = SPELL_STATUS_KNOWN;
+                          [(starting_spells[player].sorcery_uncommon_rare_spells[0] - 1) % SPELLS_PER_REALM] =
+                              SPELL_STATUS_KNOWN;
                         wizard_records[player].spell_status[realm]
-                          [(starting_spells[player].sorcery_uncommon_rare_spells[1] -
-                              1) % SPELLS_PER_REALM] = SPELL_STATUS_KNOWN;
+                          [(starting_spells[player].sorcery_uncommon_rare_spells[1] - 1) % SPELLS_PER_REALM] =
+                              SPELL_STATUS_KNOWN;
                         wizard_records[player].spell_status[realm]
-                          [(starting_spells[player].sorcery_uncommon_rare_spells[2] -
-                              1) % SPELLS_PER_REALM] = SPELL_STATUS_KNOWN;
+                          [(starting_spells[player].sorcery_uncommon_rare_spells[2] - 1) % SPELLS_PER_REALM] =
+                              SPELL_STATUS_KNOWN;
                         break;
                     }
                 } else {
@@ -984,10 +1005,13 @@ void far Init_Wizard_Spells(void)
                 }
             }
         }
-        wizard_records[player].spell_status[REALM_ARCANE][0] = SPELL_STATUS_KNOWN;  /* Magic Spirit known */
-        if (wizard_records[player].artificer != 0) {  /* Enchant Item and Create Artifact known */
-            wizard_records[player].spell_status[REALM_ARCANE][6] = SPELL_STATUS_KNOWN;
-            wizard_records[player].spell_status[REALM_ARCANE][10] = SPELL_STATUS_KNOWN;
+        wizard_records[player].spell_status[REALM_ARCANE][(SPELL_MAGIC_SPIRIT - 1) % SPELLS_PER_REALM] =
+            SPELL_STATUS_KNOWN;
+        if (wizard_records[player].artificer != 0) {
+            wizard_records[player].spell_status[REALM_ARCANE][(SPELL_ENCHANT_ITEM - 1) % SPELLS_PER_REALM] =
+                SPELL_STATUS_KNOWN;
+            wizard_records[player].spell_status[REALM_ARCANE][(SPELL_CREATE_ARTIFACT - 1) % SPELLS_PER_REALM] =
+                SPELL_STATUS_KNOWN;
         }
     }
 }
@@ -1117,9 +1141,9 @@ void far Init_Hero_Stats(void)
                     break;
                 /* BUG: a hero without a magical ranged attack can be given Arcane Power, which does
                    nothing for it, and once it has it, each further roll of it spends a pick on
-                   nothing. Case 7 bars only the Knight (hero_type 31), and tests ranged_attack_type
-                   31-38 only for the step up to the super form. Fixed in CP 1.60 (M801FIX). */
-                case 7:  /* not for the Knight (31); super only with a magical ranged attack, so a
+                   nothing. This case bars only the Knight, and tests for a magical ranged attack
+                   only for the step up to the super form. Fixed in CP 1.60 (M801FIX). */
+                case 7:  /* not for the Knight; super only with a magical ranged attack, so a
                             hero without one who has Arcane Power spends the pick for nothing */
                     if (!(abilities & HERO_SUPER_ARCANE_POWER) && mage_picks > 0 && hero_type != UNIT_HERO_KNIGHT) {
                         if ((abilities & HERO_ARCANE_POWER)

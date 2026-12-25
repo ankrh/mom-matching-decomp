@@ -2446,11 +2446,11 @@ int far AI_Pick_Unit_Spell_Target(int target_kind, int *unit, int spell, int pla
    the group at its fortress), stores in *unit the unit with the highest upkeep that lacks
    enchantment_bit and passes the filters, and returns 1; returns 0 if there is none. Transports and
    units that can Create Outpost or Meld With Node are never taken. no_fantastic leaves out fantastic
-   units, fantastic_only all others, above_type_28 unit types up to UNIT_BARBARIAN_SWORDSMEN (the heroes, the ships, the
-   Catapult and the first two Barbarian units); movement_spell (Water Walking, Flight, Planar Travel)
+   units, fantastic_only all others, above_swordsmen unit types up to UNIT_BARBARIAN_SWORDSMEN (the heroes,
+   the ships, the Catapult and the first two Barbarian units); movement_spell (Water Walking, Flight, Planar Travel)
    admits Floating Island and rates units whose type flies or swims at 0. */
 int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *unit, int no_fantastic,
-    int fantastic_only, int above_type_28, int movement_spell, int unused)
+    int fantastic_only, int above_swordsmen, int movement_spell, int unused)
 {
     int value;
     int best;
@@ -2504,7 +2504,7 @@ int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *u
             continue;
         if (unit_types[unit_list[i].unit_type].abilities & ABILITY_MELD_WITH_NODE)
             continue;
-        if (above_type_28 != 0 && unit_list[i].unit_type <= UNIT_BARBARIAN_SWORDSMEN)
+        if (above_swordsmen != 0 && unit_list[i].unit_type <= UNIT_BARBARIAN_SWORDSMEN)
             continue;
         if (unit_list[i].enchantments & enchantment_bit)
             continue;
@@ -2603,61 +2603,61 @@ int far AI_Pick_Enemy_Enchantment(int *wizard, int *enchantment, int spell, int 
             if (wizard_records[other].enchantments[GLOBAL_ETERNAL_NIGHT] != 0) {
                 if (wizard_records[player].primary_realm == REALM_DEATH
                     || wizard_records[player].secondary_realm == REALM_DEATH)
-                    weights[other][0] = 30;
+                    weights[other][GLOBAL_ETERNAL_NIGHT] = 30;
                 else
-                    weights[other][0] = 100;
+                    weights[other][GLOBAL_ETERNAL_NIGHT] = 100;
             }
             if (wizard_records[other].enchantments[GLOBAL_EVIL_OMENS] != 0)
-                weights[other][1] = 10;
+                weights[other][GLOBAL_EVIL_OMENS] = 10;
             if (wizard_records[other].enchantments[GLOBAL_ZOMBIE_MASTERY] != 0)
-                weights[other][2] = 50;
+                weights[other][GLOBAL_ZOMBIE_MASTERY] = 50;
             if (wizard_records[other].enchantments[GLOBAL_AURA_OF_MAJESTY] != 0)
-                weights[other][3] = 20;
+                weights[other][GLOBAL_AURA_OF_MAJESTY] = 20;
             if (wizard_records[other].enchantments[GLOBAL_WIND_MASTERY] != 0)
-                weights[other][4] = 15;
+                weights[other][GLOBAL_WIND_MASTERY] = 15;
             if (wizard_records[other].enchantments[GLOBAL_SUPPRESS_MAGIC] != 0)
-                weights[other][5] = 100;
+                weights[other][GLOBAL_SUPPRESS_MAGIC] = 100;
             if (wizard_records[other].enchantments[GLOBAL_TIME_STOP] != 0)
-                weights[other][6] = 10;
+                weights[other][GLOBAL_TIME_STOP] = 10;
             if (wizard_records[other].enchantments[GLOBAL_NATURE_AWARENESS] != 0)
-                weights[other][7] = 10;
+                weights[other][GLOBAL_NATURE_AWARENESS] = 10;
             if (wizard_records[other].enchantments[GLOBAL_NATURES_WRATH] != 0)
-                weights[other][8] = 20;
+                weights[other][GLOBAL_NATURES_WRATH] = 20;
             if (wizard_records[other].enchantments[GLOBAL_HERB_MASTERY] != 0)
-                weights[other][9] = 20;
+                weights[other][GLOBAL_HERB_MASTERY] = 20;
             if (wizard_records[other].enchantments[GLOBAL_CHAOS_SURGE] != 0) {
                 if (wizard_records[player].primary_realm == REALM_CHAOS
                     || wizard_records[player].secondary_realm == REALM_CHAOS)
-                    weights[other][10] = 30;
+                    weights[other][GLOBAL_CHAOS_SURGE] = 30;
                 else
-                    weights[other][10] = 100;
+                    weights[other][GLOBAL_CHAOS_SURGE] = 100;
             }
             if (wizard_records[other].enchantments[GLOBAL_DOOM_MASTERY] != 0)
-                weights[other][11] = 50;
+                weights[other][GLOBAL_DOOM_MASTERY] = 50;
             if (wizard_records[other].enchantments[GLOBAL_GREAT_WASTING] != 0)
-                weights[other][12] = 20;
+                weights[other][GLOBAL_GREAT_WASTING] = 20;
             if (wizard_records[other].enchantments[GLOBAL_METEOR_STORM] != 0)
-                weights[other][13] = 30;
+                weights[other][GLOBAL_METEOR_STORM] = 30;
             if (wizard_records[other].enchantments[GLOBAL_ARMAGEDDON] != 0)
-                weights[other][14] = 40;
+                weights[other][GLOBAL_ARMAGEDDON] = 40;
             if (wizard_records[other].enchantments[GLOBAL_TRANQUILITY] != 0)
-                weights[other][15] = 30;
+                weights[other][GLOBAL_TRANQUILITY] = 30;
             if (wizard_records[other].enchantments[GLOBAL_LIFE_FORCE] != 0)
-                weights[other][16] = 30;
+                weights[other][GLOBAL_LIFE_FORCE] = 30;
             if (wizard_records[other].enchantments[GLOBAL_CRUSADE] != 0)
-                weights[other][17] = 20;
+                weights[other][GLOBAL_CRUSADE] = 20;
             if (wizard_records[other].enchantments[GLOBAL_JUST_CAUSE] != 0)
-                weights[other][18] = 15;
+                weights[other][GLOBAL_JUST_CAUSE] = 15;
             if (wizard_records[other].enchantments[GLOBAL_HOLY_ARMS] != 0)
-                weights[other][19] = 30;
+                weights[other][GLOBAL_HOLY_ARMS] = 30;
             if (wizard_records[other].enchantments[GLOBAL_PLANAR_SEAL] != 0)
-                weights[other][20] = 10;
+                weights[other][GLOBAL_PLANAR_SEAL] = 10;
             if (wizard_records[other].enchantments[GLOBAL_CHARM_OF_LIFE] != 0)
-                weights[other][21] = 60;
+                weights[other][GLOBAL_CHARM_OF_LIFE] = 60;
             if (wizard_records[other].enchantments[GLOBAL_DETECT_MAGIC] != 0)
-                weights[other][22] = 1;
+                weights[other][GLOBAL_DETECT_MAGIC] = 1;
             if (wizard_records[other].enchantments[GLOBAL_AWARENESS] != 0)
-                weights[other][23] = 1;
+                weights[other][GLOBAL_AWARENESS] = 1;
         }
         best_enchantment = -1;
         best_wizard = PLAYER_NONE;
@@ -2682,89 +2682,89 @@ int far AI_Pick_Enemy_Enchantment(int *wizard, int *enchantment, int spell, int 
             if (wizard_records[other].enchantments[GLOBAL_ETERNAL_NIGHT] != 0) {
                 if (wizard_records[player].primary_realm == REALM_LIFE
                     || wizard_records[player].secondary_realm == REALM_LIFE)
-                    weights[other][0] = 200;
+                    weights[other][GLOBAL_ETERNAL_NIGHT] = 200;
                 else
-                    weights[other][0] = 50;
+                    weights[other][GLOBAL_ETERNAL_NIGHT] = 50;
             }
             if (wizard_records[other].enchantments[GLOBAL_EVIL_OMENS] != 0) {
                 if (wizard_records[player].primary_realm == REALM_LIFE
                     || wizard_records[player].secondary_realm == REALM_LIFE
                     || wizard_records[player].primary_realm == REALM_NATURE
                     || wizard_records[player].secondary_realm == REALM_NATURE)
-                    weights[other][1] = 200;
+                    weights[other][GLOBAL_EVIL_OMENS] = 200;
                 else
-                    weights[other][1] = 0;
+                    weights[other][GLOBAL_EVIL_OMENS] = 0;
             }
             if (wizard_records[other].enchantments[GLOBAL_ZOMBIE_MASTERY] != 0)
-                weights[other][2] = 50;
+                weights[other][GLOBAL_ZOMBIE_MASTERY] = 50;
             if (wizard_records[other].enchantments[GLOBAL_AURA_OF_MAJESTY] != 0)
-                weights[other][3] = 20;
+                weights[other][GLOBAL_AURA_OF_MAJESTY] = 20;
             if (wizard_records[other].enchantments[GLOBAL_WIND_MASTERY] != 0)
-                weights[other][4] = 15;
+                weights[other][GLOBAL_WIND_MASTERY] = 15;
             if (wizard_records[other].enchantments[GLOBAL_SUPPRESS_MAGIC] != 0)
-                weights[other][5] = 250;
+                weights[other][GLOBAL_SUPPRESS_MAGIC] = 250;
             if (wizard_records[other].enchantments[GLOBAL_TIME_STOP] != 0)
-                weights[other][6] = 10;
+                weights[other][GLOBAL_TIME_STOP] = 10;
             if (wizard_records[other].enchantments[GLOBAL_NATURE_AWARENESS] != 0)
-                weights[other][7] = 10;
+                weights[other][GLOBAL_NATURE_AWARENESS] = 10;
             if (wizard_records[other].enchantments[GLOBAL_NATURES_WRATH] != 0) {
                 if (wizard_records[player].primary_realm == REALM_DEATH
                     || wizard_records[player].secondary_realm == REALM_DEATH
                     || wizard_records[player].primary_realm == REALM_CHAOS
                     || wizard_records[player].secondary_realm == REALM_CHAOS)
-                    weights[other][8] = 200;
+                    weights[other][GLOBAL_NATURES_WRATH] = 200;
                 else
-                    weights[other][8] = 0;
+                    weights[other][GLOBAL_NATURES_WRATH] = 0;
             }
             if (wizard_records[other].enchantments[GLOBAL_HERB_MASTERY] != 0) {
                 if (wizard_records[player].primary_realm == REALM_DEATH)
-                    weights[other][9] = 0;
+                    weights[other][GLOBAL_HERB_MASTERY] = 0;
                 else
-                    weights[other][9] = 50;
+                    weights[other][GLOBAL_HERB_MASTERY] = 50;
             }
             if (wizard_records[other].enchantments[GLOBAL_CHAOS_SURGE] != 0) {
                 if (wizard_records[player].primary_realm == REALM_CHAOS
                     || wizard_records[player].secondary_realm == REALM_CHAOS)
-                    weights[other][10] = 0;
+                    weights[other][GLOBAL_CHAOS_SURGE] = 0;
                 else
-                    weights[other][10] = 100;
+                    weights[other][GLOBAL_CHAOS_SURGE] = 100;
             }
             if (wizard_records[other].enchantments[GLOBAL_DOOM_MASTERY] != 0)
-                weights[other][11] = 50;
+                weights[other][GLOBAL_DOOM_MASTERY] = 50;
             if (wizard_records[other].enchantments[GLOBAL_GREAT_WASTING] != 0)
-                weights[other][12] = 20;
+                weights[other][GLOBAL_GREAT_WASTING] = 20;
             if (wizard_records[other].enchantments[GLOBAL_METEOR_STORM] != 0)
-                weights[other][13] = 30;
+                weights[other][GLOBAL_METEOR_STORM] = 30;
             if (wizard_records[other].enchantments[GLOBAL_ARMAGEDDON] != 0)
-                weights[other][14] = 40;
+                weights[other][GLOBAL_ARMAGEDDON] = 40;
             if (wizard_records[other].enchantments[GLOBAL_TRANQUILITY] != 0) {
                 if (wizard_records[player].primary_realm == REALM_CHAOS
                     || wizard_records[player].secondary_realm == REALM_CHAOS)
-                    weights[other][15] = 200;
+                    weights[other][GLOBAL_TRANQUILITY] = 200;
                 else
-                    weights[other][15] = 0;
+                    weights[other][GLOBAL_TRANQUILITY] = 0;
             }
             if (wizard_records[other].enchantments[GLOBAL_LIFE_FORCE] != 0) {
                 if (wizard_records[player].primary_realm == REALM_CHAOS
                     || wizard_records[player].secondary_realm == REALM_CHAOS)
-                    weights[other][16] = 200;
+                    weights[other][GLOBAL_LIFE_FORCE] = 200;
                 else
-                    weights[other][16] = 0;
+                    weights[other][GLOBAL_LIFE_FORCE] = 0;
             }
             if (wizard_records[other].enchantments[GLOBAL_CRUSADE] != 0)
-                weights[other][17] = 20;
+                weights[other][GLOBAL_CRUSADE] = 20;
             if (wizard_records[other].enchantments[GLOBAL_JUST_CAUSE] != 0)
-                weights[other][18] = 15;
+                weights[other][GLOBAL_JUST_CAUSE] = 15;
             if (wizard_records[other].enchantments[GLOBAL_HOLY_ARMS] != 0)
-                weights[other][19] = 30;
+                weights[other][GLOBAL_HOLY_ARMS] = 30;
             if (wizard_records[other].enchantments[GLOBAL_PLANAR_SEAL] != 0)
-                weights[other][20] = 10;
+                weights[other][GLOBAL_PLANAR_SEAL] = 10;
             if (wizard_records[other].enchantments[GLOBAL_CHARM_OF_LIFE] != 0)
-                weights[other][21] = 60;
+                weights[other][GLOBAL_CHARM_OF_LIFE] = 60;
             if (wizard_records[other].enchantments[GLOBAL_DETECT_MAGIC] != 0)
-                weights[other][22] = 1;
+                weights[other][GLOBAL_DETECT_MAGIC] = 1;
             if (wizard_records[other].enchantments[GLOBAL_AWARENESS] != 0)
-                weights[other][23] = 1;
+                weights[other][GLOBAL_AWARENESS] = 1;
         }
         best_enchantment = -1;
         best_wizard = PLAYER_NONE;

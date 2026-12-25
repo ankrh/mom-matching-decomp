@@ -301,8 +301,8 @@ int far Wizard_Knows_Spell(int player, int spell)
 {
     if (spell == SPELL_NONE)
         return 0;
-    if (wizard_records[player].spell_status[(spell - 1) / SPELLS_PER_REALM][(spell -
-        1) % SPELLS_PER_REALM] == SPELL_STATUS_KNOWN)
+    if (wizard_records[player].spell_status[(spell - 1) / SPELLS_PER_REALM][(spell - 1) % SPELLS_PER_REALM]
+        == SPELL_STATUS_KNOWN)
         return 1;
     return 0;
 }

@@ -2292,6 +2292,19 @@ struct Ai_Group {
 #define RANGED_KIND_ROCKS       1  /* the kinds: a ranged attack type / 10 */
 #define RANGED_KIND_MISSILES    2
 #define RANGED_KIND_MAGIC       3
+/* The missiles of ranged attacks: rows of missile_pictures. */
+#define MISSILE_LIGHTNING  0
+#define MISSILE_BOW        1
+#define MISSILE_FIREBALL   2
+#define MISSILE_ILLUSION   3
+#define MISSILE_ROCK       4
+#define MISSILE_SLING      5
+#define MISSILE_DEATH_BOLT 6
+#define MISSILE_ICE_BOLT   7
+#define MISSILE_HOLY       9
+#define MISSILE_DARK_ELF   10
+#define MISSILE_SPRITE     11
+#define MISSILE_CANNON     14
 /* Item types. */
 #define ITEM_SWORD      0
 #define ITEM_MACE       1
