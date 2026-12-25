@@ -443,6 +443,8 @@ struct Preset_Wizard {
 #define NUM_SETTINGS_OPTIONS 18 /* the on and off ones in one run of the settings */
 #define MAX_CASTABLE_SPELLS 92 /* in a computer wizard\'s list of combat spells */
 #define NUM_HERO_ITEMS   3    /* a hero can carry */
+#define NUM_HERO_SPELLS  4    /* a hero can know */
+#define MAX_ITEM_CHARGES 4    /* of the spell in an item */
 #define NUM_CITY_NAMES   20   /* of each race, in CITYNAME.LBX */
 #define CITY_NAME_SIZE   14
 #define NUM_BREAKDOWN_ROWS 15 /* of a city resource, one per source */
@@ -900,6 +902,7 @@ struct Preset_Wizard {
 #define PORTRAIT_KALI   13
 #define PORTRAIT_CUSTOM 14
 #define NUM_PORTRAITS   14
+#define PORTRAIT_ROWS   7    /* of the Select Wizard screen, in two columns */
 #define PORTRAIT_FRAMES 24   /* in which a wizard appears for diplomacy */
 /* The players' banners. */
 #define BANNER_BLUE    0
@@ -1821,6 +1824,8 @@ struct Preset_Wizard {
 #define BOOK_SLIDER_CHAOS   2
 #define BOOK_SLIDER_NATURE  3
 #define BOOK_SLIDER_SORCERY 4
+#define SLIDER_PIXELS_PER_BOOK 8
+#define RETORT_ROWS         6   /* of the custom wizard screen's retorts, in three columns */
 /* A wizard's picks, and how they are spent. */
 #define NUM_PICKS              11
 #define MAX_PICKED_RETORTS     6
@@ -1828,6 +1833,7 @@ struct Preset_Wizard {
 #define BOOK_PICTURES          3   /* of each realm, in the PRESET_ order (new_game_book_pictures) */
 #define NUM_STARTING_SPELLS    13  /* most of a realm: 10 common, 2 uncommon, 1 rare */
 #define FIRST_RARE_PICK        12  /* of them, after the commons and uncommons */
+#define MAX_UNCOMMON_PICKS     2
 /* The help regions of each screen: entries of HLPENTRY.LBX. */
 #define HELP_SPELL_BOOK       0
 #define HELP_MAIN_SCREEN      1
@@ -3553,7 +3559,7 @@ struct Hero_Stats {
     int level;              /* >= 0 for hire at that value, -(value + 1) dead, -20 hired or gone */
     long abilities;
     signed char caster;     /* Caster rank, 0 none */
-    signed char spells[4];  /* spell_data indices, 0 none */
+    signed char spells[NUM_HERO_SPELLS];  /* spell_data indices, 0 none */
 };
 /* Bits of a hero's abilities (Hero_Stats, Hero_Template); a SUPER_ bit is the ability's stronger
    form, which the unit view marks with "}". */

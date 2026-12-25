@@ -7,7 +7,8 @@ int spell_book_mode; /* a SPELL_BOOK_ constant; while the new spell sparkles, it
 int cur_spell_book_page; /* left-hand page of the open pair */
 int scratch_count; /* shared by many routines: the length of a spell list being built, the human player's
                       fame won or lost in combat, units disbanded, the new spell's row on its page */
-char far *spell_descriptions[16]; /* by row: 0-7 the two open pages, 8-15 the two pages being turned to */
+char far *spell_descriptions[SPELLS_PER_RESEARCH_PAGE * 4]; /* by row: 0-7 the two open pages, 8-15 the two
+                                                               pages being turned to */
 int wizard_picture; /* the player's wizard */
 int familiar_picture; /* by the player's primary realm */
 int lab_overlay_picture;
@@ -322,7 +323,7 @@ int far Show_Learned_Spell(int spell, int was_researched)
             }
         }
         Reset_Space(screen_space);
-        for (i = 0; i < 16; i++)
+        for (i = 0; i < SPELLS_PER_RESEARCH_PAGE * 4; i++)
             spell_descriptions[i] = Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 12));
         Load_Spell_Descriptions(cur_spell_book_page);
         Mark_Space(screen_space);
@@ -330,7 +331,7 @@ int far Show_Learned_Spell(int spell, int was_researched)
         work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x145);
         spell_animation = Append_LBX_Entry_To_Space("SPECFX", 49, screen_space);
         /* the spell's entry as it first appears, all in the highlight color: name, cost, description */
-        Far_String_Copy(description, 0, spell_descriptions[side * 4 + j - 1]);
+        Far_String_Copy(description, 0, spell_descriptions[side * SPELLS_PER_RESEARCH_PAGE + j - 1]);
         Create_Blank_Bitmap(129, 37, work_picture_buf1);
         cost = Calculate_Spell_Cost(PLAYER_HUMAN, cur_spell, 0);
         for (k = 0; k < COLOR_SET_BYTES; k++)
@@ -480,36 +481,41 @@ void far Load_Spell_Descriptions(int turn_to_page)
     register int page, row;
     char description[SPELL_DESCRIPTION_SIZE];
 
-    for (page = 0; page < 16; page++) /* page serves as the row index here */
+    for (page = 0; page < SPELLS_PER_RESEARCH_PAGE * 4; page++) /* page serves as the row index here */
         Far_String_Copy(spell_descriptions[page], "", 0);
     for (page = cur_spell_book_page; page <= cur_spell_book_page + 1; page++) {
         if (page >= 0 && page < num_spell_book_pages) {
-            for (row = 0; row < 4; row++) {
+            for (row = 0; row < SPELLS_PER_RESEARCH_PAGE; row++) {
                 if (row < spell_book_pages[page].num_spells) {
                     Load_LBX_Records_To_Buffer("Desc", 0, description,
                         abs(spell_book_pages[page].spells[row]), 1, SPELL_DESCRIPTION_SIZE);
-                    Far_String_Copy(spell_descriptions[(page - cur_spell_book_page) * 4 + row], description, 0);
+                    Far_String_Copy(spell_descriptions[(page
+                        - cur_spell_book_page) * SPELLS_PER_RESEARCH_PAGE + row], description, 0);
                 } else
-                    Far_String_Copy(spell_descriptions[(page - cur_spell_book_page) * 4 + row], "", 0);
+                    Far_String_Copy(spell_descriptions[(page
+                        - cur_spell_book_page) * SPELLS_PER_RESEARCH_PAGE + row], "", 0);
             }
         } else {
-            for (row = 0; row < 4; row++)
-                Far_String_Copy(spell_descriptions[(page - cur_spell_book_page) * 4 + row], "", 0);
+            for (row = 0; row < SPELLS_PER_RESEARCH_PAGE; row++)
+                Far_String_Copy(spell_descriptions[(page - cur_spell_book_page) * SPELLS_PER_RESEARCH_PAGE
+                    + row], "", 0);
         }
     }
     for (page = turn_to_page; page <= turn_to_page + 1; page++) {
         if (page >= 0 && page < num_spell_book_pages) {
-            for (row = 0; row < 4; row++) {
+            for (row = 0; row < SPELLS_PER_RESEARCH_PAGE; row++) {
                 if (row < spell_book_pages[page].num_spells) {
                     Load_LBX_Records_To_Buffer("Desc", 0, description,
                         abs(spell_book_pages[page].spells[row]), 1, SPELL_DESCRIPTION_SIZE);
-                    Far_String_Copy(spell_descriptions[(page - turn_to_page + 2) * 4 + row], description, 0);
+                    Far_String_Copy(spell_descriptions[(page - turn_to_page + 2) * SPELLS_PER_RESEARCH_PAGE
+                        + row], description, 0);
                 } else
-                    Far_String_Copy(spell_descriptions[(page - turn_to_page + 2) * 4 + row], "", 0);
+                    Far_String_Copy(spell_descriptions[(page - turn_to_page + 2) * SPELLS_PER_RESEARCH_PAGE
+                        + row], "", 0);
             }
         } else {
-            for (row = 0; row < 4; row++)
-                Far_String_Copy(spell_descriptions[(page - turn_to_page + 2) * 4 + row], "", 0);
+            for (row = 0; row < SPELLS_PER_RESEARCH_PAGE; row++)
+                Far_String_Copy(spell_descriptions[(page - turn_to_page + 2) * SPELLS_PER_RESEARCH_PAGE + row], "", 0);
         }
     }
 }
@@ -539,7 +545,7 @@ void far Run_Apprentice_Screen(void)
     Set_Draw_To_Shown_Page();
     Load_LBX_Records_To_Buffer("hlpentry", HELP_RESEARCH, help_regions, 0, 10, sizeof(struct Help_Region));
     Reset_Space(screen_space);
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < SPELLS_PER_RESEARCH_PAGE * 4; i++)
         spell_descriptions[i] = Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 9));
     Load_Spell_Descriptions(cur_spell_book_page);
     Set_Redraw_Routine(Draw_Spell_Book_Screen, 2);
@@ -553,7 +559,7 @@ void far Run_Apprentice_Screen(void)
         input = Get_Input();
         /* the help of the open pair's spells but the learnable ones: regions 2-5 the left page's,
            6-9 the right page's; Spell of Return has its help at record 657 */
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < SPELLS_PER_RESEARCH_PAGE; i++) {
             if (spell_book_pages[cur_spell_book_page].num_spells > i
                 && spell_book_pages[cur_spell_book_page].spells[i] > 0) {
                 if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == SPELL_SPELL_OF_RETURN)
@@ -563,7 +569,7 @@ void far Run_Apprentice_Screen(void)
             } else
                 help_regions[i + 2].help_entry = HELP_NONE;
         }
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < SPELLS_PER_RESEARCH_PAGE; i++) {
             if (spell_book_pages[cur_spell_book_page + 1].num_spells > i
                 && spell_book_pages[cur_spell_book_page + 1].spells[i] > 0) {
                 if (abs(spell_book_pages[cur_spell_book_page + 1].spells[i]) == SPELL_SPELL_OF_RETURN)
@@ -707,7 +713,7 @@ void far Draw_Spell_Book_Page(int page, unsigned bitmap, int left_page)
         if (abs(spell_book_pages[page].spells[i]) > 0) {
             Set_Font_Line_Spacing(0);
             Set_Font_Char_Spacing(1);
-            Far_String_Copy(text, 0, spell_descriptions[desc_page * 4 + i]);
+            Far_String_Copy(text, 0, spell_descriptions[desc_page * SPELLS_PER_RESEARCH_PAGE + i]);
             Draw_Wrapped_Text_To_Bitmap(0, i * 37 + 65, 128, text, ALIGN_LEFT, bitmap);
         }
     }
@@ -771,7 +777,7 @@ int far Choose_Research_Spell(void)
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     spell_book_mode = SPELL_BOOK_RESEARCH;
     Reset_Space(screen_space);
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < SPELLS_PER_RESEARCH_PAGE * 4; i++)
         spell_descriptions[i] = Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 9));
     cur_spell_book_page = research_spell_book_page;
     Load_Spell_Descriptions(cur_spell_book_page);
@@ -795,7 +801,7 @@ int far Choose_Research_Spell(void)
     while (done == 0) {
         input = Get_Input();
         /* the spells' help, as in Run_Apprentice_Screen */
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < SPELLS_PER_RESEARCH_PAGE; i++) {
             if (spell_book_pages[cur_spell_book_page].num_spells > i
                 && spell_book_pages[cur_spell_book_page].spells[i] > 0) {
                 if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == SPELL_SPELL_OF_RETURN)
@@ -805,7 +811,7 @@ int far Choose_Research_Spell(void)
             } else
                 help_regions[i + 2].help_entry = HELP_NONE;
         }
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < SPELLS_PER_RESEARCH_PAGE; i++) {
             if (spell_book_pages[cur_spell_book_page + 1].num_spells > i
                 && spell_book_pages[cur_spell_book_page + 1].spells[i] > 0) {
                 if (abs(spell_book_pages[cur_spell_book_page + 1].spells[i]) == SPELL_SPELL_OF_RETURN)

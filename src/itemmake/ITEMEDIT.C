@@ -273,7 +273,7 @@ void far Init_Item_Editor(void)
     left_arrow_picture = Append_LBX_Entry_To_Space("SPELLSCR.LBX", 35, screen_space);
     right_arrow_picture = Append_LBX_Entry_To_Space("SPELLSCR.LBX", 36, screen_space);
     charges_picture = Append_LBX_Entry_To_Space("SPELLSCR.LBX", 37, screen_space);
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < MAX_ITEM_CHARGES; i++)
         charges_button_pictures[i] = Append_LBX_Entry_To_Space("SPELLSCR.LBX", i + 38, screen_space);
     up_arrow_picture = Append_LBX_Entry_To_Space("SPELLSCR.LBX", 43, screen_space);
     down_arrow_picture = Append_LBX_Entry_To_Space("SPELLSCR.LBX", 44, screen_space);
@@ -1046,13 +1046,13 @@ unsigned char far Choose_Spell_To_Embed(void)
                    the Charges buttons go in the other column, level with it, row 1 for row 0 */
                 if (entry > EDITOR_SPELL_LIST_ROWS - 1) done = 1; else done = 0;
                 if (entry == 0) entry = 1;
-                for (j = 0; j < 4; j++)
+                for (j = 0; j < MAX_ITEM_CHARGES; j++)
                     spell_fields[j] = Add_Button(x + j * 23 + 158 - done * 140,
                         y + entry % EDITOR_SPELL_LIST_ROWS * 10 + 11,
                         "", charges_button_pictures[j], "", -1);
                 while (item_data[cur_item].charges == 0) {
                     input = Get_Input();
-                    for (j = 0; j < 4; j++)
+                    for (j = 0; j < MAX_ITEM_CHARGES; j++)
                         if (spell_fields[j] == input) item_data[cur_item].charges = j + 1;
                     if (item_data[cur_item].charges == 0) {
                         Set_Draw_To_Back_Page();

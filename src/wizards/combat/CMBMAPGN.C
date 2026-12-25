@@ -203,12 +203,17 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
     case COMBAT_SITE_CITY:
         combat_map->structure = STRUCTURE_CITY;
         /* the houses stand in the block of squares x 5-8, y 10-13, off its corners if walls stand */
-        if (population >= 12) {
+        /* BUG: in a city of 12,000 or more without City Walls the houses fill the first three rows of
+           the block and leave the fourth empty. Every square gets a house, 16 without the walls, but
+           num_houses is set to 12, the number the walls leave room for; likewise 11 of 15 in a
+           fortress city of 11,000 or more, below. */
+        if (population >= CITY_SQUARES * CITY_SQUARES - 4) {
             k = 0;
             for (y = 0; y <= CITY_SQUARES - 1; y++) {
                 for (x = 0; x <= CITY_SQUARES - 1; x++) {
-                    if (!(((x == 0 && y == 0) || (x == 3 && y == 0) || (x == 0 && y == 3) ||
-                           (x == 3 && y == 3)) && city_walls != 0)) {
+                    if (!(((x == 0 && y == 0) || (x == CITY_SQUARES - 1 && y == 0) ||
+                           (x == 0 && y == CITY_SQUARES - 1) ||
+                           (x == CITY_SQUARES - 1 && y == CITY_SQUARES - 1)) && city_walls != 0)) {
                         combat_map->house_x[k] = x + CITY_MIN_X;
                         combat_map->house_y[k] = y + CITY_MIN_Y;
                         combat_map->house_pictures[k] =
@@ -218,7 +223,7 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
                     }
                 }
             }
-            combat_map->num_houses = 12;
+            combat_map->num_houses = CITY_SQUARES * CITY_SQUARES - 4;
         } else {
             combat_map->num_houses = 0;
             while (combat_map->num_houses < population) {
@@ -230,11 +235,11 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
                 if (city_walls == 1) {
                     if (block_x == 0 && block_y == 0)
                         taken = 1;
-                    if (block_x == 0 && block_y == 3)
+                    if (block_x == 0 && block_y == CITY_SQUARES - 1)
                         taken = 1;
-                    if (block_x == 3 && block_y == 0)
+                    if (block_x == CITY_SQUARES - 1 && block_y == 0)
                         taken = 1;
-                    if (block_x == 3 && block_y == 3)
+                    if (block_x == CITY_SQUARES - 1 && block_y == CITY_SQUARES - 1)
                         taken = 1;
                 }
                 for (k = 0; k < combat_map->num_houses; k++)
@@ -263,12 +268,14 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
     case COMBAT_SITE_FORTRESS_CITY:
         combat_map->structure = STRUCTURE_FORTRESS_CITY;
         /* as a city, but square (6, 11) holds the fortress */
-        if (population >= 11) {
+        if (population >= CITY_SQUARES * CITY_SQUARES - 5) {
             k = 0;
             for (y = 0; y <= CITY_SQUARES - 1; y++) {
                 for (x = 0; x <= CITY_SQUARES - 1; x++) {
-                    if (!(((x == 0 && y == 0) || (x == 3 && y == 0) || (x == 0 && y == 3) ||
-                           (x == 3 && y == 3)) && city_walls != 0) && !(x == 1 && y == 1)) {
+                    if (!(((x == 0 && y == 0) || (x == CITY_SQUARES - 1 && y == 0) ||
+                           (x == 0 && y == CITY_SQUARES - 1) ||
+                           (x == CITY_SQUARES - 1 && y == CITY_SQUARES - 1)) && city_walls != 0) &&
+                           !(x == 1 && y == 1)) {
                         combat_map->house_x[k] = x + CITY_MIN_X;
                         combat_map->house_y[k] = y + CITY_MIN_Y;
                         combat_map->house_pictures[k] =
@@ -278,7 +285,7 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
                     }
                 }
             }
-            combat_map->num_houses = 11;
+            combat_map->num_houses = CITY_SQUARES * CITY_SQUARES - 5;
         } else {
             combat_map->num_houses = 0;
             while (combat_map->num_houses < population) {
@@ -292,11 +299,11 @@ void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enc
                 if (city_walls == 1) {
                     if (block_x == 0 && block_y == 0)
                         taken = 1;
-                    if (block_x == 0 && block_y == 3)
+                    if (block_x == 0 && block_y == CITY_SQUARES - 1)
                         taken = 1;
-                    if (block_x == 3 && block_y == 0)
+                    if (block_x == CITY_SQUARES - 1 && block_y == 0)
                         taken = 1;
-                    if (block_x == 3 && block_y == 3)
+                    if (block_x == CITY_SQUARES - 1 && block_y == CITY_SQUARES - 1)
                         taken = 1;
                 }
                 for (k = 0; k < combat_map->num_houses; k++)

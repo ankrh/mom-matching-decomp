@@ -68,7 +68,7 @@ void far Load_New_Item_Screen(void)
     spell_screen_picture2 = Append_LBX_Entry_To_Space("SPELLSCR", 35, screen_space);   /* the previous-picture arrow */
     spell_screen_picture3 = Append_LBX_Entry_To_Space("SPELLSCR", 36, screen_space);   /* the next-picture arrow */
     charges_label_picture = Append_LBX_Entry_To_Space("SPELLSCR", 37, screen_space);
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MAX_ITEM_CHARGES; i++) {
         charges_choice_pictures[i] = Append_LBX_Entry_To_Space("SPELLSCR", i + 38, screen_space);
     }
     item_picture_work_buf = Allocate_Next_Space_Block(screen_space, 30);
@@ -976,7 +976,7 @@ unsigned char far Choose_Spell_Charges(void)
                         i = 11;
                     }
                 }
-                for (choice = 0; choice < 4; choice++) {
+                for (choice = 0; choice < MAX_ITEM_CHARGES; choice++) {
                     fields[choice] = Add_Button(left + 158 - done * 140 + choice * 23,
                                                 top + done * 10 + i * 10 + 11, "",
                                                 charges_choice_pictures[choice], "", -1);
@@ -984,7 +984,7 @@ unsigned char far Choose_Spell_Charges(void)
                 i = scratch_count;   /* meant to end the rows' loop, as the break below does */
                 while (item_list[DESIGNED_ITEM].charges == 0) {
                     input = Get_Input();
-                    for (choice = 0; choice < 4; choice++) {
+                    for (choice = 0; choice < MAX_ITEM_CHARGES; choice++) {
                         if (fields[choice] == input) {
                             item_list[DESIGNED_ITEM].charges = choice + 1;
                         }

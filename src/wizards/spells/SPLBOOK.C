@@ -167,7 +167,7 @@ void far Build_Overland_Spell_Book(int mode, int spells_per_page)
     num_spell_book_pages = 0;
     Compute_Wizards_Power();
     Distribute_Power(&count, &count, &research, PLAYER_HUMAN);
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < NUM_REALMS; i++) {
         /* BUG: a Conjurer's research book shows the turns to research every Death and Arcane spell
            with the 25% bonus for summonings, and those of the summonings of the other realms without
            it. Each realm's research_per_realm takes Spell_Research_Bonus of its first spell, i * 40 + 1
@@ -211,7 +211,7 @@ void far Build_Overland_Spell_Book(int mode, int spells_per_page)
     if (spells_per_page == SPELLS_PER_RESEARCH_PAGE) {
         research_spell_book_page = num_spell_book_pages;
         j = 0;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < SPELLS_PER_RESEARCH_PAGE; i++) {
             if (wizard_records[PLAYER_HUMAN].research_spells[i] > SPELL_NONE)
                 spell_list[i - j] = wizard_records[PLAYER_HUMAN].research_spells[i];
             else
@@ -219,7 +219,7 @@ void far Build_Overland_Spell_Book(int mode, int spells_per_page)
         }
         Add_Spell_Book_Pages(4 - j, SECTION_ANY, "Research", spells_per_page);
         j = 0;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < SPELLS_PER_RESEARCH_PAGE; i++) {
             if (wizard_records[PLAYER_HUMAN].research_spells[i + 4] > SPELL_NONE)
                 spell_list[i - j] = wizard_records[PLAYER_HUMAN].research_spells[i + 4];
             else
@@ -293,7 +293,7 @@ int far Build_Combat_Spell_Book(int caster)
         } else {
             List_Wizard_Spells(SPELLS_COMBAT, spell_list);
             n = unit_list[battle_units[caster].unit_idx].unit_type;
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < NUM_HERO_SPELLS; i++) {
                 listed = 0;
                 /* BUG: a hero's own Life spells from True Light on and its Death spells (Prayer, Holy
                    Word, Black Sleep, Wrack and the like) are missing from the human's combat spell

@@ -162,7 +162,7 @@ void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int caster, int
                     /* BUG: Disenchant Area never dispels Invulnerability. The loop stops before
                        slot 31, Invulnerability's bit; and as enchantments is signed, the > 0 test
                        below would miss that bit anyway. Fixed in CP 1.60 (W444FIX). */
-                    for (slot = 0; slot < 31; slot++) {
+                    for (slot = 0; slot < NUM_UNIT_ENCHANTMENTS - 1; slot++) {
                         bit = 1L << slot;
                         if ((unit_list[i].enchantments & bit) > 0) {
                             chance = Cost_Against_Dispel(spell_data[enchantment_spells[slot]].cost * 5,

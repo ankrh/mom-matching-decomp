@@ -294,7 +294,7 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                 /* BUG: Dispel Magic never dispels Invulnerability. j stops at 30, here and in the loop
                    below, though bit 31 and enchantment_spells[31] are Invulnerability's, and the signed
                    "> 0" tests would fail on that top bit anyway. Fixed in CP 1.60 (W261FIX). */
-                for (j = 0; j < 31; j++) {
+                for (j = 0; j < NUM_UNIT_ENCHANTMENTS - 1; j++) {
                     mask = 1L << j;
                     if ((unit_list[battle_units[unit].unit_idx].enchantments & mask) > 0) {
                         chance = Cost_Against_Dispel(spell_data[enchantment_spells[j]].cost * 5,
@@ -330,7 +330,7 @@ void far Apply_Dispel_Magic(int x, int y, int caster, int strength, int *notices
                 }
                 /* the enchantments cast on it in this battle, but not the Invisibility the enemy's Mass
                    Invisibility gives nor the Holy Weapon that Holy Arms gives */
-                for (j = 0; j < 31; j++) {
+                for (j = 0; j < NUM_UNIT_ENCHANTMENTS - 1; j++) {
                     mask = 1L << j;
                     if (enemy == combat_attacker) {
                         if (combat_wide_enchantments[COMBAT_WIDE_MASS_INVISIBILITY] > 0 &&
