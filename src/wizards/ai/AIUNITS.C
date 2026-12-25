@@ -930,9 +930,8 @@ void far AI_Group_Gather_And_Embark(int group, int landmass, int plane, int targ
    not 1.
    Changed in CP 1.60 (W491AI): an unowned node guarded by units of a wizard it is not hostile to is
    no target, and other guarded unowned nodes are worth as much as owned ones (power x 10 + 50).
-   Changed in CP 1.60 (W504AI): a fortress is a target only while its wizard still holds it, and,
-   unless at war with that wizard, not when the player has any treaty with them or is Lawful or
-   Peaceful.
+   Changed in CP 1.60 (W504AI): unless at war with its wizard, a fortress is no target when the
+   player has any treaty with them or is Lawful or Peaceful.
    Changed in CP 1.60 (W808AI): a tower with no units on it is listed as one of its own whoever last
    held it, and a guarded tower of a wizard of HOSTILITY_HOSTILE or more is worth 50 (was HOSTILITY_WAR and
    10). */
@@ -975,6 +974,9 @@ void far AI_List_Landmass_Targets(int player, int landmass, int plane)
                 strength = ai_square_threats[plane][y * MAP_WIDTH + x] & AI_THREAT_STRENGTH;
             x = wizard_fortresses[i].x;
             y = wizard_fortresses[i].y;
+            /* BUG: after a wizard is banished or defeated, a computer wizard hostile enough to have
+               attacked them goes on sending groups to where their fortress stood, even to a city that
+               is now its own. The fortress's active flag is not tested. Fixed in CP 1.60 (W504AI). */
             if (square_landmass[plane][y][x] == landmass && wizard_records[player].hostility[i] >= HOSTILITY_WAR)
                 AI_Add_Target(x, y, strength, war_factor * 500);
         }

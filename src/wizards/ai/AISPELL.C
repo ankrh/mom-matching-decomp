@@ -1740,6 +1740,9 @@ int far AI_Find_Move_Fortress_City(int player, int *city)
             && city_list[i].plane == wizard_fortresses[player].plane)
             fortress_city = i;
     best_city = -1;
+    /* BUG: when a computer wizard's fortress city was razed, whether its Spell of Return brings it
+       back depends on an unrelated strength, and it may fail though its cities are guarded. No city
+       stands at the old fortress then, so fortress_city is never set. */
     best_strength = ai_city_own_strength[fortress_city];
     for (i = 0; i < city_count; i++)
         if (i != fortress_city && city_list[i].owner == player && ai_city_own_strength[i] > best_strength) {

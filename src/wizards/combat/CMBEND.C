@@ -125,8 +125,9 @@ void far Settle_Combat_Results(int winner, int *num_items, int *items, int outco
             Make_Room_In_Group(battle_units[i].unit_idx);
             battle_units[i].status = BATTLE_ACTIVE;
             /* BUG: a winning attacker's recalled unit that finds no room at a full Summoning Circle, nor
-               on any square around it, stays in its wizard's army with nowhere on the map to stand.
-               Make_Room_In_Group has removed it, but Resolve_Group_Attack gives it its owner back. */
+               on any square around it, stays in its wizard's army, with nowhere on the map to stand,
+               until the computer players' next turn. Make_Room_In_Group has removed it, but
+               Resolve_Group_Attack gives it its owner back. */
             if (owner == winner && owner == combat_attacker) {
                 /* this keeps it from moving onto the square won; Resolve_Group_Attack gives it back */
                 unit_list[battle_units[i].unit_idx].owner = OWNER_RECALLED;
