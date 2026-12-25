@@ -530,6 +530,9 @@ int far City_Has_Building_Terrain(int city, int terrain)
     found = 0;
     if (terrain == BUILDING_TERRAIN_WATER) {
         first_y = city_list[city].y - 1;
+        /* BUG: a city on the map's top row counts as by the water with ocean or shore only two rows
+           south of it, and may build a Ship Wright's Guild. The first of the three rows is moved from
+           -1 to 0, but three are still searched, so row 2 is too. */
         if (first_y < 0) first_y = 0;
         first_x = city_list[city].x - 1;
         if (first_x < 0) first_x = first_x + MAP_WIDTH;

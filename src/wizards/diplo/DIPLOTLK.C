@@ -114,6 +114,10 @@ int far Run_Wizard_Initiated_Diplomacy(void)
                             || cur_message == MESSAGE_PROPOSES_ALLIANCE
                             || cur_message == MESSAGE_PROPOSES_PEACE) {
                             Add_Gold(human_player, wizard_records[PLAYER_HUMAN].incentive_gold[diplomacy_wizard]);
+                            /* BUG: the player never gets a Life spell from True Light on or a Death
+                               spell offered as an incentive. incentive_spell is a signed char, so a
+                               number of 128 or more comes out negative, and Learn_Spell marks a byte
+                               before the player's spells as known instead. */
                             if (wizard_records[PLAYER_HUMAN].incentive_spell[diplomacy_wizard] != SPELL_NONE)
                                 Learn_Diplomacy_Spell(PLAYER_HUMAN,
                                     wizard_records[PLAYER_HUMAN].incentive_spell[diplomacy_wizard]);
